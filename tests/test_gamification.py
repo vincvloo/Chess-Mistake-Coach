@@ -1,6 +1,9 @@
+import os
+import time
 from datetime import date, datetime, timezone
 
 import chess
+import pytest
 
 from chess_mistake_coach import gamification as g
 from chess_mistake_coach.db import open_db, save_game
@@ -361,11 +364,6 @@ def test_leaderboard_counts_attempts_made_before_gamification_existed():
 
 
 # ---- local time ---------------------------------------------------------------
-
-import os
-import time
-
-import pytest
 
 
 @pytest.fixture

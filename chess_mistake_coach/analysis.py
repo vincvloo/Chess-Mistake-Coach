@@ -347,7 +347,7 @@ def count_phase_moves(game_json: dict, user: str) -> dict[str, int] | None:
     me, _, _ = resolved
 
     counts = {"opening_moves": 0, "middlegame_moves": 0, "endgame_moves": 0}
-    for board, played, node in _iter_own_moves(game, me):
+    for board, _played, _node in _iter_own_moves(game, me):
         counts[f"{game_phase(board, board.fullmove_number)}_moves"] += 1
     return counts
 
@@ -372,7 +372,7 @@ def count_clock_moves(game_json: dict, user: str) -> dict[str, list[int]] | None
         return None
     me, _, _ = resolved
     counts = _empty_clock_moves()
-    for board, played, node in _iter_own_moves(game, me):
+    for board, _played, node in _iter_own_moves(game, me):
         clock = node.clock()
         if clock is not None:
             counts[game_phase(board, board.fullmove_number)][clock_bucket_index(clock)] += 1

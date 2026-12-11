@@ -35,7 +35,7 @@ DELTA_EPSILON = 0.05  # per-100-moves change below this counts as "flat"
 def _bucket_sql_case(column: str, edges: tuple[int, ...], labels: tuple[str, ...],
                       op: str) -> str:
     whens = " ".join(f"WHEN {column} {op} {edge} THEN '{label}'"
-                      for edge, label in zip(edges, labels))
+                      for edge, label in zip(edges, labels, strict=False))
     return f"CASE {whens} ELSE '{labels[-1]}' END"
 
 
@@ -48,7 +48,7 @@ CLOCK_BUCKET_SQL_CASE = _bucket_sql_case("clock_seconds", CLOCK_BUCKET_EDGES,
 def move_bucket(move_number: int) -> str:
     """Which move-number bucket a mistake falls in. Pinned against
     MOVE_BUCKET_SQL_CASE by an exhaustive test -- see test_reports.py."""
-    for edge, label in zip(MOVE_BUCKET_EDGES, MOVE_BUCKET_LABELS):
+    for edge, label in zip(MOVE_BUCKET_EDGES, MOVE_BUCKET_LABELS, strict=False):
         if move_number <= edge:
             return label
     return MOVE_BUCKET_LABELS[-1]
@@ -58,7 +58,7 @@ def clock_bucket(clock_seconds: float) -> str:
     """Which clock-pressure bucket a mistake falls in. Callers must exclude
     NULL clocks themselves (there is no bucket for "unknown"), matching how
     the time-pressure section is scoped to clocked mistakes only."""
-    for edge, label in zip(CLOCK_BUCKET_EDGES, CLOCK_BUCKET_LABELS):
+    for edge, label in zip(CLOCK_BUCKET_EDGES, CLOCK_BUCKET_LABELS, strict=False):
         if clock_seconds < edge:
             return label
     return CLOCK_BUCKET_LABELS[-1]

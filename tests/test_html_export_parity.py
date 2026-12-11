@@ -3,7 +3,7 @@ Parity harness: the fact tables build_dashboard_data() emits must aggregate
 to the exact same numbers as reports.report_model(), which is independently
 tested (golden test, real-database diff) and treated here as the oracle.
 """
-from collections import Counter, defaultdict
+from collections import defaultdict
 
 from chess_mistake_coach.db import open_db, save_game
 from chess_mistake_coach.html_export import build_dashboard_data
@@ -159,7 +159,6 @@ def test_moves_and_counts_match_report_model_per_user_tc_phase():
                 assert n_serious == model["n_serious"], (user, tc, phase, "n_serious")
 
                 # recurring: per-category counts must match, unordered
-                cat_ix = {c: i for i, c in enumerate(lists["categories"])}
                 by_cat = defaultdict(int)
                 for row in _rows_matching(data["countFacts"], {
                     "user": {u_ix[user]}, "tc": {tc_ix[tc]}, "phase": {ph_ix[phase]},
@@ -171,7 +170,6 @@ def test_moves_and_counts_match_report_model_per_user_tc_phase():
 
                 # time pressure
                 if model["time_pressure"] is not None:
-                    clock_bucket_ix = {b: i for i, b in enumerate(lists["clockBuckets"])}
                     by_clock = defaultdict(int)
                     for row in _rows_matching(data["clockBucketFacts"], {
                         "user": {u_ix[user]}, "tc": {tc_ix[tc]}, "phase": {ph_ix[phase]},
@@ -189,7 +187,6 @@ def test_colour_breakdown_matches_report_model():
     lists = data["lists"]
     u_ix = {u: i for i, u in enumerate(lists["users"])}
     tc_ix = {tc: i for i, tc in enumerate(lists["timeClasses"])}
-    ph_ix = {p: i for i, p in enumerate(lists["phases"])}
     sev_ix = {s: i for i, s in enumerate(lists["severities"])}
     serious_idx = {sev_ix[s] for s in SERIOUS}
     col_ix = {c: i for i, c in enumerate(lists["colours"])}

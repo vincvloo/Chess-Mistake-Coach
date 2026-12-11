@@ -204,7 +204,7 @@ def _run_parallel(db_path: str, user: str, todo: list[dict], engine_path: str,
                 done_results = [f.result() for f in futures if not f.exception()]
                 partial = sum(n for n, _ in done_results)
                 failed = [url for _, urls in done_results for url in urls]
-                raise _ShardAnalysisError(partial, failed, ki)
+                raise _ShardAnalysisError(partial, failed, ki) from ki
 
             drain_queue()
             report(sum(progress_state))
@@ -326,7 +326,7 @@ def run_analysis(conn: sqlite3.Connection, users: list[str], email: str, engine_
                     logger.warning(f"\n[{user}] interrupted. Everything analysed so "
                                    f"far is saved.")
                     raise exc.original from None
-                raise exc.original
+                raise exc.original from None
             finally:
                 if todo and not quiet and not use_parallel:
                     print(file=sys.stderr)
