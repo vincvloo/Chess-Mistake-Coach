@@ -9,3 +9,8 @@ dashboard.html
 *.egg-info/
 .idea/
 backups/
+
+# Test coverage output
+.coverage
+coverage.md
+htmlcov/

@@ -339,7 +339,7 @@ def _fake_shard_worker(db_path, user, games, engine_path, depth, threads, min_lo
     just reports progress and respects cancellation like the real one does,
     with a small sleep so the parent's polling loop gets to iterate."""
     new = 0
-    for i, g in enumerate(games, 1):
+    for i, _g in enumerate(games, 1):
         if cancel_event.is_set():
             break
         time.sleep(delay)
