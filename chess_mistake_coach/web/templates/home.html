@@ -93,7 +93,7 @@
   {% if others %}
   <div class="scrollx">
   <table>
-    <thead><tr><th></th><th>User</th><th>Games</th><th>Err/100</th><th></th></tr></thead>
+    <thead><tr><th><input type="checkbox" id="compareAll" title="Select all players" aria-label="Select all players"></th><th>User</th><th>Games</th><th>Err/100</th><th></th></tr></thead>
     <tbody>
       {% for u in others %}
       <tr>
@@ -132,9 +132,21 @@
 <script>
 const compareChecks = document.querySelectorAll(".compare-check");
 const compareBtn = document.getElementById("compareBtn");
-compareChecks.forEach(c => c.addEventListener("change", () => {
-  compareBtn.disabled = !Array.from(compareChecks).some(c => c.checked);
-}));
+const compareAll = document.getElementById("compareAll");
+// The header box ticks or clears every player; unticking one player keeps
+// the others ticked and shows the header box as partly ticked.
+function syncCompare() {
+  const n = Array.from(compareChecks).filter(c => c.checked).length;
+  compareAll.checked = n === compareChecks.length;
+  compareAll.indeterminate = n > 0 && n < compareChecks.length;
+  compareBtn.disabled = n === 0;
+}
+compareAll.addEventListener("change", () => {
+  compareChecks.forEach(c => { c.checked = compareAll.checked; });
+  syncCompare();
+});
+compareChecks.forEach(c => c.addEventListener("change", syncCompare));
+syncCompare();
 compareBtn.addEventListener("click", () => {
   const checked = Array.from(compareChecks).filter(c => c.checked).map(c => c.value);
   const users = [{{ primary_user|tojson }}, ...checked];
