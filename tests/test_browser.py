@@ -270,6 +270,21 @@ def _wait_until_open(page, ids):
         " === JSON.stringify(ids)", arg=ids, timeout=5000)
 
 
+def _open_dropdown(page, group):
+    """Click a filter dropdown open and wait until the dashboard has reacted.
+    The browser reports the opening (its `toggle` event) a moment after the
+    click; the dashboard then closes the others and moves the panel back onto
+    the screen. A listener added now runs after the dashboard's own, so once
+    it fires the panel is in its final place."""
+    page.evaluate("""g => {
+        window.__toggled = null;
+        document.getElementById(g).addEventListener(
+            "toggle", () => { window.__toggled = g; }, {once: true});
+    }""", group)
+    page.locator(f"#{group} summary").click()
+    page.wait_for_function("g => window.__toggled === g", arg=group, timeout=5000)
+
+
 def test_only_one_filter_dropdown_is_open_and_escape_or_a_click_outside_closes_it(live, page):
     page.goto(f"{live.url}/dashboard?users={PRIMARY}")
 
@@ -295,9 +310,10 @@ def test_filter_dropdowns_stay_on_screen_on_a_phone(browser, live):
         shown = [g for g in ("grp-users", "grp-phases", "grp-tc", "grp-severities", "grp-cats")
                  if page.locator(f"#{g} summary").is_visible()]
         assert len(shown) >= 4  # the Players filter only appears with several players
+        # The page itself never scrolls sideways.
+        assert page.evaluate("document.documentElement.scrollWidth") <= 375
         for group in shown:
-            page.locator(f"#{group} summary").click()
-            _wait_until_open(page, [group])
+            _open_dropdown(page, group)
             box = page.locator(f"#{group} .fpanel").bounding_box()
             assert box["x"] >= 0 and box["x"] + box["width"] <= 375, (group, box)
             page.keyboard.press("Escape")
