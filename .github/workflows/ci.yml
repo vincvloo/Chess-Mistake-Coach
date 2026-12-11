@@ -24,6 +24,26 @@ jobs:
       - name: Ruff
         run: ruff check --output-format=github .
 
+  browser:
+    name: Browser tests (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package with the browser extra
+        run: pip install -e ".[dev,web,browser]"
+
+      # Chromium plus the system libraries it needs on Linux.
+      - name: Install Chromium for Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run browser tests
+        run: pytest -m browser
+
   test:
     name: Tests (${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}

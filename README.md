@@ -393,6 +393,17 @@ ruff check .
 pytest --cov=chess_mistake_coach --cov-report=term-missing:skip-covered
 ```
 
-CI runs on every push to `master` and every pull request: Ruff, then the tests on Linux
-(Python 3.10 and 3.12) and Windows (Python 3.12). The coverage table appears on each run's
+The browser tests (`tests/test_browser.py`) open the real pages in Chromium with
+[Playwright](https://playwright.dev/python/) and click through them: the dashboard filters,
+select-all on the home page, the Stop button, and every main page loading without script
+errors. They are skipped unless Playwright and its browser are installed:
+
+```
+pip install -e ".[dev,web,browser]"
+python -m playwright install chromium
+pytest -m browser
+```
+
+CI runs on every push to `master` and every pull request: Ruff, the browser tests, then the
+other tests on Linux (Python 3.10 and 3.12) and Windows (Python 3.12). The coverage table appears on each run's
 Summary page; it is informational, with no minimum to pass.
