@@ -2,14 +2,13 @@
 the engine's best" shortcut. Both are pure speed-ups, so the tests that matter
 most check they never change what ends up recorded."""
 
-import io
 from unittest.mock import patch
 
 import chess
 import chess.engine
 import chess.pgn
 
-from chess_mistake_coach.analysis import analyse_bot_game, analyse_game, score_cp, score_move
+from chess_mistake_coach.analysis import analyse_bot_game, score_cp, score_move
 from chess_mistake_coach.analysis_runner import run_analysis
 from chess_mistake_coach.db import open_db
 from chess_mistake_coach.position_cache import MAX_FULLMOVE, CachingEngine, PositionCache
@@ -198,7 +197,7 @@ def test_any_other_move_still_gets_both_analyses():
 
 def _reference_two_call_mistakes(moves, me, engine, min_loss):
     """The behaviour before the shortcut: always analyse before AND after."""
-    from chess_mistake_coach.analysis import (BLUNDER, CP_LOSS_CAP, MISTAKE, _iter_own_moves_from_list,
+    from chess_mistake_coach.analysis import (CP_LOSS_CAP, _iter_own_moves_from_list,
                                         classify, game_phase)
     out = []
     for board, played in _iter_own_moves_from_list(moves, me):
@@ -240,7 +239,6 @@ def test_the_shortcut_and_the_cache_record_exactly_what_the_old_way_did():
 # ---- end to end through the runner ------------------------------------------------------
 
 def _chesscom_game(url, moves_uci, white="alice", black="bob"):
-    board = chess.Board()
     game = chess.pgn.Game()
     game.headers.update({"White": white, "Black": black, "ECO": "C50"})
     node = game

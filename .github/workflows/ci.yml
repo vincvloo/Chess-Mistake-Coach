@@ -3,15 +3,42 @@ name: CI
 on:
   push:
     branches: [master]
+  # Every pull request, whatever branch it targets (stacked PRs included).
   pull_request:
-    branches: [master]
 
 jobs:
-  test:
+  lint:
+    name: Lint (Ruff)
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Ruff
+        run: pip install "ruff>=0.8"
+
+      # Rules are configured in pyproject.toml ([tool.ruff.lint]).
+      - name: Ruff
+        run: ruff check --output-format=github .
+
+  test:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.10", "3.12"]
+        include:
+          - os: ubuntu-latest
+            python-version: "3.10"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          # The app's main audience: the shortcut, the no-console start and
+          # Windows paths only get exercised here.
+          - os: windows-latest
+            python-version: "3.12"
     steps:
       - uses: actions/checkout@v4
 
@@ -23,7 +50,25 @@ jobs:
         run: pip install -e ".[dev,web]"
 
       - name: Compile check
+        shell: bash
         run: python -m py_compile $(git ls-files '*.py')
 
-      - name: Run tests
-        run: pytest
+      - name: Run tests with coverage
+        run: >-
+          pytest
+          --cov=chess_mistake_coach
+          --cov-report=term-missing:skip-covered
+          --cov-report=markdown:coverage.md
+
+      # Shown on the run's Summary page: which files the tests cover, and
+      # how well. Informational only; there is no minimum to pass.
+      - name: Coverage summary
+        if: always() && matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        shell: bash
+        run: |
+          if [ -f coverage.md ]; then
+            echo "## Test coverage" >> "$GITHUB_STEP_SUMMARY"
+            echo "Share of each file's lines that the tests run. No minimum is enforced." >> "$GITHUB_STEP_SUMMARY"
+            echo >> "$GITHUB_STEP_SUMMARY"
+            cat coverage.md >> "$GITHUB_STEP_SUMMARY"
+          fi

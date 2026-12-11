@@ -186,28 +186,28 @@ class JobManager:
                 status.per_user.setdefault(user, {})["analysed"] = i
                 status.per_user[user]["todo"] = total
 
+        final_state, error = "error", None
         conn = open_db(self._db_path)
         try:
             run_analysis(conn, users, email, engine_path, depth, threads, pause,
                          progress_cb=progress_cb, cancel_event=cancel_event, **kwargs)
             for user in users:
                 gamification.recompute_game_ratings(conn, user)
-            with self._lock:
-                status.state = "cancelled" if cancel_event.is_set() else "done"
+            final_state = "cancelled" if cancel_event.is_set() else "done"
         except ChessComError as exc:
-            with self._lock:
-                status.state = "error"
-                status.error = str(exc)
+            error = str(exc)
         except Exception as exc:
             # Defensive: a background thread that dies with an uncaught
             # exception would otherwise vanish silently, leaving
             # _active_job_id permanently set and blocking every future job.
-            with self._lock:
-                status.state = "error"
-                status.error = f"{exc.__class__.__name__}: {exc}"
+            error = f"{exc.__class__.__name__}: {exc}"
         finally:
             conn.close()
+            # Publish the outcome and free the slot in one locked step: anyone
+            # who sees the job finished can start the next one straight away.
             with self._lock:
+                status.state = final_state
+                status.error = error
                 status.finished_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
                 if self._active_job_id == job_id:
                     self._active_job_id = None

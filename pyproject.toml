@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = ["pytest>=8", "pytest-cov>=5", "httpx>=0.27", "ruff>=0.8"]
 web = ["fastapi>=0.110,<1", "uvicorn>=0.29,<1", "jinja2>=3.1,<4", "python-multipart>=0.0.9,<1"]
 
 [project.scripts]
@@ -29,3 +29,22 @@ packages = ["chess_mistake_coach", "chess_mistake_coach.web"]
 [tool.setuptools.package-data]
 chess_mistake_coach = ["templates/*.html"]
 "chess_mistake_coach.web" = ["templates/*.html", "static/*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+# Bug-finding rules only; formatting is left alone.
+#   E4/E7/E9 and F: Ruff's defaults (syntax errors, undefined names, unused
+#   imports and variables, comparisons like `== None`).
+#   B: flake8-bugbear, likely bugs (mutable default arguments, loop variables
+#   captured by closures, `except` that hides the cause...).
+select = ["E4", "E7", "E9", "F", "B"]
+ignore = [
+    "B008",  # FastAPI declares parameters with Query()/Form() in defaults
+    "E731",  # assigning a lambda to a name is a style choice, not a bug
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

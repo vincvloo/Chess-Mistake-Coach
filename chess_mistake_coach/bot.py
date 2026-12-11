@@ -37,44 +37,6 @@ BEGINNER_MIN_ELO = PLAY_MIN_ELO
 STOCKFISH_MIN_ELO = 1320
 
 
-def choose_bot_move(board: chess.Board, engine: chess.engine.SimpleEngine,
-                    engine_kind: str, limit: chess.engine.Limit,
-                    eligible_phases: set[str]) -> chess.Move:
-    """
-    Pick the bot's move for one ply.
-
-    If `eligible_phases` is empty -- adaptive mode is off, or this player
-    has no game phase with enough mistake samples yet (see
-    reports.eligible_phases()) -- just play the engine's own top move at
-    whatever strength it's configured for. No MultiPV call needed.
-
-    Otherwise, ask for the engine's top MULTIPV candidates, keep the ones
-    within MARGIN_CP[engine_kind] of the best, and play the first one (by
-    the engine's own ranking, best to worst) whose resulting position falls
-    in an eligible phase. Falls back to the engine's own top move if none of
-    the candidates land in an eligible phase.
-    """
-    if not eligible_phases:
-        info = engine.analyse(board, limit)
-        return info["pv"][0]
-
-    infos = engine.analyse(board, limit, multipv=MULTIPV)
-    best_score = infos[0]["score"].relative.score(mate_score=10000)
-    margin = MARGIN_CP.get(engine_kind, MARGIN_CP["stockfish"])
-
-    candidates = [info for info in infos
-                  if best_score - info["score"].relative.score(mate_score=10000) <= margin]
-
-    for info in candidates:
-        move = info["pv"][0]
-        board_after = board.copy()
-        board_after.push(move)
-        if game_phase(board_after, board_after.fullmove_number) in eligible_phases:
-            return move
-
-    return infos[0]["pv"][0]
-
-
 def beginner_depth(elo: int) -> int:
     """Search depth for the Beginner band. A coarse step function, not a
     calibrated mapping -- see beginner_move()'s docstring."""

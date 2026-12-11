@@ -25,7 +25,7 @@ def _pgn(moves_uci, clocks, white=USER, black="bob"):
     game = chess.pgn.Game()
     game.headers.update({"White": white, "Black": black, "ECO": "C20"})
     node = game
-    for uci, clk in zip(moves_uci, clocks):
+    for uci, clk in zip(moves_uci, clocks, strict=True):
         node = node.add_variation(chess.Move.from_uci(uci))
         if clk is not None:
             node.set_clock(clk)

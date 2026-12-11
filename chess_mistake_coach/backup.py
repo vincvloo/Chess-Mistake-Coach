@@ -143,13 +143,13 @@ def read_manifest(path: str) -> dict:
     try:
         conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     except sqlite3.Error as exc:
-        raise BackupError(f"Can't open {path}: {exc}")
+        raise BackupError(f"Can't open {path}: {exc}") from exc
     try:
         try:
             if conn.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                 raise BackupError("That file is damaged (it failed SQLite's integrity check).")
         except sqlite3.DatabaseError:
-            raise BackupError("That doesn't look like a Chess Mistake Coach backup.")
+            raise BackupError("That doesn't look like a Chess Mistake Coach backup.") from None
         if not (_has_table(conn, "main", "games") and _has_table(conn, "main", "mistakes")):
             raise BackupError("That doesn't look like a Chess Mistake Coach backup "
                               "(no games or mistakes tables).")
