@@ -65,7 +65,7 @@ def main() -> None:
                 "UPDATE games SET depth = 0 WHERE username = ? AND url = ?",
                 (row["username"], row["game_url"]))
 
-    print(f"\nReset. Now re-run, per user, WITHOUT --report-only, e.g.:")
+    print("\nReset. Now re-run, per user, WITHOUT --report-only, e.g.:")
     for user in sorted(by_user):
         print(f"  chess-mistake-coach --user {user} --email you@example.com --depth 14")
     print("\nGames already at that depth are skipped as usual -- only the "

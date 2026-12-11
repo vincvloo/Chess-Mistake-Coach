@@ -108,6 +108,33 @@ def test_job_error_state_captures_unexpected_exceptions(tmp_path, monkeypatch):
     jobs.start_job(["bob"], "you@example.com", "/fake/engine", 14, 2, 0.1)
 
 
+def test_a_finished_job_has_already_freed_its_slot(tmp_path, monkeypatch):
+    # Regression: the job used to show as finished a moment before it freed
+    # the "one job at a time" slot (closing the database came in between),
+    # so starting the next job right after seeing "done" or "error" could be
+    # refused as "already running". A slow close makes that gap wide.
+    class SlowCloseConn:
+        def close(self):
+            time.sleep(0.3)
+
+    for outcome in ("done", "error"):
+        def fake_run_analysis(conn, users, email, engine_path, depth, threads, pause,
+                              progress_cb=None, cancel_event=None, _outcome=outcome, **kwargs):
+            if _outcome == "error":
+                raise RuntimeError("boom")
+
+        monkeypatch.setattr("chess_mistake_coach.web.jobs.run_analysis", fake_run_analysis)
+        monkeypatch.setattr("chess_mistake_coach.web.jobs.open_db", lambda path: SlowCloseConn())
+        monkeypatch.setattr("chess_mistake_coach.web.jobs.gamification.recompute_game_ratings",
+                            lambda conn, user: None)
+
+        jobs = _jobs(tmp_path)
+        status = jobs.start_job(["alice"], "you@example.com", "/fake/engine", 14, 2, 0.1)
+        assert _wait_for(jobs, status.id)["state"] == outcome
+        assert jobs.get_active_job_id() is None
+        jobs.start_job(["bob"], "you@example.com", "/fake/engine", 14, 2, 0.1)
+
+
 def test_cancel_reports_cancelled_state(tmp_path, monkeypatch):
     def fake_run_analysis(conn, users, email, engine_path, depth, threads, pause,
                           progress_cb=None, cancel_event=None, **kwargs):

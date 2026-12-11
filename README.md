@@ -382,5 +382,28 @@ pytest
 The suite covers the pure logic (classification, ratings, streaks, backup, the position
 cache), the Chess.com client's error handling with `requests` mocked, and the web app's
 routes and job manager with FastAPI's `TestClient`. It needs neither Stockfish nor network
-access, and CI runs it on every push and pull request. Install both extras together as shown:
-several test files import FastAPI at module level and fail to collect without the `web` extra.
+access. Install both extras together as shown: several test files import FastAPI at module
+level and fail to collect without the `web` extra.
+
+To check the code for likely bugs (unused or undefined names, swallowed errors and similar)
+with [Ruff](https://docs.astral.sh/ruff/), and to see which lines the tests exercise:
+
+```
+ruff check .
+pytest --cov=chess_mistake_coach --cov-report=term-missing:skip-covered
+```
+
+The browser tests (`tests/test_browser.py`) open the real pages in Chromium with
+[Playwright](https://playwright.dev/python/) and click through them: the dashboard filters,
+select-all on the home page, the Stop button, and every main page loading without script
+errors. They are skipped unless Playwright and its browser are installed:
+
+```
+pip install -e ".[dev,web,browser]"
+python -m playwright install chromium
+pytest -m browser
+```
+
+CI runs on every push to `master` and every pull request: Ruff, the browser tests, then the
+other tests on Linux (Python 3.10 and 3.12) and Windows (Python 3.12). The coverage table appears on each run's
+Summary page; it is informational, with no minimum to pass.
