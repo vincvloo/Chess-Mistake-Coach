@@ -136,9 +136,10 @@ def _fail(message: str) -> None:
     sys.exit(message)
 
 
-def _prepare_in_background(db_path: str) -> None:
+def _prepare_in_background(db_path: str, dashboard_cache=None) -> None:
     """After start-up, off the request path: fill in clock counts once, then
-    work out Home's "focus" for the main player so the first visit is instant."""
+    work out Home's "focus" for the main player and their dashboard, so the
+    first visit to either is instant."""
     from ..db import get_settings, open_db
     from ..today import warm
 
@@ -149,9 +150,11 @@ def _prepare_in_background(db_path: str) -> None:
             user = get_settings(conn)["primary_user"]
         finally:
             conn.close()
-    except Exception:
-        return
-    warm(db_path, user)
+        warm(db_path, user)
+    except Exception:   # a background nicety: never take the app down with it
+        pass
+    if dashboard_cache is not None:
+        dashboard_cache.warm(db_path)
 
 
 def serve_main(argv: list[str]) -> None:
@@ -184,7 +187,8 @@ def serve_main(argv: list[str]) -> None:
     from .security import LOOPBACK_HOSTS
     loopback = args.host in ("127.0.0.1", "localhost", "::1")
     app = create_app(args.db, engine_path, allowed_hosts=LOOPBACK_HOSTS if loopback else None)
-    threading.Thread(target=_prepare_in_background, args=(args.db,),
+    threading.Thread(target=_prepare_in_background,
+                     args=(args.db, app.state.dashboard_cache),
                      name="startup-prep", daemon=True).start()
 
     if not args.no_browser:

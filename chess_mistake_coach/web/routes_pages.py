@@ -178,6 +178,7 @@ def backup_restore(request: Request, backup: UploadFile = File(...)):
         with os.fdopen(fd, "wb") as out:
             shutil.copyfileobj(backup.file, out)
         restore_backup(request.app.state.db_path, tmp)
+        request.app.state.dashboard_cache.clear()
     except BackupError as exc:
         return back(restore_error=str(exc))
     finally:
@@ -270,7 +271,8 @@ def dashboard(request: Request, users: str = ""):
             user_list = [get_settings(conn)["primary_user"]]
         if not user_list:
             return HTMLResponse("<p>No users selected.</p>", status_code=400)
-        result = render_dashboard_html(conn, user_list)
+        data = request.app.state.dashboard_cache.get(conn, user_list)
+        result = render_dashboard_html(conn, user_list, data)
     finally:
         conn.close()
 

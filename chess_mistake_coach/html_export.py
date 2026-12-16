@@ -381,14 +381,37 @@ def build_dashboard_data(conn: sqlite3.Connection, users: list[str]) -> dict:
     }
 
 
-def render_dashboard_html(conn: sqlite3.Connection, users: list[str]) -> tuple[str, int] | None:
+def dashboard_fingerprint(conn: sqlite3.Connection, users: list[str]) -> tuple:
+    """
+    Changes whenever anything the dashboard shows for these users changes:
+    games or mistakes added or removed, clock counts filled in. Cheap (tens of
+    milliseconds even for 50k games) next to build_dashboard_data() (seconds
+    for a big history), so the web app can reuse a computed dashboard until
+    this changes.
+    """
+    users = [u.lower() for u in users]
+    p = ",".join("?" * len(users))
+    return tuple(conn.execute(f"""
+        SELECT (SELECT count(*) FROM mistakes WHERE username IN ({p})),
+               (SELECT max(id) FROM mistakes WHERE username IN ({p})),
+               (SELECT count(*) FROM games WHERE username IN ({p})),
+               (SELECT max(end_time) FROM games WHERE username IN ({p})),
+               (SELECT count(*) FROM game_clock_moves WHERE username IN ({p}))
+    """, users * 5).fetchone())
+
+
+def render_dashboard_html(conn: sqlite3.Connection, users: list[str],
+                          data: dict | None = None) -> tuple[str, int] | None:
     """
     Render the dashboard as an HTML string for the given users, or None if
     none of them have any stored games. Shared by export_html() (writes the
     result to a file) and the web app's live /dashboard route (serves it
-    directly) -- same data, same template, same output either way.
+    directly) -- same data, same template, same output either way. `data`
+    is build_dashboard_data()'s result when the caller already has it (the
+    web app's cache); it isn't modified.
     """
-    data = build_dashboard_data(conn, users)
+    if data is None:
+        data = build_dashboard_data(conn, users)
     if not data["lists"]["users"]:
         return None
 
@@ -397,6 +420,7 @@ def render_dashboard_html(conn: sqlite3.Connection, users: list[str]) -> tuple[s
     # with no server has nowhere to send the form anyway (guarded by the
     # same location.protocol check as the "Home" link).
     settings = get_settings(conn)
+    data = {**data, "meta": dict(data["meta"])}
     data["meta"]["settings"] = {
         "email": settings["email"], "depth": settings["depth"],
         "threads": settings["threads"], "pause": settings["pause"],
