@@ -892,7 +892,7 @@ def test_practice_extend_pulls_in_other_players_tagged_by_owner(tmp_path):
     extended = client.get("/practice", params={
         "users": "alice", "category": "hung a piece", "extend": "1"})
     assert extended.status_code == 200
-    assert extended.text.count("position 1 of 3") == 1  # alice's 1 + bob's 2, pooled
+    assert extended.text.count("3 left today") == 1  # alice's 1 + bob's 2, pooled
     assert "Include them" not in extended.text
 
     # Once extended, stepping through the queue with Next must keep carrying
@@ -903,7 +903,7 @@ def test_practice_extend_pulls_in_other_players_tagged_by_owner(tmp_path):
     assert "extend=1" in next_href
     followed = client.get(next_href.replace("&amp;", "&"))
     assert followed.status_code == 200
-    assert "position 2 of 3" in followed.text
+    assert "2 left today" in followed.text
     assert "@bob" in followed.text  # a pooled row, tagged with its owner
 
 
