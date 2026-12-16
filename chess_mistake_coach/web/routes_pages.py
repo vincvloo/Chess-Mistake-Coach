@@ -21,7 +21,7 @@ from ..backup import BackupError, backup_filename, create_backup, restore_backup
 from ..bot import PLAY_MAX_ELO, PLAY_MIN_ELO, STOCKFISH_MIN_ELO
 from ..db import get_settings, open_db, set_settings
 from ..engine import ENGINE_HELP, find_engine, find_maia_weights
-from ..html_export import build_dashboard_data, dashboard_sections
+from ..html_export import dashboard_sections
 from ..puzzles import (DEFAULT_MAX_RATING, DEFAULT_MIN_RATING, THEME_GROUPS,
                        pick_random_puzzle, puzzle_position_payload, source_stats_for_filter)
 from ..reports import (adaptive_eligible_categories, practice_pool, practice_queue,
@@ -184,6 +184,7 @@ def backup_restore(request: Request, backup: UploadFile = File(...)):
         with os.fdopen(fd, "wb") as out:
             shutil.copyfileobj(backup.file, out)
         restore_backup(request.app.state.db_path, tmp)
+        request.app.state.dashboard_cache.clear()
     except BackupError as exc:
         return back(restore_error=str(exc))
     finally:
@@ -277,7 +278,7 @@ def dashboard(request: Request, users: str = ""):
         if not user_list:
             return HTMLResponse("<p>No users selected.</p>", status_code=400)
         settings = get_settings(conn)
-        data = build_dashboard_data(conn, user_list)
+        data = request.app.state.dashboard_cache.get(conn, user_list)
     finally:
         conn.close()
 

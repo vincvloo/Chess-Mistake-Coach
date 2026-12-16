@@ -409,14 +409,37 @@ def dashboard_sections(data: dict, generated: str | None = None) -> dict:
             "generated": generated}
 
 
-def render_dashboard_html(conn: sqlite3.Connection, users: list[str]) -> tuple[str, int] | None:
+def dashboard_fingerprint(conn: sqlite3.Connection, users: list[str]) -> tuple:
+    """
+    Changes whenever anything the dashboard shows for these users changes:
+    games or mistakes added or removed, clock counts filled in. Cheap (tens of
+    milliseconds even for 50k games) next to build_dashboard_data() (seconds
+    for a big history), so the web app can reuse a computed dashboard until
+    this changes.
+    """
+    users = [u.lower() for u in users]
+    p = ",".join("?" * len(users))
+    return tuple(conn.execute(f"""
+        SELECT (SELECT count(*) FROM mistakes WHERE username IN ({p})),
+               (SELECT max(id) FROM mistakes WHERE username IN ({p})),
+               (SELECT count(*) FROM games WHERE username IN ({p})),
+               (SELECT max(end_time) FROM games WHERE username IN ({p})),
+               (SELECT count(*) FROM game_clock_moves WHERE username IN ({p}))
+    """, users * 5).fetchone())
+
+
+def render_dashboard_html(conn: sqlite3.Connection, users: list[str],
+                          data: dict | None = None) -> tuple[str, int] | None:
     """
     The dashboard as a self-contained HTML page for the given users (the
     command line's --export-html), or None if none of them have any stored
     games. Works opened straight from disk: no server, no network. The app
     shows the same panels inside its own layout instead (dashboard_sections()).
+    `data` is build_dashboard_data()'s result when the caller already has
+    it; it isn't modified.
     """
-    data = build_dashboard_data(conn, users)
+    if data is None:
+        data = build_dashboard_data(conn, users)
     if not data["lists"]["users"]:
         return None
     return _filled_template(data, _generated_at()), len(data["lists"]["users"])
