@@ -18,7 +18,8 @@ from .. import gamification
 from ..analysis import INACCURACY
 from ..analysis_runner import DEFAULT_PARALLEL_THRESHOLD, DEFAULT_WORKERS
 from ..coaching import pawns_text
-from ..backup import BackupError, backup_filename, create_backup, restore_backup
+from ..backup import (AUTO_KEEP, BackupError, backup_filename, create_backup, default_backup_dir,
+                      list_auto_backups, restore_backup)
 from ..bot import PLAY_MAX_ELO, PLAY_MIN_ELO, STOCKFISH_MIN_ELO
 from ..db import get_settings, open_db, set_settings
 from ..engine import ENGINE_HELP, find_engine, find_maia_weights
@@ -170,15 +171,18 @@ PHONE_PROBLEMS = {"badpin", "mismatch", "nopin"}
 @router.get("/settings", response_class=HTMLResponse)
 def settings_page(request: Request, needs_email: str = "", saved: str = "",
                   restored: str = "", restore_error: str = "", phone: str = ""):
-    conn = open_db(request.app.state.db_path)
+    db_path = request.app.state.db_path
+    conn = open_db(db_path)
     try:
         settings = get_settings(conn)
     finally:
         conn.close()
+    folder = default_backup_dir(db_path)
     return templates.TemplateResponse(request, "settings.html",
         {"settings": settings, "needs_email": bool(needs_email), "saved": bool(saved),
          "restored": bool(restored), "restore_error": restore_error,
-         "phone": _phone_context(request, phone)})
+         "auto_backups": list_auto_backups(folder), "backup_folder": folder,
+         "auto_keep": AUTO_KEEP, "phone": _phone_context(request, phone)})
 
 
 @router.post("/settings/phone")
@@ -282,25 +286,72 @@ def backup_download(request: Request, full: str = ""):
 def backup_restore(request: Request, backup: UploadFile = File(...)):
     """Replace your data with an uploaded backup. Refused while an analysis or
     puzzle import is running; a safety copy of the current data is kept."""
-    def back(**params):
-        query = "&".join(f"{k}={quote(str(v))}" for k, v in params.items())
-        return RedirectResponse(f"/settings?{query}", status_code=303)
-
-    if (request.app.state.jobs.get_active_job_id()
-            or request.app.state.puzzle_import.get_active_job_id()):
-        return back(restore_error="An update or puzzle import is running. "
-                                  "Wait for it to finish, then restore.")
+    if _busy(request):
+        return _back_to_settings(restore_error=_BUSY_MESSAGE)
+    back = _back_to_settings
     fd, tmp = tempfile.mkstemp(suffix=".db")
     try:
         with os.fdopen(fd, "wb") as out:
             shutil.copyfileobj(backup.file, out)
         restore_backup(request.app.state.db_path, tmp)
-        request.app.state.dashboard_cache.clear()
+        _after_restore(request)
     except BackupError as exc:
         return back(restore_error=str(exc))
     finally:
         os.remove(tmp)
     return back(restored=1)
+
+
+@router.post("/backup/restore-saved")
+def backup_restore_saved(request: Request, name: str = Form(...)):
+    """Restore one of the backups the app made on its own (listed on Settings)."""
+    if _busy(request):
+        return _back_to_settings(restore_error=_BUSY_MESSAGE)
+    db_path = request.app.state.db_path
+    # Only a name from the list: never a path the request made up.
+    match = next((b for b in list_auto_backups(default_backup_dir(db_path)) if b["name"] == name),
+                 None)
+    if match is None:
+        return _back_to_settings(restore_error="That backup isn't there any more.")
+    try:
+        restore_backup(db_path, match["path"])
+        _after_restore(request)
+    except BackupError as exc:
+        return _back_to_settings(restore_error=str(exc))
+    return _back_to_settings(restored=1)
+
+
+def _after_restore(request: Request) -> None:
+    """The data was replaced: forget dashboards computed from the old data,
+    and take phone access (on/off, PIN) from the restored settings."""
+    request.app.state.dashboard_cache.clear()
+    conn = open_db(request.app.state.db_path)
+    try:
+        settings = get_settings(conn)
+    finally:
+        conn.close()
+    phone = request.app.state.phone
+    phone.enabled = settings["phone_access"]
+    phone.pin_hash = settings["phone_pin_hash"]
+    phone.secret = settings["phone_secret"]
+    port = _app_port(request)
+    if not phone.enabled:
+        phone.stop()
+    elif port and not phone.servers:
+        phone.start(request.app, port)
+
+
+_BUSY_MESSAGE = "An update or puzzle import is running. Wait for it to finish, then restore."
+
+
+def _busy(request: Request) -> bool:
+    return bool(request.app.state.jobs.get_active_job_id()
+                or request.app.state.puzzle_import.get_active_job_id())
+
+
+def _back_to_settings(**params):
+    query = "&".join(f"{k}={quote(str(v))}" for k, v in params.items())
+    return RedirectResponse(f"/settings?{query}", status_code=303)
 
 
 @router.post("/settings")

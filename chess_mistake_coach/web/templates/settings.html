@@ -6,7 +6,7 @@
 <div class="error">An email is required by Chess.com before fetching games. Set it below, then try Update again.</div>
 {% endif %}
 {% if restored %}
-<div class="panel" style="background:var(--accent-soft);border-color:var(--accent)">Backup restored. A safety copy of your previous data is in the <code>backups</code> folder next to the database.</div>
+<div class="panel" style="background:var(--accent-soft);border-color:var(--accent)">Backup restored. A safety copy of your previous data is listed under Automatic backups below.</div>
 {% endif %}
 {% if restore_error %}
 <div class="error">{{ restore_error }}</div>
@@ -58,9 +58,36 @@
   <form method="post" action="/backup/restore" enctype="multipart/form-data" style="margin-top:18px"
         onsubmit="return confirm('Replace your current data with this backup? A safety copy of what you have now is kept.');">
     <label for="backupFile">Restore from a backup file</label>
-    <input type="file" id="backupFile" name="backup" required accept=".db">
+    <input type="file" id="backupFile" name="backup" required accept=".db,.zst">
     <button type="submit" class="btn-secondary" style="color:var(--danger);border-color:var(--danger)">Restore</button>
   </form>
+
+  <h3 style="margin-top:22px">Automatic backups</h3>
+  <p class="muted">Saved on their own before an Update (at most once an hour) and before a restore.
+    The last {{ auto_keep }} of each are kept, compressed, in <code style="overflow-wrap:anywhere">{{ backup_folder }}</code>.</p>
+  {% if auto_backups %}
+  <table class="autobackups">
+    <thead><tr><th>Saved</th><th>When</th><th>Size</th><th></th></tr></thead>
+    <tbody>
+    {% for b in auto_backups %}
+      <tr>
+        <td>{{ b.made.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td>{{ b.reason }}</td>
+        <td>{{ (b.bytes / 1000000)|round(0)|int }} MB</td>
+        <td>
+          <form method="post" action="/backup/restore-saved" style="margin:0"
+                onsubmit="return confirm('Go back to your data as it was on {{ b.made.strftime("%Y-%m-%d %H:%M") }}? A safety copy of what you have now is kept.');">
+            <input type="hidden" name="name" value="{{ b.name }}">
+            <button type="submit" class="btn-secondary">Restore</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">None yet: the first is saved when you next press Update.</p>
+  {% endif %}
 </div>
 
 <div class="panel" id="phone">
