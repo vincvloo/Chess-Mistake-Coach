@@ -37,7 +37,24 @@ file and never leave it.
 
 ---
 
-## Quick install
+## Install on Windows (no Python needed)
+
+Download `ChessMistakeCoach-Setup-<version>.exe` from the
+[latest release](https://github.com/vincvloo/Chess-Mistake-Coach/releases/latest) and run it.
+It includes everything, Stockfish too, installs just for you (no administrator rights), and
+adds **Chess Mistake Coach** to the Start menu (and the desktop if you tick the box).
+
+- **Your data** (games, mistakes, practice history, settings) is kept in
+  `%LOCALAPPDATA%\Chess Mistake Coach`, separately from the program, so updating or
+  uninstalling never touches it.
+- **To update:** run the newer installer. It replaces the program and keeps your data.
+- **Coming from the script install below?** Your data is in that project folder. In the
+  old app use **Settings → Download backup**, then **Settings → Restore** in the installed one.
+
+Windows may warn that the installer is from an unknown publisher: it isn't code-signed.
+Choose **More info → Run anyway**.
+
+## Quick install from the code
 
 One script does the whole setup (Python environment, the app, Stockfish), creates a
 **Chess Mistake Coach** shortcut, and starts the app:
@@ -412,3 +429,22 @@ pytest -m browser
 CI runs on every push to `master` and every pull request: Ruff, the browser tests, then the
 other tests on Linux (Python 3.10 and 3.12) and Windows (Python 3.12). The coverage table appears on each run's
 Summary page; it is informational, with no minimum to pass.
+
+### Building the Windows installer
+
+`packaging/windows/build.ps1` packs Python, the app and its libraries with PyInstaller,
+bundles the official Stockfish release (checked against its published SHA-256), and turns
+it all into `dist/ChessMistakeCoach-Setup-<version>.exe` with
+[Inno Setup 6](https://jrsoftware.org/isinfo.php):
+
+```
+powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
+```
+
+`-SkipInstaller` stops before Inno Setup (the program is then in `dist/Chess Mistake Coach/`)
+and `-SkipStockfish` leaves Stockfish out. The **Windows installer** GitHub workflow builds it
+on every pull request that touches the packaging, installs it on a clean machine, checks the
+installed app starts and scores a move with its bundled Stockfish, and uninstalls it again.
+Pushing a version tag (`git tag v0.2.0`, then `git push origin v0.2.0`) also publishes the
+installer on a GitHub Release. Bump `version` in `pyproject.toml` first: the installer is named
+after it.
