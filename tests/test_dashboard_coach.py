@@ -160,10 +160,16 @@ def test_openings_are_rated_per_100_moves_with_the_phase_on_both_sides():
 
 
 def test_every_mistake_type_with_puzzle_themes_is_a_real_category():
-    categories = set(re.findall(r'return "([^"]+)"', inspect.getsource(analysis.classify)))
+    categories = set(re.findall(r'return "([^"]+)"', inspect.getsource(analysis.classify)
+                                + inspect.getsource(analysis.positional_kind)))
+    categories.add(analysis.POSITIONAL)
     assert set(coaching.CATEGORY_PUZZLE_THEMES) <= categories
-    # Only planning has no fitting puzzles.
-    assert categories - set(coaching.CATEGORY_PUZZLE_THEMES) == {"positional or planning error"}
+    # Every kind is explained in plain words.
+    assert categories == set(coaching.CATEGORY_EXPLANATIONS)
+    # Tactics puzzles don't train these: planning, pawn moves, piece activity.
+    assert categories - set(coaching.CATEGORY_PUZZLE_THEMES) == {
+        "positional or planning error", "missed a pawn break",
+        "a pawn move that loosened your position", "retreated a piece too passively"}
     data = build_dashboard_data(open_db(":memory:"), [USER])
     assert data["meta"]["trainingThemes"] == coaching.CATEGORY_PUZZLE_THEMES
 

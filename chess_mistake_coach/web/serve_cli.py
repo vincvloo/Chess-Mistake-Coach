@@ -157,6 +157,42 @@ def _prepare_in_background(db_path: str, dashboard_cache=None) -> None:
         dashboard_cache.warm(db_path)
 
 
+def _one_time_upgrades(app, db_path: str) -> None:
+    """Work a newer version does once on an existing database. Runs while
+    the app shows its "getting ready" page, so nothing else is using the
+    database while it's rewritten. Never raises."""
+    from ..archive_store import shrink_database_once
+    from ..db import open_db, positional_sort_pending, sort_positional_once
+
+    # Compress the stored Chess.com downloads and compact the file.
+    app.state.preparing = "Compressing your stored game downloads..."
+    shrunk = shrink_database_once(db_path)
+    if shrunk and shrunk["compacted"]:
+        print(f"Database compacted: {shrunk['size_before'] / 1e6:.0f} MB -> "
+              f"{shrunk['size_after'] / 1e6:.0f} MB")
+
+    # Sort stored mistakes into the specific positional kinds.
+    try:
+        conn = open_db(db_path)
+        try:
+            if positional_sort_pending(conn):
+                app.state.preparing = "Sorting your mistakes into more specific kinds..."
+                changed = sort_positional_once(conn)
+                print(f"{changed} mistakes now have a more specific kind.")
+        finally:
+            conn.close()
+    except Exception as exc:   # never stop the app from starting
+        print(f"Couldn't sort stored mistakes: {exc}")
+
+
+def _upgrade_then_prepare(app, db_path: str) -> None:
+    try:
+        _one_time_upgrades(app, db_path)
+    finally:
+        app.state.preparing = None
+    _prepare_in_background(db_path, app.state.dashboard_cache)
+
+
 def serve_main(argv: list[str]) -> None:
     args = build_serve_parser().parse_args(argv)
     _log_to_file_if_no_console(args.db)
@@ -179,16 +215,7 @@ def serve_main(argv: list[str]) -> None:
             _open_window(url)
         return
 
-    from ..archive_store import shrink_database_once
     from .app import create_app
-
-    # First start after upgrading: compress the stored Chess.com downloads
-    # and compact the file (a few seconds, once). Before serving, so nothing
-    # else is using the database while it's rewritten.
-    shrunk = shrink_database_once(args.db)
-    if shrunk and shrunk["compacted"]:
-        print(f"Database compacted: {shrunk['size_before'] / 1e6:.0f} MB -> "
-              f"{shrunk['size_after'] / 1e6:.0f} MB")
 
     engine_path = args.engine or find_engine()
     # Bound to this computer only (the default): answer only to its own
@@ -196,8 +223,10 @@ def serve_main(argv: list[str]) -> None:
     from .security import LOOPBACK_HOSTS
     loopback = args.host in ("127.0.0.1", "localhost", "::1")
     app = create_app(args.db, engine_path, allowed_hosts=LOOPBACK_HOSTS if loopback else None)
-    threading.Thread(target=_prepare_in_background,
-                     args=(args.db, app.state.dashboard_cache),
+    # One-time upgrade work runs first, behind a "getting ready" page
+    # (preparing.py), then the usual background preparation.
+    app.state.preparing = "Starting..."
+    threading.Thread(target=_upgrade_then_prepare, args=(app, args.db),
                      name="startup-prep", daemon=True).start()
 
     if not args.no_browser:

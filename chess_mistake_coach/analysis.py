@@ -153,7 +153,108 @@ def classify(board_before: chess.Board, played: chess.Move, best: chess.Move,
            and PIECE_VALUE[board_best.piece_at(m.to_square).piece_type] >= 3):
         return "missed a tactic setting up material gain"
 
-    return "positional or planning error"
+    return positional_kind(board_before, played, best)
+
+
+POSITIONAL = "positional or planning error"
+# Bumped whenever positional_kind() changes, so stored mistakes are sorted
+# again (reclassify_positional() / settings key "positional_kinds_version").
+POSITIONAL_KINDS_VERSION = 1
+
+
+def _is_passed(board: chess.Board, square: chess.Square, colour: chess.Color) -> bool:
+    """No enemy pawn ahead of this pawn on its own or a neighbouring file."""
+    f, r = chess.square_file(square), chess.square_rank(square)
+    ahead = range(r + 1, 8) if colour == chess.WHITE else range(0, r)
+    for ff in (f - 1, f, f + 1):
+        if 0 <= ff <= 7:
+            for rr in ahead:
+                p = board.piece_at(chess.square(ff, rr))
+                if p and p.piece_type == chess.PAWN and p.color != colour:
+                    return False
+    return True
+
+
+def positional_kind(board: chess.Board, played: chess.Move, best: chess.Move) -> str:
+    """
+    For a costly move no tactic explains: the kind of positional error, from
+    the position before it, the move played and the engine's best move only
+    (no engine needed, so stored mistakes can be sorted again offline).
+    First matching rule wins; what's left stays "positional or planning error".
+    """
+    me = board.turn
+    phase = game_phase(board, board.fullmove_number)
+    back_rank = 0 if me == chess.WHITE else 7
+    mover = board.piece_at(played.from_square)
+    best_mover = board.piece_at(best.from_square)
+    mover_type = mover.piece_type if mover else None
+    best_type = best_mover.piece_type if best_mover else None
+    king = board.king(me)
+
+    # King safety
+    if board.is_castling(best) and not board.is_castling(played):
+        return "delayed castling"
+    if board.has_castling_rights(me) and not board.is_castling(played):
+        after_played, after_best = board.copy(), board.copy()
+        after_played.push(played)
+        after_best.push(best)
+        if not after_played.has_castling_rights(me) and after_best.has_castling_rights(me):
+            return "gave up the right to castle"
+    if (mover_type == chess.PAWN and phase != "endgame" and king is not None
+            and chess.square_rank(king) == back_rank
+            and chess.square_file(king) in (0, 1, 2, 5, 6, 7)
+            and abs(chess.square_file(played.from_square) - chess.square_file(king)) <= 1):
+        return "weakened your king's pawn cover"
+
+    # Opening
+    developing = (best_type in (chess.KNIGHT, chess.BISHOP)
+                  and chess.square_rank(best.from_square) == back_rank)
+    if phase == "opening" and developing and not (
+            mover_type in (chess.KNIGHT, chess.BISHOP)
+            and chess.square_rank(played.from_square) == back_rank):
+        return "slow development in the opening"
+    if phase == "opening" and mover_type == chess.QUEEN and best_type != chess.QUEEN:
+        return "brought the queen out early"
+
+    # Endgame
+    if phase == "endgame" and best_type == chess.KING and mover_type != chess.KING:
+        return "didn't activate your king in the endgame"
+    if best_type == chess.PAWN and _is_passed(board, best.from_square, me):
+        return "didn't push a passed pawn"
+
+    # Exchanges, pawns, piece activity
+    if board.is_capture(played):
+        return "traded or captured when you shouldn't have"
+    if best_type == chess.PAWN and mover_type != chess.PAWN:
+        return "missed a pawn break"
+    if mover_type == chess.PAWN and phase != "endgame":
+        return "a pawn move that loosened your position"
+    if mover_type in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN):
+        forward = 1 if me == chess.WHITE else -1
+        if (chess.square_rank(played.to_square)
+                - chess.square_rank(played.from_square)) * forward < 0:
+            return "retreated a piece too passively"
+    return POSITIONAL
+
+
+def reclassify_positional(conn: sqlite3.Connection) -> int:
+    """Sort stored "positional or planning error" mistakes into the specific
+    kinds above, in one transaction. Returns how many changed. About 13 s
+    for 200,000 stored mistakes; done once per POSITIONAL_KINDS_VERSION."""
+    rows = conn.execute("SELECT id, fen, played, best FROM mistakes WHERE category = ?",
+                        (POSITIONAL,)).fetchall()
+    changes = []
+    for mistake_id, fen, played_san, best_san in rows:
+        try:
+            board = chess.Board(fen)
+            kind = positional_kind(board, board.parse_san(played_san), board.parse_san(best_san))
+        except (ValueError, TypeError):
+            continue
+        if kind != POSITIONAL:
+            changes.append((kind, mistake_id))
+    with conn:
+        conn.executemany("UPDATE mistakes SET category = ? WHERE id = ?", changes)
+    return len(changes)
 
 
 def resolve_colour(game_json: dict, user: str) -> tuple[chess.Color, dict, dict] | None:

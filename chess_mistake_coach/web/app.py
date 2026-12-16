@@ -12,6 +12,7 @@ from .jobs import JobManager
 from .play_engine import PlayEngineManager
 from .puzzle_import import PuzzleImportManager
 from .phone_access import PhoneAccess, PhoneGate
+from .preparing import PreparingGate
 from .security import HostAllowlist, SameOriginGuard
 
 
@@ -63,5 +64,8 @@ def create_app(db_path: str, engine_path: str | None = None,
         conn.close()
     app.add_middleware(PhoneGate)
     app.add_middleware(SameOriginGuard, allowed_hosts=hosts)
+    # A message while one-time upgrade work runs at start-up (serve_cli).
+    app.state.preparing = None
+    app.add_middleware(PreparingGate)
 
     return app

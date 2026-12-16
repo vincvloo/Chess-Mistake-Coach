@@ -370,6 +370,26 @@ def test_stop_closes_the_app_and_says_so(own_server, page):
     assert not own_server.is_up()
 
 
+# ---- spaced repetition -----------------------------------------------------------------------
+
+def test_solving_a_position_takes_it_out_of_todays_practice(live, page):
+    category = CATEGORIES[0]
+    url = f"{live.url}/practice?users={PRIMARY}&category={category}"
+    page.goto(url)
+    heading = page.locator("h2").first.inner_text()
+    left = int(heading.split("—")[1].split()[0])
+    # The best move in every seeded position is Bb5: bishop f1 to b5.
+    page.get_by_role("button", name="f1, white bishop").click()
+    page.get_by_role("button", name="b5, empty").click()
+    page.locator("#feedback.correct").wait_for()
+    page.goto(url)
+    assert f"{left - 1} left today" in page.locator("h2").first.inner_text()
+
+    page.goto(f"{live.url}/practice?users={PRIMARY}")
+    row = page.locator("table.picker tr", has_text=category)
+    assert row.locator("td").nth(4).inner_text().strip().endswith("1")   # 1 mastered
+
+
 # ---- plain words for losses ------------------------------------------------------------------
 
 def test_the_browser_and_the_server_describe_losses_identically(live, page):

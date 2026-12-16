@@ -22,6 +22,14 @@
 .extendprompt { margin-top: 14px; padding: 10px 12px; background: var(--accent-soft);
   border-radius: 8px; font-size: 12.5px; }
 .extendprompt a.button-link { margin-left: 6px; }
+.duebanner { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  flex-wrap: wrap; margin: 4px 0 14px; padding: 10px 12px; background: var(--accent-soft);
+  border-radius: 8px; }
+.picker td:nth-child(n+2) { white-space: nowrap; }
+.mastery { display: inline-block; width: 56px; height: 7px; border-radius: 4px;
+  background: var(--border); overflow: hidden; vertical-align: middle; margin-right: 6px; }
+.mastery > span { display: block; height: 100%; background: #3fa66f; }
+.duecount { font-weight: 600; color: var(--accent); }
 </style>
 {% endblock %}
 {% block content %}
@@ -31,24 +39,41 @@
     <h2>Practice</h2>
     {{ update_control(username, settings) }}
   </div>
+  {% if allDone %}
+  <p><strong>Done for today.</strong> Everything here is either mastered or waiting for its
+    next review day; solved positions come back after 1, 3 and 7 days so they stick.</p>
+  <a class="button-link" href="/practice?users={{ username }}&tc={{ tc }}&phase={{ phase }}">Pick another category</a>
+  {% else %}
   <p class="muted">No stored mistakes to practice for {{ username }} under this filter.</p>
   <a class="button-link" href="/">Back home</a>
+  {% endif %}
 </div>
 
 {% elif pickCategory %}
 <div class="panel">
   <div class="backnav"><a href="/">&larr; Home</a></div>
   <h2>Practice &mdash; what do you want to work on?</h2>
-  <p class="muted" style="margin-top:-6px">Replay your own mistakes, {{ username }}. Pick the kind you want to fix.</p>
+  <p class="muted" style="margin-top:-6px">Replay your own mistakes, {{ username }}. Pick the kind you want to fix.
+    Solve one without a hint and it's mastered; miss one and it comes back tomorrow, then after 3 and 7 days.</p>
+  {% if due_total %}
+  <div class="duebanner">
+    <span><span class="duecount">{{ due_total }}</span> position{{ "s" if due_total != 1 }} due for review today</span>
+    <a class="btn" href="/practice?users={{ username }}&tc={{ tc }}&phase={{ phase }}&due=1">Review them</a>
+  </div>
+  {% endif %}
   {% if categories %}
-  <table>
-    <thead><tr><th>category</th><th>count</th><th></th></tr></thead>
+  <table class="picker">
+    <thead><tr><th>category</th><th>positions</th><th>due</th><th>new</th><th>mastered</th><th></th></tr></thead>
     <tbody>
-      {% for cat, n in categories %}
+      {% for c in categories %}
       <tr>
-        <td>{{ cat }}</td><td>{{ n }}</td>
-        <td><a class="button-link"
-              href="/practice?users={{ username }}&tc={{ tc }}&phase={{ phase }}&category={{ cat }}">Practice this</a></td>
+        <td>{{ c.category }}</td>
+        <td>{{ c.total }}</td>
+        <td>{% if c.due %}<span class="duecount">{{ c.due }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>
+        <td>{{ c.new }}</td>
+        <td><span class="mastery" title="{{ c.mastered }} of {{ c.total }} mastered"><span style="width:{{ (100 * c.mastered / c.total)|round(1) if c.total else 0 }}%"></span></span>{{ c.mastered }}</td>
+        <td>{% if c.due or c.new %}<a class="button-link"
+              href="/practice?users={{ username }}&tc={{ tc }}&phase={{ phase }}&category={{ c.category|urlencode }}">Practice this</a>{% else %}<span class="muted">done for today</span>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -68,7 +93,7 @@
   </div>
   <div class="practicehead">
     <div>
-      <h2 style="margin:0">{{ username }} &mdash; position {{ data.queuePosition }} of {{ data.queueTotal }}</h2>
+      <h2 style="margin:0">{{ username }} &mdash; {{ data.queueTotal - data.queuePosition + 1 }} left {{ "to review" if data.dueOnly else "today" }}</h2>
       <div class="muted">move {{ data.moveNumber }}, {{ data.phase }}, {{ data.colour }} to move
         &middot; <span title="{{ data.cpLoss }} centipawns (100 = one pawn)">lost {{ data.cpLoss|pawns }}</span> &middot; {{ data.category }}
         {% if data.owner != username %} &middot; <span class="ownertag">@{{ data.owner }}</span>{% endif %}</div>
@@ -84,8 +109,8 @@
   <div class="practicenav">
     <button type="button" id="resetBtn" class="btn-secondary">Try again</button>
     <button type="button" id="hintBtn" class="btn-secondary">Hint</button>
-    {% if data.prevId %}<a class="btn-secondary" href="/practice/{{ data.prevId }}?users={{ username }}&tc={{ data.tc|default('') }}&phase={{ data.phaseFilter|default('') }}&category={{ data.categoryFilter|default('') }}{% if data.extended %}&extend=1{% endif %}">&larr; Previous</a>{% endif %}
-    {% if data.nextId %}<a class="btn" id="nextLink" href="/practice/{{ data.nextId }}?users={{ username }}&tc={{ data.tc|default('') }}&phase={{ data.phaseFilter|default('') }}&category={{ data.categoryFilter|default('') }}{% if data.extended %}&extend=1{% endif %}">Next position &rarr;</a>{% else %}<span class="muted">That's the last one in this queue.</span>{% endif %}
+    {% if data.prevId %}<a class="btn-secondary" href="/practice/{{ data.prevId }}?users={{ username }}&tc={{ data.tc|default('') }}&phase={{ data.phaseFilter|default('') }}&category={{ data.categoryFilter|default('') }}{% if data.extended %}&extend=1{% endif %}{% if data.dueOnly %}&due=1{% endif %}">&larr; Previous</a>{% endif %}
+    {% if data.nextId %}<a class="btn" id="nextLink" href="/practice/{{ data.nextId }}?users={{ username }}&tc={{ data.tc|default('') }}&phase={{ data.phaseFilter|default('') }}&category={{ data.categoryFilter|default('') }}{% if data.extended %}&extend=1{% endif %}{% if data.dueOnly %}&due=1{% endif %}">Next position &rarr;</a>{% else %}<span class="muted">That's the last one in this queue.</span>{% endif %}
   </div>
 
   {% if data.nearEnd %}

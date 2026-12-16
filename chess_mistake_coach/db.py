@@ -5,7 +5,8 @@ from __future__ import annotations
 import sqlite3
 from datetime import datetime, timezone
 
-from .analysis import INACCURACY, GameRecord, MistakeRecord
+from .analysis import (INACCURACY, POSITIONAL_KINDS_VERSION, GameRecord, MistakeRecord,
+                       reclassify_positional)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS games (
@@ -300,6 +301,25 @@ def set_settings(conn: sqlite3.Connection, **kwargs) -> None:
             "INSERT INTO settings (key, value) VALUES (?, ?) "
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
             [(k, str(v)) for k, v in kwargs.items()])
+
+
+def positional_sort_pending(conn: sqlite3.Connection) -> bool:
+    """Whether stored mistakes still need sorting into the current set of
+    positional kinds (analysis.positional_kind)."""
+    row = conn.execute("SELECT value FROM settings WHERE key = 'positional_kinds_version'"
+                       ).fetchone()
+    return row is None or int(row[0]) < POSITIONAL_KINDS_VERSION
+
+
+def sort_positional_once(conn: sqlite3.Connection) -> int | None:
+    """Sort older "positional or planning error" mistakes into the specific
+    kinds, once per version. Returns how many changed, or None if already
+    done. Newly analysed games are sorted as they're analysed."""
+    if not positional_sort_pending(conn):
+        return None
+    changed = reclassify_positional(conn)
+    set_settings(conn, positional_kinds_version=POSITIONAL_KINDS_VERSION)
+    return changed
 
 
 def open_db(path: str) -> sqlite3.Connection:
