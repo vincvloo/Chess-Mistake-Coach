@@ -212,9 +212,12 @@ def test_home_page_links_to_daily_puzzle_and_leaderboard(tmp_path):
     db_path = _seeded_db(tmp_path)
     conn = open_db(db_path)
     set_settings(conn, primary_user="alice")
+    conn.execute("INSERT INTO puzzles (puzzle_id, fen, moves, rating, themes) "
+                 "VALUES ('p1', 'f', 'a1a2 a2a3', 900, ' fork ')")
+    conn.commit()
     conn.close()
     r = TestClient(create_app(db_path)).get("/")
-    assert "/puzzles/daily?users=alice" in r.text
+    assert "/puzzles/daily?users=alice" in r.text and "Not solved yet" in r.text
     assert 'href="/leaderboard"' in r.text
 
 

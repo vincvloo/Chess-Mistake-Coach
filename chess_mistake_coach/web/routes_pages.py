@@ -23,6 +23,7 @@ from ..bot import PLAY_MAX_ELO, PLAY_MIN_ELO, STOCKFISH_MIN_ELO
 from ..db import get_settings, open_db, set_settings
 from ..engine import ENGINE_HELP, find_engine, find_maia_weights
 from ..html_export import render_dashboard_html
+from ..today import todays_coaching
 from ..puzzles import (DEFAULT_MAX_RATING, DEFAULT_MIN_RATING, THEME_GROUPS,
                        pick_random_puzzle, puzzle_position_payload, source_stats_for_filter)
 from ..reports import (adaptive_eligible_categories, practice_pool, practice_queue,
@@ -43,6 +44,7 @@ def _hub_context(request: Request, error: str | None = None) -> dict:
     try:
         settings = get_settings(conn)
         users = user_summaries(conn)
+        today = todays_coaching(conn, settings["primary_user"]) if settings["primary_user"] else None
     finally:
         conn.close()
     primary = next((u for u in users if u["username"] == settings["primary_user"]), None)
@@ -50,7 +52,7 @@ def _hub_context(request: Request, error: str | None = None) -> dict:
     return {
         "onboarding": False,
         "primary_user": settings["primary_user"], "primary": primary, "others": others,
-        "settings": settings, "error": error,
+        "settings": settings, "error": error, "today": today,
     }
 
 

@@ -136,6 +136,27 @@ def _fail(message: str) -> None:
     sys.exit(message)
 
 
+def _prepare_in_background(db_path: str, dashboard_cache=None) -> None:
+    """After start-up, off the request path: fill in clock counts once, then
+    work out Home's "focus" for the main player and their dashboard, so the
+    first visit to either is instant."""
+    from ..db import get_settings, open_db
+    from ..today import warm
+
+    _backfill_clock_moves_once(db_path)
+    try:
+        conn = open_db(db_path)
+        try:
+            user = get_settings(conn)["primary_user"]
+        finally:
+            conn.close()
+        warm(db_path, user)
+    except Exception:   # a background nicety: never take the app down with it
+        pass
+    if dashboard_cache is not None:
+        dashboard_cache.warm(db_path)
+
+
 def serve_main(argv: list[str]) -> None:
     args = build_serve_parser().parse_args(argv)
     _log_to_file_if_no_console(args.db)
@@ -175,12 +196,9 @@ def serve_main(argv: list[str]) -> None:
     from .security import LOOPBACK_HOSTS
     loopback = args.host in ("127.0.0.1", "localhost", "::1")
     app = create_app(args.db, engine_path, allowed_hosts=LOOPBACK_HOSTS if loopback else None)
-
-    def _prepare_in_background():
-        _backfill_clock_moves_once(args.db)
-        app.state.dashboard_cache.warm(args.db)   # opening the dashboard is then instant
-
-    threading.Thread(target=_prepare_in_background, name="startup-prep", daemon=True).start()
+    threading.Thread(target=_prepare_in_background,
+                     args=(args.db, app.state.dashboard_cache),
+                     name="startup-prep", daemon=True).start()
 
     if not args.no_browser:
         threading.Timer(1.0, _open_window, args=(url,)).start()
