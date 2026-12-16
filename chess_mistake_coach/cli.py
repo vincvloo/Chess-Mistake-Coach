@@ -27,7 +27,7 @@ from . import gamification, paths
 from .analysis import INACCURACY, PHASES, backfill_clock_moves, backfill_phase_moves
 from .analysis_runner import DEFAULT_PARALLEL_THRESHOLD, DEFAULT_WORKERS, run_analysis
 from .chesscom import ChessComError
-from .db import open_db
+from .db import open_db, positional_sort_pending, sort_positional_once
 from .engine import ENGINE_HELP, find_engine
 from .html_export import export_html
 from .reports import compare, list_users, report
@@ -164,6 +164,9 @@ def main() -> None:
     logging.basicConfig(level=level, format="%(message)s", stream=sys.stderr)
 
     conn = open_db(args.db)
+    if positional_sort_pending(conn):
+        logging.info("Sorting stored mistakes into more specific kinds (one time)...")
+        sort_positional_once(conn)
     users = [u.strip() for u in args.user.split(",") if u.strip()]
 
     if args.list_users:
