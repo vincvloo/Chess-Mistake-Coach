@@ -7,6 +7,8 @@ import os
 import shutil
 import sys
 
+from . import paths
+
 
 def find_engine() -> str | None:
     """
@@ -19,6 +21,11 @@ def find_engine() -> str | None:
     env = os.environ.get("CHESS_ENGINE")
     if env and os.path.isfile(env):
         return env
+
+    # The installed Windows program ships its own Stockfish.
+    bundled = paths.bundled_engine()
+    if bundled:
+        return bundled
 
     for name in ("stockfish", "stockfish.exe"):
         found = shutil.which(name)
