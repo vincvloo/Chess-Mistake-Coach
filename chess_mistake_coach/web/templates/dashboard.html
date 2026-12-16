@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_update_control.html" import update_control %}
+{#
+  The dashboard inside the app's own layout (header, menu, Settings, Stop,
+  progress bar). Its panels, styles and scripts come from the same file the
+  command-line export uses (templates/dashboard_template.html), so the two
+  can't drift apart: see html_export.dashboard_sections().
+#}
+{% block title %}Dashboard - Chess Mistake Coach{% endblock %}
+{% block body_attrs %} class="wide"{% endblock %}
+{% block page_css %}
+<style>
+{{ dash.css|safe }}
+/* This page's own header row, inside the shared layout. */
+.dashhead { max-width: 1040px; margin: 0 auto; padding: 12px 24px 0; display: flex;
+  justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.dashhead h2 { font-size: 18px; margin: 0; }
+.dashhead .meta { color: var(--muted); font-size: 12.5px; }
+.dashhead form button { font: inherit; padding: 7px 14px; border-radius: 7px; cursor: pointer;
+  font-size: 12.5px; font-weight: 600; border: 1px solid var(--border);
+  background: var(--panel); color: var(--text); margin: 0; }
+.dashhead form button:hover { border-color: var(--accent); color: var(--accent); }
+#demoBanner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: var(--accent-soft); max-width: 992px; margin: 12px auto 0; font-size: 12.5px; }
+#demoBanner a { color: var(--accent); text-decoration: none; }
+#demoBannerStatus { color: var(--muted); }
+@media (max-width: 560px) { .dashhead { padding: 10px 10px 0; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dashhead">
+  <div>
+    <h2>Dashboard</h2>
+    <div class="meta">Generated {{ generated }}</div>
+  </div>
+  {% if not demo %}{{ update_control(users, settings) }}{% endif %}
+</div>
+{% if demo %}
+<div class="panel" id="demoBanner">
+  <strong>This is sample data</strong> &mdash; a look at what your dashboard will show.
+  <span id="demoBannerStatus"></span>
+  <a href="/" id="demoBannerSkip">Skip to my dashboard</a>
+</div>
+{% endif %}
+{{ dash.body|safe }}
+{{ dash.script|safe }}
+{% if demo %}
+<script>
+// While the real first analysis runs (?job=...), say how far it is, then go
+// to the real dashboard when it's done.
+(function () {
+  const statusEl = document.getElementById("demoBannerStatus");
+  const jobId = new URLSearchParams(location.search).get("job");
+  if (!jobId) return;
+  (function pollDemoJob() {
+    fetch("/api/jobs/" + jobId).then(r => r.json()).then(s => {
+      if (s.state === "running" || s.state === "queued") {
+        const pct = s.current_total ? Math.round(s.current_index / s.current_total * 100) : 0;
+        statusEl.textContent = "Your real analysis is running in the background… " + pct + "%";
+        setTimeout(pollDemoJob, 1500);
+      } else if (s.state === "done") {
+        statusEl.textContent = "Done! Taking you to your dashboard…";
+        setTimeout(() => {
+          window.location.href = "/dashboard?users=" + encodeURIComponent(s.users.join(","));
+        }, 1200);
+      }
+    }).catch(() => {});
+  })();
+})();
+</script>
+{% endif %}
+{% endblock %}
