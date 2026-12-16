@@ -161,7 +161,12 @@ def serve_main(argv: list[str]) -> None:
     from .app import create_app
 
     engine_path = args.engine or find_engine()
-    app = create_app(args.db, engine_path)
+    # Bound to this computer only (the default): answer only to its own
+    # names, so a website can't reach the app through DNS rebinding.
+    from .security import LOOPBACK_HOSTS
+    loopback = args.host in ("127.0.0.1", "localhost", "::1")
+    app = create_app(args.db, engine_path, allowed_hosts=LOOPBACK_HOSTS if loopback else None)
+
     def _prepare_in_background():
         _backfill_clock_moves_once(args.db)
         app.state.dashboard_cache.warm(args.db)   # opening the dashboard is then instant
