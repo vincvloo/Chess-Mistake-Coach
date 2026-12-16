@@ -224,6 +224,11 @@ setx CHESS_ENGINE "C:\Tools\stockfish\stockfish-windows-x86-64-avx2.exe"
 Everything lives in one SQLite file, `chess_tracker.db` next to the script by default
 (the name is kept from earlier versions so existing data keeps working).
 
+The app's web server only listens on this computer (`127.0.0.1`), answers only to this
+computer's own names (`localhost`, `127.0.0.1`), and refuses any change sent from another
+website. A page you visit in the same browser can't start an update, change settings,
+stop the app or restore a backup over your data.
+
 | Table | Contents |
 |---|---|
 | `games` | One row per analysed game **per tracked user**, keyed on (url, username). |
