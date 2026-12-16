@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import io
-import json
 import logging
 import sqlite3
 from datetime import datetime, timezone
@@ -12,6 +11,8 @@ from typing import TypedDict
 import chess
 import chess.engine
 import chess.pgn
+
+from .archive_store import unpack_games
 
 logger = logging.getLogger(__name__)
 
@@ -396,7 +397,7 @@ def backfill_clock_moves(conn: sqlite3.Connection, user: str) -> int:
 
     by_url: dict[str, dict] = {}
     for row in conn.execute("SELECT body FROM archives WHERE username = ?", (user,)):
-        for g in json.loads(row["body"]):
+        for g in unpack_games(row["body"]):
             if g.get("url") in missing:
                 by_url[g["url"]] = g
 
@@ -441,7 +442,7 @@ def backfill_phase_moves(conn: sqlite3.Connection, user: str) -> None:
 
     by_url: dict[str, dict] = {}
     for row in conn.execute("SELECT body FROM archives WHERE username = ?", (user,)):
-        for g in json.loads(row["body"]):
+        for g in unpack_games(row["body"]):
             if g.get("url") in missing_urls:
                 by_url[g["url"]] = g
 

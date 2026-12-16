@@ -19,6 +19,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from .. import paths
+
 # Git commands here talk to whatever the user's own remote/upstream is --
 # never assume it's GitHub specifically. A network hiccup or a slow remote
 # must not hang the background check indefinitely.
@@ -52,6 +54,9 @@ def check_for_update(git_path: str, repo: Path) -> dict:
     silent rather than show a confusing banner over something that isn't
     the user's fault.
     """
+    if paths.installed():
+        # The installed program updates by installing a newer version.
+        return {"available": False, "reason": "installed program"}
     try:
         inside = _git(git_path, repo, "rev-parse", "--is-inside-work-tree")
         if inside.returncode != 0 or inside.stdout.strip() != "true":
@@ -84,6 +89,8 @@ def apply_update(git_path: str, repo: Path) -> dict:
     so unlike check_for_update() it's fine (expected, even) to surface a
     real error here.
     """
+    if paths.installed():
+        return {"ok": False, "message": "To update, download and run the newest installer."}
     try:
         status = _git(git_path, repo, "status", "--porcelain")
         if status.returncode != 0:

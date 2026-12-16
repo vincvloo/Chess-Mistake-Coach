@@ -7,6 +7,8 @@ live play, practice and the dashboard.
 
 from __future__ import annotations
 
+import math
+
 from .analysis import BLUNDER, INACCURACY, MISTAKE
 
 # One sentence per category analysis.classify() can return: what went wrong,
@@ -88,3 +90,23 @@ def rate_move(cp_loss: int, played_best: bool) -> str:
     if cp_loss >= INACCURACY:
         return "inaccuracy"
     return "good"
+
+
+# Losses in plain words instead of engine units (100 centipawns = one pawn).
+# pawnsText() in web/templates/base.html is the same function for text drawn
+# in the browser; test_plain_words.py keeps the two in step.
+DECISIVE_CP = 1000
+
+
+def pawns_text(cp: int) -> str:
+    """'about 1.5 pawns', 'about half a pawn', 'almost nothing', or 'a
+    winning advantage' for 1000+ (the engine scores those as decisive)."""
+    if cp >= DECISIVE_CP:
+        return "a winning advantage"
+    if cp < 25:
+        return "almost nothing"
+    if cp < 75:
+        return "about half a pawn"
+    n = math.floor(cp / 50 + 0.5) / 2   # halves round up, as JavaScript's Math.round does
+    amount = f"{n:g}"
+    return f"about {amount} pawn" if n == 1 else f"about {amount} pawns"

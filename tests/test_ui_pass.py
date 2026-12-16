@@ -95,11 +95,11 @@ def test_main_nav_is_hidden_during_onboarding(tmp_path):
     assert 'aria-label="Main"' not in html
 
 
-def test_home_groups_cards_and_leads_with_todays_puzzle(tmp_path):
+def test_home_leads_with_today_instead_of_repeating_the_menu(tmp_path):
     db_path = _with_primary(_seeded_db(tmp_path))
     html = TestClient(create_app(db_path)).get("/").text
-    assert "Train" in html and "Your progress" in html
-    assert html.index('href="/puzzles/daily?users=alice"') < html.index('href="/practice?users=alice"')
+    assert "Today" in html and "Streak" in html and "Your focus" in html
+    assert "Train" not in html and "Your progress" not in html
 
 
 # ---- pages that no longer carry an irrelevant Update button --------------------
@@ -135,13 +135,13 @@ def _practice_page_with_cp(tmp_path, cp_loss):
     return r.text
 
 
-def test_practice_shows_decisive_instead_of_the_5000cp_cap(tmp_path):
+def test_practice_shows_a_winning_advantage_instead_of_the_5000cp_cap(tmp_path):
     html = _practice_page_with_cp(tmp_path, 5000)
-    assert "decisive" in html and "-5000cp" not in html
+    assert "lost a winning advantage" in html and "-5000cp" not in html
 
 
-def test_practice_still_shows_ordinary_centipawn_loss(tmp_path):
-    assert "-300cp" in _practice_page_with_cp(tmp_path, 300)
+def test_practice_shows_ordinary_losses_in_pawns(tmp_path):
+    assert "lost about 3 pawns" in _practice_page_with_cp(tmp_path, 300)
 
 
 # ---- board accessibility hooks ---------------------------------------------------------

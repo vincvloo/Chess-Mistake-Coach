@@ -402,7 +402,7 @@ def test_home_page_shows_hub_once_primary_user_is_set(tmp_path):
     assert r.status_code == 200
     assert "Which account is yours?" not in r.text
     assert "alice" in r.text
-    assert 'href="/practice?users=alice"' in r.text
+    assert 'href="/practice?users=alice&category=hung%20a%20pawn"' in r.text   # the focus
 
 
 def test_home_page_shows_compare_picker_for_other_tracked_players(tmp_path):
@@ -418,7 +418,6 @@ def test_home_page_shows_compare_picker_for_other_tracked_players(tmp_path):
     assert r.status_code == 200
     assert 'class="compare-check" value="bob"' in r.text
     assert "Compare selected with alice" in r.text
-    assert 'href="/achievements?users=alice"' in r.text
 
 
 def test_home_hub_no_longer_shows_analyse_actions(tmp_path):

@@ -267,6 +267,10 @@ SETTINGS_DEFAULTS = {
     # and whether adaptive steering starts checked. Not enforced server-side
     # beyond the default -- the /play form can always override per game.
     "bot_engine": "stockfish", "bot_elo": 1500, "bot_adaptive": False,
+    # Phone access on the home network (web/phone_access.py): off until turned
+    # on in Settings. The PIN is stored only as a salted hash; changing the
+    # secret signs every phone out.
+    "phone_access": False, "phone_pin_hash": "", "phone_secret": "",
 }
 
 

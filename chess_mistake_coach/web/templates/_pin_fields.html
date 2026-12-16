@@ -1,0 +1,12 @@
+<div class="row">
+  <div>
+    <label for="pin">PIN ({{ phone.digits[0] }}-{{ phone.digits[1] }} digits)</label>
+    <input type="password" id="pin" name="pin" inputmode="numeric" autocomplete="new-password"
+           pattern="{{ phone.pattern }}"
+           {% if not phone.has_pin %}required{% endif %}>
+  </div>
+  <div>
+    <label for="pin2">Same PIN again</label>
+    <input type="password" id="pin2" name="pin2" inputmode="numeric" autocomplete="new-password">
+  </div>
+</div>

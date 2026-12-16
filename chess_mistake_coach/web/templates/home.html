@@ -65,27 +65,66 @@
   <p class="muted">Not analysed yet — hit Update above to fetch and analyse your games.</p>
   {% endif %}
 
-  <div class="sectiontitle">Train</div>
-  <div class="actions">
-    <a class="actioncard actioncard-wide" href="/puzzles/daily?users={{ primary_user }}">
-      Today's puzzle<span class="sub">one new puzzle a day &middot; keeps your streak going</span></a>
-    <a class="actioncard" href="/practice?users={{ primary_user }}">
-      Practice<span class="sub">retry your own mistakes</span></a>
-    <a class="actioncard" href="/puzzles?users={{ primary_user }}">
-      Puzzles<span class="sub">free practice, rush &amp; filters</span></a>
-    <a class="actioncard actioncard-wide" href="/play?users={{ primary_user }}">
-      Play<span class="sub">a full game vs. the bot</span></a>
-  </div>
+  {% if today %}
+  <div class="sectiontitle">Today</div>
+  <div class="today">
+    {% set s = today.streak %}
+    <div class="todaycard">
+      <div class="todaylabel">Streak</div>
+      <div class="todaybig">{{ s.current }} day{{ "s" if s.current != 1 }}</div>
+      <div class="muted">
+        {% if s.active_today %}<span class="ok">&#10003; practised today</span>
+        {% elif s.current %}practise today to keep it going
+        {% else %}solve a puzzle or a practice position to start one{% endif %}
+        {% if s.best > s.current %} &middot; best {{ s.best }}{% endif %}</div>
+    </div>
 
-  <div class="sectiontitle">Your progress</div>
-  <div class="actions">
-    <a class="actioncard" href="/achievements?users={{ primary_user }}">
-      Achievements<span class="sub">streak, rating &amp; badges</span></a>
-    <a class="actioncard" href="/dashboard?users={{ primary_user }}">
-      Dashboard<span class="sub">full stats &amp; filters</span></a>
-    <a class="actioncard actioncard-wide" href="/leaderboard">
-      Leaderboard<span class="sub">compare the players tracked here</span></a>
+    <div class="todaycard">
+      <div class="todaylabel">Today's puzzle</div>
+      {% if not today.daily.available %}
+      <div class="todaybig">&mdash;</div>
+      <div class="muted"><a href="/puzzles?users={{ primary_user }}">Import the puzzle library</a> to get one a day.</div>
+      {% elif today.daily.solved %}
+      <div class="todaybig ok">&#10003; Solved</div>
+      <div class="muted">A new one tomorrow. <a href="/puzzles?users={{ primary_user }}">More puzzles</a></div>
+      {% else %}
+      <div class="todaybig">Not solved yet</div>
+      <a class="btn" href="/puzzles/daily?users={{ primary_user }}">Solve it</a>
+      {% endif %}
+    </div>
+
+    <div class="todaycard todaywide">
+      <div class="todaylabel">Your focus</div>
+      {% set f = today.focus %}
+      {% if f and f.category %}
+      <div class="todaybig">{{ f.category }}</div>
+      <div class="muted">Your most frequent costly mistake in your last {{ f.games }} games:
+        {{ f.count }} times, {{ (100 * f.share)|round|int }}% of your costly mistakes.</div>
+      {% if f.lesson %}<p class="lesson">{{ f.lesson }}</p>{% endif %}
+      <a class="btn" href="/practice?users={{ primary_user }}&category={{ f.category|urlencode }}">Practise these</a>
+      <a class="btn-secondary" href="/dashboard?users={{ primary_user }}">See the dashboard</a>
+      {% elif f %}
+      <div class="todaybig ok">No costly mistakes</div>
+      <div class="muted">None in your last {{ f.games }} games. Impressive.</div>
+      {% else %}
+      <div class="muted">Your focus appears once your games are analysed: press Update above.</div>
+      {% endif %}
+    </div>
+
+    {% if today.last_update %}
+    {% set u = today.last_update %}
+    <div class="todaycard todaywide">
+      <div class="todaylabel">Last Update &middot; {{ today.last_update_ago }}</div>
+      {% if u.games_new %}
+      <div>{{ u.games_new }} new game{{ "s" if u.games_new != 1 }} analysed:
+        {{ u.costly }} costly mistake{{ "s" if u.costly != 1 }}{% if u.blunders %}, {{ u.blunders }} of them blunder{{ "s" if u.blunders != 1 }}{% endif %}.</div>
+      {% else %}
+      <div class="muted">No new games since the one before. Press Update after you've played.</div>
+      {% endif %}
+    </div>
+    {% endif %}
   </div>
+  {% endif %}
 </div>
 
 <div class="panel">
