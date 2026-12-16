@@ -95,11 +95,11 @@ def test_main_nav_is_hidden_during_onboarding(tmp_path):
     assert 'aria-label="Main"' not in html
 
 
-def test_home_groups_cards_and_leads_with_todays_puzzle(tmp_path):
+def test_home_leads_with_today_instead_of_repeating_the_menu(tmp_path):
     db_path = _with_primary(_seeded_db(tmp_path))
     html = TestClient(create_app(db_path)).get("/").text
-    assert "Train" in html and "Your progress" in html
-    assert html.index('href="/puzzles/daily?users=alice"') < html.index('href="/practice?users=alice"')
+    assert "Today" in html and "Streak" in html and "Your focus" in html
+    assert "Train" not in html and "Your progress" not in html
 
 
 # ---- pages that no longer carry an irrelevant Update button --------------------

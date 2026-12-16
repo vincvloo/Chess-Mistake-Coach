@@ -83,15 +83,16 @@ a.button-link { display: inline-block; margin-top: 4px; font-size: 12.5px; color
 .backnav { margin-bottom: 8px; font-size: 12.5px; }
 .backnav a { color: var(--muted); text-decoration: none; }
 .backnav a:hover { color: var(--accent); }
-.actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 4px; }
-@media (max-width: 420px) { .actions { grid-template-columns: 1fr; } }
-.actioncard-wide { grid-column: 1 / -1; }
-.actioncard { display: block; width: 100%; margin: 0; background: var(--bg);
-  border: 1px solid var(--border); border-radius: 8px; padding: 14px; text-align: center;
-  text-decoration: none; color: var(--text); font-weight: 600; font-size: 13.5px; }
-.actioncard:hover { opacity: 1; border-color: var(--accent); color: var(--accent); }
-.actioncard .sub { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px;
-  margin-top: 3px; }
+.today { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 4px; }
+@media (max-width: 420px) { .today { grid-template-columns: 1fr; } }
+.todaycard { background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px 14px; font-size: 13px; }
+.todaywide { grid-column: 1 / -1; }
+.todaylabel { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.todaybig { font-size: 17px; font-weight: 600; margin: 2px 0 4px; }
+.todaycard .ok { color: #3fa66f; }
+.todaycard .lesson { margin: 8px 0 10px; color: var(--text); }
+.todaycard .btn, .todaycard .btn-secondary { margin-top: 8px; display: inline-block; }
 .sectiontitle { font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
   color: var(--muted); margin: 14px 0 6px; }
 @media (max-width: 480px) {

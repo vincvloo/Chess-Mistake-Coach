@@ -136,6 +136,24 @@ def _fail(message: str) -> None:
     sys.exit(message)
 
 
+def _prepare_in_background(db_path: str) -> None:
+    """After start-up, off the request path: fill in clock counts once, then
+    work out Home's "focus" for the main player so the first visit is instant."""
+    from ..db import get_settings, open_db
+    from ..today import warm
+
+    _backfill_clock_moves_once(db_path)
+    try:
+        conn = open_db(db_path)
+        try:
+            user = get_settings(conn)["primary_user"]
+        finally:
+            conn.close()
+    except Exception:
+        return
+    warm(db_path, user)
+
+
 def serve_main(argv: list[str]) -> None:
     args = build_serve_parser().parse_args(argv)
     _log_to_file_if_no_console(args.db)
@@ -162,8 +180,8 @@ def serve_main(argv: list[str]) -> None:
 
     engine_path = args.engine or find_engine()
     app = create_app(args.db, engine_path)
-    threading.Thread(target=_backfill_clock_moves_once, args=(args.db,),
-                     name="clock-backfill", daemon=True).start()
+    threading.Thread(target=_prepare_in_background, args=(args.db,),
+                     name="startup-prep", daemon=True).start()
 
     if not args.no_browser:
         threading.Timer(1.0, _open_window, args=(url,)).start()
