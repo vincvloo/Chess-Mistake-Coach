@@ -6,6 +6,20 @@
 <title>Dashboard - Chess Mistake Coach</title>
 <link rel="icon" href="/favicon.ico">
 <style>
+/*@shell*/
+* { box-sizing: border-box; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+header { padding: 20px 24px 4px; max-width: 1040px; margin: 0 auto; }
+h1 { font-size: 20px; margin: 0 0 2px; }
+.brand { font-size: 12.5px; color: var(--muted); text-decoration: none; }
+.meta { color: var(--muted); font-size: 12.5px; }
+@media (max-width: 560px) { header { padding: 14px 12px 4px; } }
+/*@end-shell*/
+/*@dash*/
+/* Colours: the app's own, plus the dashboard's extra ones. When the app
+   serves this page its layout sets the same base colours first. */
 :root {
   --bg: #f7f7f8; --panel: #ffffff; --border: #e2e2e6; --text: #1c1c1f;
   --muted: #6b6b74; --accent: #3f6fd6; --accent-soft: #e8edfb; --on-accent: #ffffff;
@@ -18,42 +32,6 @@
     --max-cell: #4a2a2c; --track: #2a2b30; --better: #5cc48a; --worse: #e08aa8;
   }
 }
-* { box-sizing: border-box; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-body { margin: 0; background: var(--bg); color: var(--text);
-  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-header { padding: 20px 24px 4px; max-width: 1040px; margin: 0 auto; }
-h1 { font-size: 20px; margin: 0 0 2px; }
-.brand { font-size: 12.5px; color: var(--muted); text-decoration: none; }
-.meta { color: var(--muted); font-size: 12.5px; }
-.headerrow { display: flex; justify-content: space-between; align-items: flex-start;
-  gap: 12px; flex-wrap: wrap; margin-top: 10px; }
-.headerrow button { font: inherit; padding: 7px 14px; border-radius: 7px; cursor: pointer;
-  font-size: 12.5px; font-weight: 600; border: 1px solid var(--border); background: var(--panel);
-  color: var(--text); }
-.headerrow button:hover { border-color: var(--accent); color: var(--accent); }
-.headeractions { display: inline-flex; align-items: center; gap: 10px; }
-.headeractions .stopbtn { color: #c1507a; }
-.headeractions .stopbtn:hover { border-color: #c1507a; color: #c1507a; }
-.mainnav { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 10px 0 0; }
-.mainnav a { padding: 5px 11px; border-radius: 999px; font-size: 13px; color: var(--muted);
-  text-decoration: none; border: 1px solid transparent; }
-.mainnav a:hover { color: var(--accent); border-color: var(--border); }
-.mainnav a[aria-current="page"] { color: var(--text); background: var(--panel);
-  border-color: var(--border); font-weight: 600; }
-#demoBanner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  background: var(--accent-soft); max-width: 992px; margin: 8px auto 0; font-size: 12.5px; }
-#demoBanner a { color: var(--accent); text-decoration: none; }
-#demoBannerStatus { color: var(--muted); }
-#stickyProgress { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel);
-  border-top: 1px solid var(--border); padding: 8px 16px; display: none;
-  align-items: center; gap: 10px; font-size: 12.5px; text-decoration: none; color: var(--text); }
-#stickyProgress.show { display: flex; }
-#stickyProgress .track { flex: 1; max-width: 320px; height: 6px; border-radius: 4px;
-  background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
-#stickyProgress .fill { display: block; background: var(--accent); height: 100%; width: 0%;
-  transition: width .3s; }
-#stickyProgress .pct { color: var(--muted); min-width: 3em; text-align: right; }
 .app { max-width: 1040px; margin: 0 auto; padding: 12px 24px 72px; display: flex;
   flex-direction: column; gap: 16px; }
 .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
@@ -106,7 +84,6 @@ label.chk input { accent-color: var(--accent); }
 .facts li { margin: 2px 0; }
 .facts b { color: var(--text); font-weight: 600; }
 @media (max-width: 560px) {
-  header { padding: 14px 12px 4px; }
   .app { padding: 10px 10px 72px; }
   .panel { padding: 14px 12px; }
   .problems li { grid-template-columns: 22px 1fr; }
@@ -169,56 +146,16 @@ select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid 
   background: var(--panel); color: var(--text); }
 #gaps ul { margin: 6px 0 0; padding-left: 18px; }
 #gaps li { margin: 3px 0; }
+/*@end-dash*/
 </style>
 </head>
 <body>
 <header>
-  <nav class="mainnav" id="mainNav" aria-label="Main" style="display:none">
-    <a href="/">Home</a>
-    <a href="/dashboard" aria-current="page">Dashboard</a>
-    <a href="/practice">Practice</a>
-    <a href="/puzzles">Puzzles</a>
-    <a href="/play">Play</a>
-    <a href="/achievements">Achievements</a>
-    <a href="/leaderboard">Leaderboard</a>
-  </nav>
-  <div class="headerrow">
-    <div>
-      <a class="brand" href="/" id="brandLink">Chess Mistake Coach</a>
-      <h1>Dashboard</h1>
-      <div class="meta">Generated __GENERATED_AT__</div>
-    </div>
-    <span class="headeractions">
-    <form method="post" action="/jobs" id="updateForm" style="display:none">
-      <input type="hidden" name="user" id="updateUser">
-      <input type="hidden" name="email" id="updateEmail">
-      <input type="hidden" name="depth" id="updateDepth">
-      <input type="hidden" name="threads" id="updateThreads">
-      <input type="hidden" name="pause" id="updatePause">
-      <input type="hidden" name="min_loss" id="updateMinLoss">
-      <button type="submit">Update</button>
-    </form>
-    <button type="button" class="stopbtn" id="stopAppBtn" style="display:none"
-            title="Stop the app (start it again from its shortcut)">Stop</button>
-    </span>
-  </div>
+  <span class="brand">Chess Mistake Coach</span>
+  <h1>Dashboard</h1>
+  <div class="meta">Generated __GENERATED_AT__</div>
 </header>
-<div class="panel" id="demoBanner" style="display:none">
-  <strong>This is sample data</strong> &mdash; a look at what your dashboard will show.
-  <span id="demoBannerStatus"></span>
-  <a href="/" id="demoBannerSkip">Skip to my dashboard</a>
-</div>
-<script>
-// The nav and links back into the app only make sense when this page is
-// served by the app -- the same HTML is also a standalone --export-html file
-// opened with no server at all, where "/" would be a dead link.
-const SERVED = location.protocol.indexOf("http") === 0;
-if (SERVED) {
-  document.getElementById("mainNav").style.display = "";
-} else {
-  document.getElementById("brandLink").removeAttribute("href");
-}
-</script>
+<!--@dash-body-->
 <div class="app">
   <div class="filterbar" id="filterbar" aria-label="Filters">
     <span class="flabel">Showing</span>
@@ -307,51 +244,8 @@ if (SERVED) {
     <div id="gaps"></div>
   </div>
 </div>
-<script>
-// The Stop button: shuts the app down (only offered on this computer itself).
-(function () {
-  var btn = document.getElementById("stopAppBtn");
-  if (!btn) return;
-  var local = ["127.0.0.1", "localhost", "[::1]", "::1"].indexOf(location.hostname) !== -1;
-  if (location.protocol.indexOf("http") !== 0 || !local) return;
-  btn.style.display = "";
-  function stoppedPage() {
-    window.appStopped = true;   // the progress-bar check stops asking the app
-    document.title = "Stopped - Chess Mistake Coach";
-    document.body.innerHTML =
-      '<div style="max-width:460px;margin:12vh auto;padding:0 20px;text-align:center;font:15px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">' +
-      '<h1 style="font-size:20px;margin:0 0 8px">Chess Mistake Coach has stopped</h1>' +
-      '<p style="margin:0;opacity:.75">You can close this window. To start it again, use the ' +
-      'Chess Mistake Coach shortcut.</p></div>';
-    setTimeout(function () { window.close(); }, 600);
-  }
-  async function request(force) {
-    var r = await fetch("/api/shutdown", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ force: !!force }) });
-    return r.json();
-  }
-  btn.addEventListener("click", async function () {
-    if (!confirm("Stop Chess Mistake Coach?")) return;
-    try {
-      var res = await request(false);
-      if (res.busy) {
-        if (!confirm("An " + res.busy + " is running. Stopping pauses it; everything done so far is kept " +
-                     "and the next Update carries on. Stop anyway?")) return;
-        res = await request(true);
-      }
-      if (res.stopping) stoppedPage();
-      else if (res.error) alert(res.error);
-    } catch (e) {
-      stoppedPage();   // already gone
-    }
-  });
-})();
-</script>
-<a id="stickyProgress" href="/jobs/">
-  <span id="stickyProgressLabel">Updating&hellip;</span>
-  <span class="track"><span class="fill" id="stickyProgressFill"></span></span>
-  <span class="pct" id="stickyProgressPct"></span>
-</a>
+<!--@end-dash-body-->
+<!--@dash-script-->
 <script id="agg">
 const DATA = __DATA_JSON__;
 
@@ -435,6 +329,9 @@ function movesFor(sel) {
 }
 </script>
 <script id="ui">
+// Served by the app (http) or opened as an exported file (file://): links
+// into the app only make sense in the first case.
+const SERVED = location.protocol.indexOf("http") === 0;
 const state = {
   users: new Set(DATA.lists.users),
   phases: new Set(DATA.lists.phases),
@@ -1200,102 +1097,7 @@ document.getElementById("granularity").addEventListener("click", e => {
   render();
 });
 render();
-
-// ---- Update control, demo banner, sticky progress bar -- all guarded to
-// the live web app; a --export-html file opened via file:// has no server
-// to post to or poll, same guard as the "Home" link above. ----
-if (SERVED) {
-  if (DATA.meta.demo) {
-    document.getElementById("demoBanner").style.display = "flex";
-    const statusEl = document.getElementById("demoBannerStatus");
-    const jobId = new URLSearchParams(location.search).get("job");
-    if (jobId) {
-      (function pollDemoJob() {
-        fetch("/api/jobs/" + jobId).then(r => r.json()).then(s => {
-          if (s.state === "running" || s.state === "queued") {
-            const pct = s.current_total ? Math.round(s.current_index / s.current_total * 100) : 0;
-            statusEl.textContent = "Your real analysis is running in the background… " + pct + "%";
-            setTimeout(pollDemoJob, 1500);
-          } else if (s.state === "done") {
-            statusEl.textContent = "Done! Taking you to your dashboard…";
-            setTimeout(() => {
-              window.location.href = "/dashboard?users=" + encodeURIComponent(s.users.join(","));
-            }, 1200);
-          }
-        }).catch(() => {});
-      })();
-    }
-  } else if (DATA.meta.settings) {
-    const s = DATA.meta.settings;
-    document.getElementById("updateUser").value = DATA.lists.users.join(",");
-    document.getElementById("updateEmail").value = s.email;
-    document.getElementById("updateDepth").value = s.depth;
-    document.getElementById("updateThreads").value = s.threads;
-    document.getElementById("updatePause").value = s.pause;
-    document.getElementById("updateMinLoss").value = s.min_loss;
-    document.getElementById("updateForm").style.display = "";
-  }
-
-  const bar = document.getElementById("stickyProgress");
-  const barLabel = document.getElementById("stickyProgressLabel");
-  const barFill = document.getElementById("stickyProgressFill");
-  const barPct = document.getElementById("stickyProgressPct");
-  let activeJobId = null;
-
-  function shortDuration(totalMinutes) {
-    if (totalMinutes < 60) return Math.max(1, totalMinutes) + "m";
-    const hours = totalMinutes / 60;
-    if (hours < 24) return (hours >= 10 ? Math.round(hours) : Math.round(hours * 10) / 10) + "h";
-    const days = hours / 24;
-    return (days >= 10 ? Math.round(days) : Math.round(days * 10) / 10) + "d";
-  }
-
-  // Prefers this run's own measured rate (self-correcting for serial vs.
-  // parallel, rather than guessing which applies) once it has analysed at
-  // least one game; a plain per-game guess before that.
-  function estimateRemaining(s) {
-    const remaining = s.current_total - s.current_index;
-    if (remaining <= 0) return null;
-    const startedMs = s.started_at ? Date.parse(s.started_at) : NaN;
-    const elapsedSec = Number.isNaN(startedMs) ? 0 : (Date.now() - startedMs) / 1000;
-    const seconds = (s.current_index > 0 && elapsedSec > 0)
-      ? remaining / (s.current_index / elapsedSec)
-      : remaining * 30;
-    return shortDuration(Math.round(seconds / 60));
-  }
-
-  async function pollStickyBar() {
-    if (activeJobId) {
-      let s;
-      try { s = await (await fetch("/api/jobs/" + activeJobId)).json(); } catch (e) { return; }
-      if (s.state === "running" || s.state === "queued") {
-        const p = s.current_total ? Math.round(s.current_index / s.current_total * 100) : 0;
-        barFill.style.width = p + "%";
-        barPct.textContent = p + "%";
-        if (s.current_user) {
-          const eta = estimateRemaining(s);
-          barLabel.textContent = "Updating " + s.current_user + (eta ? " — ~" + eta + " left" : "");
-        } else {
-          barLabel.textContent = "Starting…";
-        }
-      } else {
-        activeJobId = null;
-        bar.classList.remove("show");
-      }
-      return;
-    }
-    try {
-      const r = await (await fetch("/api/jobs/active")).json();
-      if (r.job_id) {
-        activeJobId = r.job_id;
-        bar.href = "/jobs/" + r.job_id;
-        bar.classList.add("show");
-      }
-    } catch (e) { /* try again next tick */ }
-  }
-  setInterval(() => { if (!window.appStopped) pollStickyBar(); }, 1500);
-  pollStickyBar();
-}
 </script>
+<!--@end-dash-script-->
 </body>
 </html>

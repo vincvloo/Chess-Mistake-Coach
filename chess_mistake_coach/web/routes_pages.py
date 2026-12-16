@@ -23,7 +23,7 @@ from ..backup import (AUTO_KEEP, BackupError, backup_filename, create_backup, de
 from ..bot import PLAY_MAX_ELO, PLAY_MIN_ELO, STOCKFISH_MIN_ELO
 from ..db import get_settings, open_db, set_settings
 from ..engine import ENGINE_HELP, find_engine, find_maia_weights
-from ..html_export import render_dashboard_html
+from ..html_export import dashboard_sections
 from ..practice_schedule import category_progress, practice_session, still_to_practise
 from ..today import todays_coaching
 from ..puzzles import (DEFAULT_MAX_RATING, DEFAULT_MIN_RATING, THEME_GROUPS,
@@ -31,7 +31,7 @@ from ..puzzles import (DEFAULT_MAX_RATING, DEFAULT_MIN_RATING, THEME_GROUPS,
 from ..reports import (SERIOUS, adaptive_eligible_categories, practice_pool,
                        practice_stats, report_model, user_summaries)
 from . import phone_access
-from .demo_data import render_demo_dashboard_html
+from .demo_data import demo_dashboard_sections
 from .jobs import (BIG_UPDATE_THRESHOLD, FIRST_RUN_GAME_LIMIT, JobAlreadyRunningError,
                    estimate_seconds_per_game)
 
@@ -128,7 +128,15 @@ def demo_dashboard(request: Request):
     """The sample/demo dashboard shown during first-run onboarding while a
     real analysis job runs in the background (job id read client-side from
     ?job=, not used server-side -- see dashboard_template.html)."""
-    return HTMLResponse(render_demo_dashboard_html())
+    conn = open_db(request.app.state.db_path)
+    try:
+        settings = get_settings(conn)
+    finally:
+        conn.close()
+    dash = demo_dashboard_sections()
+    return templates.TemplateResponse(request, "dashboard.html", {
+        "dash": dash, "generated": dash["generated"], "demo": True, "users": "",
+        "settings": settings})
 
 
 def _app_port(request: Request) -> int | None:
@@ -432,15 +440,17 @@ def dashboard(request: Request, users: str = ""):
             user_list = [get_settings(conn)["primary_user"]]
         if not user_list:
             return HTMLResponse("<p>No users selected.</p>", status_code=400)
+        settings = get_settings(conn)
         data = request.app.state.dashboard_cache.get(conn, user_list)
-        result = render_dashboard_html(conn, user_list, data)
     finally:
         conn.close()
 
-    if result is None:
+    if not data["lists"]["users"]:
         return HTMLResponse("<p>No stored games for these users yet.</p>")
-    html, _ = result
-    return HTMLResponse(html)
+    dash = dashboard_sections(data)
+    return templates.TemplateResponse(request, "dashboard.html", {
+        "dash": dash, "generated": dash["generated"], "demo": False,
+        "users": ",".join(data["lists"]["users"]), "settings": settings})
 
 
 @router.get("/achievements", response_class=HTMLResponse)

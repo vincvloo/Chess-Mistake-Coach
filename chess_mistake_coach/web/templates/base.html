@@ -6,6 +6,7 @@
 <title>{% block title %}Chess Mistake Coach{% endblock %}</title>
 <link rel="icon" href="/favicon.ico">
 <style>
+/* The frame every page shares: colours, header, menu, Stop, progress bar. */
 :root {
   --bg: #f7f7f8; --panel: #ffffff; --border: #e2e2e6; --text: #1c1c1f;
   --muted: #6b6b74; --accent: #3f6fd6; --accent-soft: #e8edfb;
@@ -20,7 +21,6 @@
 }
 * { box-sizing: border-box; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-input:focus-visible, select:focus-visible { outline-offset: 0; }
 body { margin: 0; background: var(--bg); color: var(--text);
   font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
 header { padding: 20px 24px 8px; max-width: 808px; margin: 0 auto; }
@@ -41,6 +41,30 @@ header { padding: 20px 24px 8px; max-width: 808px; margin: 0 auto; }
 #stickyProgress .pct { color: var(--muted); min-width: 3em; text-align: right; }
 h1 { font-size: 20px; margin: 0 0 2px; }
 h1 a { color: inherit; text-decoration: none; }
+.headerrow { display: flex; justify-content: space-between; align-items: baseline; }
+.navlink { font-size: 12.5px; color: var(--muted); text-decoration: none; }
+.navlink:hover { color: var(--accent); }
+.headerlinks { display: inline-flex; align-items: center; gap: 14px; }
+.stopbtn { margin: 0; padding: 4px 12px; min-height: 0; font: inherit; font-size: 12.5px;
+  font-weight: 600; line-height: 1.2; cursor: pointer; border-radius: 7px;
+  background: var(--panel); color: var(--danger); border: 1px solid var(--border); }
+.stopbtn:hover { border-color: var(--danger); opacity: 1; }
+/* A wider page (the dashboard): the header lines up with its content. */
+.wide header { max-width: 1040px; }
+@media (max-width: 480px) {
+  header { padding: 14px 12px 6px; }
+  .mainnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -12px; }
+  .mainnav a { white-space: nowrap; }
+}
+@media (max-width: 480px), (pointer: coarse) {
+  .mainnav a { padding: 9px 12px; }
+}
+</style>
+{# Styles for ordinary pages. The dashboard brings its own instead (its filters,
+   buttons and tables are styled differently), so it replaces this block. #}
+{% block page_css %}
+<style>
+input:focus-visible, select:focus-visible { outline-offset: 0; }
 main { padding: 16px 24px 64px; max-width: 808px; margin: 0 auto; }
 .scrollx { overflow-x: auto; }
 .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
@@ -73,13 +97,6 @@ button { margin-top: 14px; }
   padding: 10px 14px; margin-bottom: 14px; font-size: 13px; white-space: pre-wrap; }
 a.button-link { display: inline-block; margin-top: 4px; font-size: 12.5px; color: var(--accent); }
 .muted { color: var(--muted); }
-.headerrow { display: flex; justify-content: space-between; align-items: baseline; }
-.navlink { font-size: 12.5px; color: var(--muted); text-decoration: none; }
-.navlink:hover { color: var(--accent); }
-.headerlinks { display: inline-flex; align-items: center; gap: 14px; }
-.stopbtn { margin: 0; padding: 4px 12px; min-height: 0; font-size: 12.5px; font-weight: 600;
-  background: var(--panel); color: var(--danger); border: 1px solid var(--border); }
-.stopbtn:hover { border-color: var(--danger); opacity: 1; }
 .backnav { margin-bottom: 8px; font-size: 12.5px; }
 .backnav a { color: var(--muted); text-decoration: none; }
 .backnav a:hover { color: var(--accent); }
@@ -96,15 +113,11 @@ a.button-link { display: inline-block; margin-top: 4px; font-size: 12.5px; color
 .sectiontitle { font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
   color: var(--muted); margin: 14px 0 6px; }
 @media (max-width: 480px) {
-  header { padding: 14px 12px 6px; }
   main { padding: 12px 10px 72px; }
   .panel { padding: 14px 12px; }
-  .mainnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -12px; }
-  .mainnav a { white-space: nowrap; }
 }
 @media (max-width: 480px), (pointer: coarse) {
   button, .btn, .btn-secondary { min-height: 44px; }
-  .mainnav a { padding: 9px 12px; }
 }
 /* Badge-earned toast, shared by every page that can award one. */
 .badgetoast { display: none; margin: 10px 0; padding: 10px 14px; border-radius: 8px;
@@ -114,9 +127,10 @@ a.button-link { display: inline-block; margin-top: 4px; font-size: 12.5px; color
 @keyframes badgepop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .badgetoast.show { animation: none; } }
 </style>
+{% endblock %}
 {% block head %}{% endblock %}
 </head>
-<body>
+<body{% block body_attrs %}{% endblock %}>
 <header>
   <div class="headerrow">
     <h1><a href="/">Chess Mistake Coach</a></h1>

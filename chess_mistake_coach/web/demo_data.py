@@ -7,12 +7,11 @@ tests/test_html_export_parity.py.
 """
 from __future__ import annotations
 
-import json
 from datetime import datetime, timezone
 from functools import lru_cache
 
 from ..db import open_db, save_game
-from ..html_export import TEMPLATE_PATH, build_dashboard_data
+from ..html_export import build_dashboard_data, dashboard_sections
 
 DEMO_USERNAME = "demo"
 
@@ -129,10 +128,6 @@ def demo_dashboard_data() -> dict:
     return data
 
 
-def render_demo_dashboard_html() -> str:
-    generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    with open(TEMPLATE_PATH, encoding="utf-8") as f:
-        template = f.read()
-    return (template
-            .replace("__GENERATED_AT__", generated)
-            .replace("__DATA_JSON__", json.dumps(demo_dashboard_data())))
+def demo_dashboard_sections() -> dict:
+    """The sample dashboard's panels, for web/templates/dashboard.html."""
+    return dashboard_sections(demo_dashboard_data())

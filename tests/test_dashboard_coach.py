@@ -193,7 +193,7 @@ def _app(tmp_path, primary=True):
 
 def test_dashboard_defaults_to_your_own_player(tmp_path):
     r = _app(tmp_path).get("/dashboard")
-    assert r.status_code == 200 and "<h1>Dashboard</h1>" in r.text and '"alice"' in r.text
+    assert r.status_code == 200 and "<h2>Dashboard</h2>" in r.text and '"alice"' in r.text
 
 
 def test_dashboard_without_a_player_or_a_primary_user_still_asks(tmp_path):

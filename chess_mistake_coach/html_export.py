@@ -9,7 +9,6 @@ from datetime import datetime, timezone
 
 from .analysis import PHASES
 from .coaching import CATEGORY_PUZZLE_THEMES
-from .db import get_settings
 from .reports import (
     CLOCK_BUCKET_LABELS,
     CLOCK_BUCKET_SQL_CASE,
@@ -381,6 +380,35 @@ def build_dashboard_data(conn: sqlite3.Connection, users: list[str]) -> dict:
     }
 
 
+def _generated_at() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def _filled_template(data: dict, generated: str) -> str:
+    with open(TEMPLATE_PATH, encoding="utf-8") as f:
+        template = f.read()
+    return (template
+            .replace("__GENERATED_AT__", generated)
+            .replace("__DATA_JSON__", json.dumps(data)))
+
+
+def _between(text: str, start: str, end: str) -> str:
+    return text[text.index(start) + len(start):text.index(end)].strip("\n")
+
+
+def dashboard_sections(data: dict, generated: str | None = None) -> dict:
+    """The dashboard's own styles, panels and scripts, cut from the same file
+    the export writes, for the app to place inside its shared layout
+    (web/templates/dashboard.html). The export's simple header and page
+    frame are left out: the app has its own."""
+    generated = generated or _generated_at()
+    html = _filled_template(data, generated)
+    return {"css": _between(html, "/*@dash*/", "/*@end-dash*/"),
+            "body": _between(html, "<!--@dash-body-->", "<!--@end-dash-body-->"),
+            "script": _between(html, "<!--@dash-script-->", "<!--@end-dash-script-->"),
+            "generated": generated}
+
+
 def dashboard_fingerprint(conn: sqlite3.Connection, users: list[str]) -> tuple:
     """
     Changes whenever anything the dashboard shows for these users changes:
@@ -403,37 +431,18 @@ def dashboard_fingerprint(conn: sqlite3.Connection, users: list[str]) -> tuple:
 def render_dashboard_html(conn: sqlite3.Connection, users: list[str],
                           data: dict | None = None) -> tuple[str, int] | None:
     """
-    Render the dashboard as an HTML string for the given users, or None if
-    none of them have any stored games. Shared by export_html() (writes the
-    result to a file) and the web app's live /dashboard route (serves it
-    directly) -- same data, same template, same output either way. `data`
-    is build_dashboard_data()'s result when the caller already has it (the
-    web app's cache); it isn't modified.
+    The dashboard as a self-contained HTML page for the given users (the
+    command line's --export-html), or None if none of them have any stored
+    games. Works opened straight from disk: no server, no network. The app
+    shows the same panels inside its own layout instead (dashboard_sections()).
+    `data` is build_dashboard_data()'s result when the caller already has
+    it; it isn't modified.
     """
     if data is None:
         data = build_dashboard_data(conn, users)
     if not data["lists"]["users"]:
         return None
-
-    # Only the live web app's Update button (client-side JS in
-    # dashboard_template.html) needs these -- a --export-html file opened
-    # with no server has nowhere to send the form anyway (guarded by the
-    # same location.protocol check as the "Home" link).
-    settings = get_settings(conn)
-    data = {**data, "meta": dict(data["meta"])}
-    data["meta"]["settings"] = {
-        "email": settings["email"], "depth": settings["depth"],
-        "threads": settings["threads"], "pause": settings["pause"],
-        "min_loss": settings["min_loss"],
-    }
-
-    generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    with open(TEMPLATE_PATH, encoding="utf-8") as f:
-        template = f.read()
-    html = (template
-            .replace("__GENERATED_AT__", generated)
-            .replace("__DATA_JSON__", json.dumps(data)))
-    return html, len(data["lists"]["users"])
+    return _filled_template(data, _generated_at()), len(data["lists"]["users"])
 
 
 def export_html(conn: sqlite3.Connection, users: list[str], path: str) -> int:
