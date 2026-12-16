@@ -142,6 +142,17 @@ a.button-link { display: inline-block; margin-top: 4px; font-size: 12.5px; color
 {% block content %}{% endblock %}
 </main>
 <script>
+// Losses in plain words instead of engine units (100 centipawns = one pawn).
+// Same as coaching.pawns_text() on the server; tests keep the two in step.
+function pawnsText(cp) {
+  if (cp >= 1000) return "a winning advantage";
+  if (cp < 25) return "almost nothing";
+  if (cp < 75) return "about half a pawn";
+  const n = Math.round(cp / 50) / 2;
+  return "about " + n + (n === 1 ? " pawn" : " pawns");
+}
+</script>
+<script>
 // The Stop button: shuts the app down (only offered on this computer itself).
 (function () {
   var btn = document.getElementById("stopAppBtn");

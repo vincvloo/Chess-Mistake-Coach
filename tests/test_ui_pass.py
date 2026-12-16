@@ -135,13 +135,13 @@ def _practice_page_with_cp(tmp_path, cp_loss):
     return r.text
 
 
-def test_practice_shows_decisive_instead_of_the_5000cp_cap(tmp_path):
+def test_practice_shows_a_winning_advantage_instead_of_the_5000cp_cap(tmp_path):
     html = _practice_page_with_cp(tmp_path, 5000)
-    assert "decisive" in html and "-5000cp" not in html
+    assert "lost a winning advantage" in html and "-5000cp" not in html
 
 
-def test_practice_still_shows_ordinary_centipawn_loss(tmp_path):
-    assert "-300cp" in _practice_page_with_cp(tmp_path, 300)
+def test_practice_shows_ordinary_losses_in_pawns(tmp_path):
+    assert "lost about 3 pawns" in _practice_page_with_cp(tmp_path, 300)
 
 
 # ---- board accessibility hooks ---------------------------------------------------------
