@@ -41,6 +41,40 @@ CATEGORY_EXPLANATIONS = {
         "A check here was strong. Look at checks first: they limit your opponent's replies.",
     "missed a tactic setting up material gain":
         "A stronger move set up a material win a move later. Ask what your move threatens.",
+    # Positional kinds (analysis.positional_kind): no tactic, but a recognisable habit.
+    "delayed castling":
+        "Castling was the best move here. Get your king to safety before starting action "
+        "elsewhere.",
+    "gave up the right to castle":
+        "This move cost you the right to castle. Move your king or rooks early only when "
+        "you must.",
+    "weakened your king's pawn cover":
+        "You pushed a pawn in front of your own king, opening lines towards it. Leave those "
+        "pawns alone unless there's a clear reason.",
+    "slow development in the opening":
+        "A knight or bishop was still waiting at home. In the opening, bring a new piece "
+        "out with each move before moving pieces twice.",
+    "brought the queen out early":
+        "Moving the queen early lets your opponent develop with tempo by attacking it. "
+        "Develop knights and bishops first.",
+    "didn't activate your king in the endgame":
+        "In the endgame the king is a strong piece. Bring it towards the centre and the "
+        "pawns.",
+    "didn't push a passed pawn":
+        "A passed pawn wanted to advance. Passed pawns must be pushed: every step makes "
+        "them more dangerous.",
+    "traded or captured when you shouldn't have":
+        "This capture helped your opponent: it traded off a good piece, opened a line for "
+        "them, or released the tension too early. Ask what each trade changes.",
+    "missed a pawn break":
+        "A pawn move was stronger here: it opened the position or won space. Look for "
+        "pawn breaks that challenge your opponent's pawns.",
+    "a pawn move that loosened your position":
+        "Pawns can't move back, so each push leaves squares behind it undefended for good. "
+        "Ask what a pawn move gives up before playing it.",
+    "retreated a piece too passively":
+        "Retreating handed the initiative back. Keep your pieces active unless they're in "
+        "real danger.",
     "positional or planning error":
         "No single tactic decided this: the engine simply preferred a different plan or "
         "placement.",
@@ -61,6 +95,14 @@ CATEGORY_PUZZLE_THEMES = {
     "missed a favourable capture": ["hangingPiece"],
     "missed a forcing check": ["exposedKing"],
     "missed a tactic setting up material gain": ["fork", "pin", "skewer", "discoveredAttack"],
+    "delayed castling": ["exposedKing", "kingsideAttack"],
+    "gave up the right to castle": ["exposedKing", "kingsideAttack"],
+    "weakened your king's pawn cover": ["exposedKing", "kingsideAttack"],
+    "slow development in the opening": ["opening"],
+    "brought the queen out early": ["opening"],
+    "didn't activate your king in the endgame": ["pawnEndgame", "zugzwang"],
+    "didn't push a passed pawn": ["advancedPawn", "promotion"],
+    "traded or captured when you shouldn't have": ["quietMove", "intermezzo"],
 }
 
 RATING_LABELS = {

@@ -30,8 +30,10 @@ def test_rate_move_uses_the_apps_own_thresholds(cp_loss, best, expected):
 
 
 def test_every_category_the_classifier_can_return_has_an_explanation():
-    categories = set(re.findall(r'return "([^"]+)"', inspect.getsource(analysis.classify)))
-    assert len(categories) >= 12
+    categories = set(re.findall(r'return "([^"]+)"', inspect.getsource(analysis.classify)
+                                + inspect.getsource(analysis.positional_kind)))
+    categories.add(analysis.POSITIONAL)
+    assert len(categories) >= 23
     missing = [c for c in categories if not coaching.explain(c)]
     assert missing == []
 

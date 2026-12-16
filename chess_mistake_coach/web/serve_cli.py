@@ -158,7 +158,23 @@ def serve_main(argv: list[str]) -> None:
             _open_window(url)
         return
 
+    from ..db import open_db, positional_sort_pending, sort_positional_once
     from .app import create_app
+
+    # First start after an upgrade that adds mistake kinds: sort stored
+    # mistakes again (about 15 s for 200,000, once) before serving, so no
+    # page shows a half-sorted mix.
+    try:
+        conn = open_db(args.db)
+        try:
+            if positional_sort_pending(conn):
+                print("Sorting your stored mistakes into more specific kinds (one time)...")
+                changed = sort_positional_once(conn)
+                print(f"  {changed} mistakes now have a more specific kind.")
+        finally:
+            conn.close()
+    except Exception as exc:   # never stop the app from starting
+        print(f"Couldn't sort stored mistakes: {exc}")
 
     engine_path = args.engine or find_engine()
     app = create_app(args.db, engine_path)
