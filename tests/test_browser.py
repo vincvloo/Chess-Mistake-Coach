@@ -368,3 +368,46 @@ def test_stop_closes_the_app_and_says_so(own_server, page):
     own_server.thread.join(timeout=10)
     assert not own_server.thread.is_alive()
     assert not own_server.is_up()
+
+
+# ---- other websites -----------------------------------------------------------------------
+
+def _settings_email(db_path):
+    conn = open_db(db_path)
+    try:
+        row = conn.execute("SELECT value FROM settings WHERE key = 'email'").fetchone()
+        return row[0] if row else None
+    finally:
+        conn.close()
+
+
+def test_saving_settings_from_the_app_itself_still_works(live, db_path, page):
+    page.goto(live.url + "/settings")
+    page.locator("form[action='/settings'] input[name=email]").fill("me@example.test")
+    page.locator("form[action='/settings']").get_by_role("button", name="Save").click()
+    page.wait_for_url("**/settings?saved=1")
+    assert _settings_email(db_path) == "me@example.test"
+
+
+def test_a_page_on_another_site_cant_change_settings(live, db_path, browser):
+    # http://localhost:PORT and http://127.0.0.1:PORT are different sites to
+    # the browser: a page on one sending a form to the other is exactly what
+    # a malicious website would do. (Not the `page` fixture: the refusal
+    # shows up as a console error, which is the point here.)
+    before = _settings_email(db_path)
+    context = browser.new_context()
+    try:
+        page = context.new_page()
+        page.route("**/api/update/check", lambda route: route.fulfill(json={"available": False}))
+        page.goto(live.url.replace("127.0.0.1", "localhost") + "/leaderboard")
+        statuses = []
+        page.on("response", lambda r: statuses.append(r.status) if r.url.endswith("/settings") else None)
+        page.evaluate("""async url => {
+            const form = new FormData();
+            form.append("email", "attacker@example.test");
+            await fetch(url, {method: "POST", body: form, mode: "no-cors"});
+        }""", live.url + "/settings")
+    finally:
+        context.close()
+    assert statuses == [403]
+    assert _settings_email(db_path) == before
