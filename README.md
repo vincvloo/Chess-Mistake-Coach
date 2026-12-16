@@ -233,7 +233,7 @@ stop the app or restore a backup over your data.
 |---|---|
 | `games` | One row per analysed game **per tracked user**, keyed on (url, username). |
 | `mistakes` | One row per error: move number, category, severity, centipawn loss, clock, FEN. |
-| `archives` | Raw monthly PGN payloads as fetched. |
+| `archives` | Monthly Chess.com downloads as fetched, compressed (about a fifth of their raw size). |
 | `runs` | Audit log of every run: timestamp, requests made, games added. |
 | `settings` | Web app only: which player is "you", plus fetch settings. |
 | `practice_attempts`, `puzzle_attempts` | One row per practice move / finished puzzle. |

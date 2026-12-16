@@ -158,7 +158,16 @@ def serve_main(argv: list[str]) -> None:
             _open_window(url)
         return
 
+    from ..archive_store import shrink_database_once
     from .app import create_app
+
+    # First start after upgrading: compress the stored Chess.com downloads
+    # and compact the file (a few seconds, once). Before serving, so nothing
+    # else is using the database while it's rewritten.
+    shrunk = shrink_database_once(args.db)
+    if shrunk and shrunk["compacted"]:
+        print(f"Database compacted: {shrunk['size_before'] / 1e6:.0f} MB -> "
+              f"{shrunk['size_after'] / 1e6:.0f} MB")
 
     engine_path = args.engine or find_engine()
     # Bound to this computer only (the default): answer only to its own
