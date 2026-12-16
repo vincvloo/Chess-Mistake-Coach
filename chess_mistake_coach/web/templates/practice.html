@@ -95,7 +95,7 @@
     <div>
       <h2 style="margin:0">{{ username }} &mdash; {{ data.queueTotal - data.queuePosition + 1 }} left {{ "to review" if data.dueOnly else "today" }}</h2>
       <div class="muted">move {{ data.moveNumber }}, {{ data.phase }}, {{ data.colour }} to move
-        &middot; {% if data.cpLoss >= 1000 %}decisive{% else %}-{{ data.cpLoss }}cp{% endif %} &middot; {{ data.category }}
+        &middot; <span title="{{ data.cpLoss }} centipawns (100 = one pawn)">lost {{ data.cpLoss|pawns }}</span> &middot; {{ data.category }}
         {% if data.owner != username %} &middot; <span class="ownertag">@{{ data.owner }}</span>{% endif %}</div>
     </div>
     <a class="navlink" href="{{ data.gameUrl }}" target="_blank" rel="noopener noreferrer">View game &#8599;</a>
@@ -172,7 +172,8 @@ async function submitAttempt(from, to, promotion) {
     const fine = result.verdict === "also_fine";
     if (fine) {
       feedback.textContent = result.yourSan + " wasn't the top choice (" + result.bestSan +
-        " was), but the engine says it's still fine — about " + result.yourCpLoss + "cp behind." + hintNote;
+        " was), but the engine says it's still fine — " +
+        (result.yourCpLoss < 25 ? "practically as good." : "only " + pawnsText(result.yourCpLoss) + " worse.") + hintNote;
       feedback.className = "alsofine";
     } else {
       feedback.textContent = "You played " + result.yourSan + " — the best move was " + result.bestSan + ".";

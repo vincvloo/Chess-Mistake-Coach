@@ -136,6 +136,27 @@ def _fail(message: str) -> None:
     sys.exit(message)
 
 
+def _prepare_in_background(db_path: str, dashboard_cache=None) -> None:
+    """After start-up, off the request path: fill in clock counts once, then
+    work out Home's "focus" for the main player and their dashboard, so the
+    first visit to either is instant."""
+    from ..db import get_settings, open_db
+    from ..today import warm
+
+    _backfill_clock_moves_once(db_path)
+    try:
+        conn = open_db(db_path)
+        try:
+            user = get_settings(conn)["primary_user"]
+        finally:
+            conn.close()
+        warm(db_path, user)
+    except Exception:   # a background nicety: never take the app down with it
+        pass
+    if dashboard_cache is not None:
+        dashboard_cache.warm(db_path)
+
+
 def serve_main(argv: list[str]) -> None:
     args = build_serve_parser().parse_args(argv)
     _log_to_file_if_no_console(args.db)
@@ -158,7 +179,16 @@ def serve_main(argv: list[str]) -> None:
             _open_window(url)
         return
 
+    from ..archive_store import shrink_database_once
     from .app import create_app
+
+    # First start after upgrading: compress the stored Chess.com downloads
+    # and compact the file (a few seconds, once). Before serving, so nothing
+    # else is using the database while it's rewritten.
+    shrunk = shrink_database_once(args.db)
+    if shrunk and shrunk["compacted"]:
+        print(f"Database compacted: {shrunk['size_before'] / 1e6:.0f} MB -> "
+              f"{shrunk['size_after'] / 1e6:.0f} MB")
 
     engine_path = args.engine or find_engine()
     # Bound to this computer only (the default): answer only to its own
@@ -166,8 +196,9 @@ def serve_main(argv: list[str]) -> None:
     from .security import LOOPBACK_HOSTS
     loopback = args.host in ("127.0.0.1", "localhost", "::1")
     app = create_app(args.db, engine_path, allowed_hosts=LOOPBACK_HOSTS if loopback else None)
-    threading.Thread(target=_backfill_clock_moves_once, args=(args.db,),
-                     name="clock-backfill", daemon=True).start()
+    threading.Thread(target=_prepare_in_background,
+                     args=(args.db, app.state.dashboard_cache),
+                     name="startup-prep", daemon=True).start()
 
     if not args.no_browser:
         threading.Timer(1.0, _open_window, args=(url,)).start()
@@ -175,6 +206,10 @@ def serve_main(argv: list[str]) -> None:
     server = uvicorn.Server(uvicorn.Config(app, host=args.host, port=port, log_level="warning"))
     # The in-app Stop button (/api/shutdown) asks this server to exit.
     app.state.server = server
+    # Phone access left on last time: listen on the home network again too.
+    if loopback and app.state.phone.enabled:
+        threading.Thread(target=app.state.phone.start, args=(app, port),
+                         name="phone-start", daemon=True).start()
     print(f"Chess Mistake Coach is running at {url}")
     try:
         server.run()

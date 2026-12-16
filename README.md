@@ -37,7 +37,24 @@ file and never leave it.
 
 ---
 
-## Quick install
+## Install on Windows (no Python needed)
+
+Download `ChessMistakeCoach-Setup-<version>.exe` from the
+[latest release](https://github.com/vincvloo/Chess-Mistake-Coach/releases/latest) and run it.
+It includes everything, Stockfish too, installs just for you (no administrator rights), and
+adds **Chess Mistake Coach** to the Start menu (and the desktop if you tick the box).
+
+- **Your data** (games, mistakes, practice history, settings) is kept in
+  `%LOCALAPPDATA%\Chess Mistake Coach`, separately from the program, so updating or
+  uninstalling never touches it.
+- **To update:** run the newer installer. It replaces the program and keeps your data.
+- **Coming from the script install below?** Your data is in that project folder. In the
+  old app use **Settings → Download backup**, then **Settings → Restore** in the installed one.
+
+Windows may warn that the installer is from an unknown publisher: it isn't code-signed.
+Choose **More info → Run anyway**.
+
+## Quick install from the code
 
 One script does the whole setup (Python environment, the app, Stockfish), creates a
 **Chess Mistake Coach** shortcut, and starts the app:
@@ -94,6 +111,23 @@ The plain `pip install -e .` (without `[web]`) gives you only the command-line t
 </details>
 
 ---
+
+## Use it from your phone
+
+On the computer running the app, open **Settings → Phone access**, choose a PIN (4 to 8 digits)
+and click **Turn on phone access**. Settings then shows an address such as
+`http://192.168.1.23:8000`: open it on your phone, connected to the same Wi-Fi, and enter the PIN
+once. The phone stays signed in.
+
+- The first time, Windows may ask whether to allow Chess Mistake Coach on private networks.
+  Choose **Allow**, or phones can't connect.
+- Phones can use everything except Settings, backups, updating the app and Stop, which stay on
+  the computer.
+- Wrong PINs lock that device out for longer each time (from 30 seconds up to an hour).
+- **Change the PIN** signs every phone out; **Turn off** shuts them all out at once. The setting
+  is remembered when the app restarts.
+- Only turn it on at home. The connection on your network is plain HTTP, like most home devices'
+  own pages: fine on a network you trust, not on public Wi-Fi.
 
 ## Skill rating, streaks and badges
 
@@ -233,7 +267,7 @@ stop the app or restore a backup over your data.
 |---|---|
 | `games` | One row per analysed game **per tracked user**, keyed on (url, username). |
 | `mistakes` | One row per error: move number, category, severity, centipawn loss, clock, FEN. |
-| `archives` | Raw monthly PGN payloads as fetched. |
+| `archives` | Monthly Chess.com downloads as fetched, compressed (about a fifth of their raw size). |
 | `runs` | Audit log of every run: timestamp, requests made, games added. |
 | `settings` | Web app only: which player is "you", plus fetch settings. |
 | `practice_attempts`, `puzzle_attempts` | One row per practice move / finished puzzle. |
@@ -412,3 +446,22 @@ pytest -m browser
 CI runs on every push to `master` and every pull request: Ruff, the browser tests, then the
 other tests on Linux (Python 3.10 and 3.12) and Windows (Python 3.12). The coverage table appears on each run's
 Summary page; it is informational, with no minimum to pass.
+
+### Building the Windows installer
+
+`packaging/windows/build.ps1` packs Python, the app and its libraries with PyInstaller,
+bundles the official Stockfish release (checked against its published SHA-256), and turns
+it all into `dist/ChessMistakeCoach-Setup-<version>.exe` with
+[Inno Setup 6](https://jrsoftware.org/isinfo.php):
+
+```
+powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
+```
+
+`-SkipInstaller` stops before Inno Setup (the program is then in `dist/Chess Mistake Coach/`)
+and `-SkipStockfish` leaves Stockfish out. The **Windows installer** GitHub workflow builds it
+on every pull request that touches the packaging, installs it on a clean machine, checks the
+installed app starts and scores a move with its bundled Stockfish, and uninstalls it again.
+Pushing a version tag (`git tag v0.2.0`, then `git push origin v0.2.0`) also publishes the
+installer on a GitHub Release. Bump `version` in `pyproject.toml` first: the installer is named
+after it.

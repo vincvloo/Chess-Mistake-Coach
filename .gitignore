@@ -14,3 +14,7 @@ backups/
 .coverage
 coverage.md
 htmlcov/
+
+# Windows installer build output (packaging/windows/build.ps1)
+/build/
+/dist/

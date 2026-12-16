@@ -7,10 +7,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from .dashboard_cache import DashboardCache
 from .jobs import JobManager
 from .play_engine import PlayEngineManager
 from .puzzle_import import PuzzleImportManager
-from .security import SameOriginGuard
+from .phone_access import PhoneAccess, PhoneGate
+from .security import HostAllowlist, SameOriginGuard
 
 
 @asynccontextmanager
@@ -37,6 +39,10 @@ def create_app(db_path: str, engine_path: str | None = None,
     app.state.db_path = db_path
     app.state.engine_path = engine_path
     app.state.jobs = JobManager(db_path)
+    # Dashboards are kept until their data changes; after an Update, the
+    # main player's is prepared in the background (see dashboard_cache.py).
+    app.state.dashboard_cache = DashboardCache()
+    app.state.jobs.on_finish = lambda: app.state.dashboard_cache.warm_in_background(db_path)
     app.state.play_engine = PlayEngineManager()
     app.state.puzzle_import = PuzzleImportManager(db_path)
     # Populated lazily by the /api/update/check route -- a real git fetch,
@@ -46,6 +52,16 @@ def create_app(db_path: str, engine_path: str | None = None,
     from . import routes_api, routes_pages
     app.include_router(routes_pages.router)
     app.include_router(routes_api.router)
-    app.add_middleware(SameOriginGuard, allowed_hosts=allowed_hosts)
+
+    # Other devices on the home network (phone access, off by default).
+    hosts = None if allowed_hosts is None else HostAllowlist(allowed_hosts)
+    from ..db import get_settings, open_db
+    conn = open_db(db_path)
+    try:
+        app.state.phone = PhoneAccess.from_settings(get_settings(conn), hosts)
+    finally:
+        conn.close()
+    app.add_middleware(PhoneGate)
+    app.add_middleware(SameOriginGuard, allowed_hosts=hosts)
 
     return app

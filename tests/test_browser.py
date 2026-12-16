@@ -390,6 +390,16 @@ def test_solving_a_position_takes_it_out_of_todays_practice(live, page):
     assert row.locator("td").nth(4).inner_text().strip().endswith("1")   # 1 mastered
 
 
+# ---- plain words for losses ------------------------------------------------------------------
+
+def test_the_browser_and_the_server_describe_losses_identically(live, page):
+    from chess_mistake_coach.coaching import pawns_text
+    page.goto(live.url + "/settings")
+    values = list(range(0, 1300, 5))
+    in_browser = page.evaluate("values => values.map(pawnsText)", values)
+    assert in_browser == [pawns_text(v) for v in values]
+
+
 # ---- other websites -----------------------------------------------------------------------
 
 def _settings_email(db_path):

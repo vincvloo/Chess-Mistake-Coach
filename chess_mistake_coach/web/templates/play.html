@@ -174,7 +174,7 @@ function showCoach(v) {
   if (v.rating === "good" && v.bestSan && v.bestSan !== v.yourSan) {
     text = "Good move. (The engine liked " + v.bestSan + " a little more.)";
   } else if (error) {
-    const cost = v.cpLoss >= 1000 ? "a decisive advantage" : "about " + (v.cpLoss / 100).toFixed(1) + " pawns";
+    const cost = pawnsText(v.cpLoss);
     text = v.label + ": " + v.yourSan + " gave up " + cost + ". The best move was " + v.bestSan + ".";
   }
   document.getElementById("coachText").textContent = text;
@@ -360,7 +360,9 @@ document.getElementById("engineSelect").addEventListener("change", updateEloForE
 document.getElementById("eloInput").addEventListener("input", updateEloNote);
 
 // Forced-mate blunders are capped at a huge internal number; say "decisive" instead.
-function fmtLoss(cp) { return cp >= 1000 ? "decisive" : "−" + cp + "cp"; }
+function fmtLoss(cp) {
+  return '<span title="' + cp + ' centipawns (100 = one pawn)">' + pawnsText(cp).replace("about ", "≈") + "</span>";
+}
 
 const SEVERITY_LABEL = { blunder: "blunders", mistake: "mistakes", inaccuracy: "inaccuracies" };
 
@@ -411,7 +413,7 @@ function reviewMistake(index) {
   drawBoard(m.fen);
   const status = document.getElementById("status");
   status.textContent = "Move " + m.move_number + " (" + m.phase + "): you played " + m.played
-    + ", engine's best was " + m.best + " (" + fmtLoss(m.cp_loss) + ").";
+    + ", engine's best was " + m.best + " (you lost " + pawnsText(m.cp_loss) + ").";
   status.className = "";
   document.querySelectorAll("#analyzeResult tr.reviewrow").forEach(el => el.classList.remove("selected-row"));
   const row = document.querySelector('#analyzeResult tr[data-index="' + index + '"]');

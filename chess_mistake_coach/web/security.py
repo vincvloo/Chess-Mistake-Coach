@@ -31,6 +31,20 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 _ALLOWED_FETCH_SITES = {"same-origin", "none"}
 
 
+class HostAllowlist(set):
+    """The names the app answers to. A set that can grow while the app runs:
+    turning on phone access adds this computer's home-network address."""
+
+    def __init__(self, hosts: Iterable[str] = ()):
+        super().__init__(h.lower() for h in hosts)
+
+    def add(self, host: str) -> None:
+        super().add(host.lower())
+
+    def discard(self, host: str) -> None:
+        super().discard(host.lower())
+
+
 def _hostname(host_header: str) -> str:
     """'localhost:8000' -> 'localhost', '[::1]:8000' -> '[::1]'."""
     host = host_header.strip().lower()
@@ -52,7 +66,10 @@ class SameOriginGuard:
 
     def __init__(self, app, allowed_hosts: Iterable[str] | None = LOOPBACK_HOSTS):
         self.app = app
-        self.allowed_hosts = None if allowed_hosts is None else {h.lower() for h in allowed_hosts}
+        if allowed_hosts is None or isinstance(allowed_hosts, HostAllowlist):
+            self.allowed_hosts = allowed_hosts      # shared: may grow later
+        else:
+            self.allowed_hosts = HostAllowlist(allowed_hosts)
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
