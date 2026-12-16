@@ -13,17 +13,29 @@ puzzle library (`puzzles`). `full=True` includes them.
 Restoring replaces the data tables in the live database with the backup's
 contents. It never touches the download/puzzle caches unless the backup
 contains them, and it saves a safety backup of what was there first.
+
+The app also backs up on its own before an Update (at most once an hour),
+compressed with zstandard (a 216 MB backup becomes about 40 MB), keeping the
+last few. Those and the safety copies made before a restore live in the
+`backups` folder next to the database, and restoring accepts them as they are.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
+import logging
 import os
 import sqlite3
 import sys
-from datetime import datetime, timezone
+import tempfile
+from datetime import datetime, timedelta, timezone
+
+import zstandard
 
 from .db import open_db
+
+logger = logging.getLogger(__name__)
 
 # Order matters: parents before children (mistakes reference games).
 USER_TABLES = (
@@ -35,6 +47,13 @@ USER_TABLES = (
 # position cache is in; tables missing from a database are simply skipped.
 CACHE_TABLES = ("archives", "puzzles", "puzzle_source_stats", "position_evals")
 META_TABLE = "backup_meta"
+
+ZSTD_MAGIC = b"\x28\xb5\x2f\xfd"
+# Backups the app makes on its own: name prefix -> how they're described.
+AUTO_KINDS = {"auto-before-update-": "before an Update",
+              "auto-before-restore-": "before a restore"}
+AUTO_KEEP = 5
+AUTO_MIN_GAP = timedelta(hours=1)
 
 
 class BackupError(Exception):
@@ -136,8 +155,38 @@ def create_backup(db_path: str, dest_path: str, full: bool = False) -> dict:
             "bytes": os.path.getsize(dest_path)}
 
 
+@contextlib.contextmanager
+def _uncompressed(path: str):
+    """`path` itself, or for a compressed backup a temporary plain copy of it."""
+    if not os.path.isfile(path):
+        raise BackupError(f"No such file: {path}")
+    with open(path, "rb") as f:
+        compressed = f.read(4) == ZSTD_MAGIC
+    if not compressed:
+        yield path
+        return
+    fd, plain = tempfile.mkstemp(suffix=".db")
+    try:
+        with os.fdopen(fd, "wb") as out, open(path, "rb") as src:
+            try:
+                zstandard.ZstdDecompressor().copy_stream(src, out)
+            except zstandard.ZstdError as exc:
+                raise BackupError(f"That compressed backup is damaged ({exc}).") from None
+        yield plain
+    finally:
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            with contextlib.suppress(FileNotFoundError, PermissionError):
+                os.remove(plain + suffix)
+
+
 def read_manifest(path: str) -> dict:
-    """Validate that `path` is a usable backup and describe it."""
+    """Validate that `path` is a usable backup (plain or compressed) and describe it."""
+    with _uncompressed(path) as plain:
+        manifest = _read_plain_manifest(plain)
+    return {**manifest, "path": path, "bytes": os.path.getsize(path)}
+
+
+def _read_plain_manifest(path: str) -> dict:
     if not os.path.isfile(path):
         raise BackupError(f"No such file: {path}")
     try:
@@ -166,18 +215,22 @@ def read_manifest(path: str) -> dict:
 
 
 def restore_backup(db_path: str, backup_path: str, safety_dir: str | None = None) -> dict:
-    """Replace the data in `db_path` with the contents of `backup_path`.
-    Saves a safety backup of the current data first (returned as `safety`)."""
-    manifest = read_manifest(backup_path)
+    """Replace the data in `db_path` with the contents of `backup_path` (plain
+    or compressed). Saves a compressed safety backup of the current data
+    first (returned as `safety`)."""
     if os.path.abspath(backup_path) == os.path.abspath(db_path):
         raise BackupError("That is the live database itself, not a backup.")
+    with _uncompressed(backup_path) as plain:
+        manifest = {**_read_plain_manifest(plain), "path": backup_path}
+        safety = None
+        if os.path.isfile(db_path):
+            safety = save_compressed_backup(db_path, safety_dir or default_backup_dir(db_path),
+                                            "auto-before-restore-")
+        replace = _replace_data(db_path, plain)
+    return {"restored": manifest, "replaced": replace, "safety": safety}
 
-    safety = None
-    if os.path.isfile(db_path):
-        folder = safety_dir or default_backup_dir(db_path)
-        name = backup_filename().replace("backup-", "before-restore-")
-        safety = create_backup(db_path, os.path.join(folder, name))["path"]
 
+def _replace_data(db_path: str, backup_path: str) -> list[str]:
     conn = open_db(db_path)
     try:
         conn.execute("ATTACH DATABASE ? AS bk", (backup_path,))
@@ -197,7 +250,99 @@ def restore_backup(db_path: str, backup_path: str, safety_dir: str | None = None
         raise
     finally:
         conn.close()
-    return {"restored": manifest, "replaced": replace, "safety": safety}
+    return replace
+
+
+# ---- backups the app makes on its own -------------------------------------------------------
+
+def _free_name(folder: str, prefix: str, when: datetime) -> str:
+    """<prefix><date>.db.zst, or <prefix><date>-2.db.zst etc. if that's taken."""
+    stem = f"{prefix}{when:%Y%m%d-%H%M%S}"
+    name, n = f"{stem}.db.zst", 1
+    while os.path.exists(os.path.join(folder, name)):
+        n += 1
+        name = f"{stem}-{n}.db.zst"
+    return name
+
+
+def save_compressed_backup(db_path: str, folder: str, prefix: str,
+                           keep: int = AUTO_KEEP, when: datetime | None = None) -> str:
+    """A data backup of `db_path`, compressed, saved in `folder` as
+    <prefix><date>.db.zst. Only the newest `keep` with that prefix are kept."""
+    when = when or datetime.now()
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, _free_name(folder, prefix, when))
+    plain = path[:-len(".db.zst")] + ".partial.db"
+    for leftover in (plain, path + ".partial"):
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(leftover)
+    try:
+        create_backup(db_path, plain)
+        with open(plain, "rb") as src, open(path + ".partial", "wb") as out:
+            zstandard.ZstdCompressor(level=3, threads=-1).copy_stream(src, out)
+        os.replace(path + ".partial", path)
+    finally:
+        for leftover in (plain, path + ".partial"):
+            with contextlib.suppress(FileNotFoundError):
+                os.remove(leftover)
+    for old in [b for b in list_auto_backups(folder) if b["name"].startswith(prefix)][keep:]:
+        with contextlib.suppress(OSError):
+            os.remove(old["path"])
+    return path
+
+
+def list_auto_backups(folder: str) -> list[dict]:
+    """The app's own backups in `folder`, newest first."""
+    found = []
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return []
+    for name in names:
+        for prefix, reason in AUTO_KINDS.items():
+            if name.startswith(prefix) and name.endswith(".db.zst"):
+                stamp = name[len(prefix):len(prefix) + 15]
+                try:
+                    made = datetime.strptime(stamp, "%Y%m%d-%H%M%S")
+                except ValueError:
+                    continue
+                path = os.path.join(folder, name)
+                found.append({"name": name, "path": path, "made": made, "reason": reason,
+                              "bytes": os.path.getsize(path)})
+    # Newest first; same-second duplicates (-2, -3...) by their number.
+    def order(b):
+        rest = b["name"][:-len(".db.zst")].rsplit("-", 1)[-1]
+        return b["made"], int(rest) if len(rest) < 6 and rest.isdigit() else 1
+    return sorted(found, key=order, reverse=True)
+
+
+def backup_before_update(db_path: str, folder: str | None = None,
+                         now: datetime | None = None) -> str | None:
+    """Called when an Update starts. Saves a compressed backup unless one was
+    made in the last hour (or there's nothing to back up yet). Never raises:
+    an Update goes ahead either way. Returns the new file's path, if any."""
+    now = now or datetime.now()
+    folder = folder or default_backup_dir(db_path)
+    prefix = "auto-before-update-"
+    try:
+        if not os.path.isfile(db_path):
+            return None
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        try:
+            has_games = conn.execute("SELECT 1 FROM games LIMIT 1").fetchone() is not None
+        except sqlite3.Error:
+            has_games = False
+        finally:
+            conn.close()
+        if not has_games:
+            return None
+        recent = [b for b in list_auto_backups(folder) if b["name"].startswith(prefix)]
+        if recent and now - recent[0]["made"] < AUTO_MIN_GAP:
+            return None
+        return save_compressed_backup(db_path, folder, prefix, when=now)
+    except Exception:
+        logger.exception("automatic backup before the Update failed")
+        return None
 
 
 def _human_size(n: int) -> str:

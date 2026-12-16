@@ -155,9 +155,13 @@ def test_restore_replaces_current_data_and_saves_a_safety_copy(tmp_path):
     conn.close()
     assert result["safety"] and os.path.isfile(result["safety"])
     assert "before-restore" in os.path.basename(result["safety"])
-    # ...and the safety copy really holds what was replaced.
-    assert [r[0] for r in sqlite3.connect(result["safety"]).execute(
-        "SELECT DISTINCT username FROM games")] == ["bob"]
+    # ...and the safety copy (compressed) really holds what was replaced:
+    # restoring it brings it back.
+    assert bk.read_manifest(result["safety"])["counts"]["games"] == 1
+    bk.restore_backup(live, result["safety"])
+    conn = open_db(live)
+    assert [r[0] for r in conn.execute("SELECT DISTINCT username FROM games")] == ["bob"]
+    conn.close()
 
 
 def test_restoring_a_data_backup_keeps_the_existing_caches(tmp_path):
