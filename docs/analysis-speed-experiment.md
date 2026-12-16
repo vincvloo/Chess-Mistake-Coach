@@ -52,9 +52,9 @@ took 22.7 s instead of 21.1 s: no gain (within noise).
   refutation of a bad move is often deeper than 8-10 moves, so the screen sees the
   move as fine.
 
-## What would make it faster instead
+## What already makes it faster
 
-Running several Stockfish processes in parallel, one game each, uses more of the
-computer's cores without changing a single result. On a 20-thread machine that's
-the bigger lever. It's worth doing only for large backlogs (a new player with
-thousands of games); a normal update of a few new games is already quick.
+Large backlogs (100 games or more, e.g. a newly tracked player) are already analysed by
+several Stockfish worker processes in parallel (`analysis_runner`, up to 8), which uses
+more of the computer's cores without changing a single result. A routine update of a few
+new games runs on one engine and is already quick. So there's nothing to change here.
