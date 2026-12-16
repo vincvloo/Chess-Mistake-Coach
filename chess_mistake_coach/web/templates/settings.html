@@ -36,7 +36,7 @@
         <input type="number" step="0.1" name="pause" value="{{ settings.pause }}">
       </div>
       <div>
-        <label>Min loss (cp)</label>
+        <label title="100 centipawns = one pawn. Moves that lose less are not counted as errors.">Smallest loss counted (centipawns, 100 = 1 pawn)</label>
         <input type="number" name="min_loss" value="{{ settings.min_loss }}">
       </div>
     </div>
@@ -87,6 +87,46 @@
   </table>
   {% else %}
   <p class="muted">None yet: the first is saved when you next press Update.</p>
+  {% endif %}
+</div>
+
+<div class="panel" id="phone">
+  <h2>Phone access</h2>
+  {% if phone.message %}<p class="{{ 'error' if phone.bad else 'muted' }}" role="status">{{ phone.message }}</p>{% endif %}
+  <p class="muted">Use the app from your phone, tablet or another computer on your home Wi-Fi.
+    Each device asks for a PIN once. Settings, backups, updating and Stop stay on this computer.
+    Only turn this on at home: on a public network others could try to reach the app.</p>
+  {% if phone.enabled %}
+    {% if phone.urls %}
+    <p>On your phone (same Wi-Fi), open:</p>
+    {% for url in phone.urls %}<p style="font-size:20px;margin:4px 0;overflow-wrap:anywhere"><strong>{{ url }}</strong></p>{% endfor %}
+    <p class="muted">If Windows asks whether to allow Chess Mistake Coach on private networks,
+      choose <strong>Allow</strong>, or phones can't connect.</p>
+    {% elif phone.error %}
+    <div class="error">{{ phone.error }}</div>
+    {% elif not phone.can_listen %}
+    <p class="muted">Phone access starts when the app is started from its shortcut.</p>
+    {% endif %}
+    <div class="btnrow">
+      <form method="post" action="/settings/phone"><input type="hidden" name="action" value="off">
+        <button type="submit" class="btn-secondary">Turn off</button></form>
+    </div>
+    <details style="margin-top:14px"><summary>Change the PIN (signs every phone out)</summary>
+      <form method="post" action="/settings/phone" class="pinform">
+        <input type="hidden" name="action" value="pin">
+        {% include "_pin_fields.html" %}
+        <button type="submit">Change PIN</button>
+      </form>
+    </details>
+  {% else %}
+    <form method="post" action="/settings/phone" class="pinform">
+      <input type="hidden" name="action" value="on">
+      {% if phone.has_pin %}
+      <p class="muted">Your previous PIN is kept. Enter a new one only to change it.</p>
+      {% endif %}
+      {% include "_pin_fields.html" %}
+      <button type="submit">Turn on phone access</button>
+    </form>
   {% endif %}
 </div>
 

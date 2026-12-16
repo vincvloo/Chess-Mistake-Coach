@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-import json
 import logging
 import sqlite3
 import time
 from datetime import datetime, timezone
 
 import requests
+
+from .archive_store import pack_games, unpack_games
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +80,7 @@ class ChessComClient:
         row = self.conn.execute("SELECT * FROM archives WHERE url = ?", (url,)).fetchone()
 
         if row and row["complete"] and row["body"]:
-            return json.loads(row["body"])
+            return unpack_games(row["body"])
 
         extra: dict[str, str] = {}
         if row and row["etag"]:
@@ -93,7 +94,7 @@ class ChessComClient:
             if month < current_month:
                 with self.conn:
                     self.conn.execute("UPDATE archives SET complete = 1 WHERE url = ?", (url,))
-            return json.loads(row["body"])
+            return unpack_games(row["body"])
 
         r.raise_for_status()
         games = r.json().get("games", [])
@@ -104,7 +105,7 @@ class ChessComClient:
                  fetched_at, complete)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (url, user.lower(), month, r.headers.get("ETag"),
-                  r.headers.get("Last-Modified"), json.dumps(games), len(games),
+                  r.headers.get("Last-Modified"), pack_games(games), len(games),
                   datetime.now(timezone.utc).isoformat(timespec="seconds"),
                   1 if month < current_month else 0))
         return games

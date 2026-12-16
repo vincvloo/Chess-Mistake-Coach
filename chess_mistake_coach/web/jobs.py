@@ -147,6 +147,9 @@ class JobManager:
         self._jobs: dict[str, JobStatus] = {}
         self._active_job_id: str | None = None
         self._cancel_events: dict[str, threading.Event] = {}
+        # Called (no arguments) after every job ends, however it ends: the
+        # app uses it to prepare the dashboard for the new data.
+        self.on_finish = None
 
     def start_job(self, users: list[str], email: str, engine_path: str, depth: int,
                   threads: int, pause: float, *, since: str | None = None,
@@ -218,6 +221,11 @@ class JobManager:
                 status.finished_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
                 if self._active_job_id == job_id:
                     self._active_job_id = None
+            if self.on_finish is not None:
+                try:
+                    self.on_finish()
+                except Exception:  # an after-job nicety must not hide the job's outcome
+                    pass
 
     def get_status(self, job_id: str) -> dict | None:
         with self._lock:
