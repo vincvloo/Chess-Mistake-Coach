@@ -112,6 +112,23 @@ The plain `pip install -e .` (without `[web]`) gives you only the command-line t
 
 ---
 
+## Use it from your phone
+
+On the computer running the app, open **Settings → Phone access**, choose a PIN (4 to 8 digits)
+and click **Turn on phone access**. Settings then shows an address such as
+`http://192.168.1.23:8000`: open it on your phone, connected to the same Wi-Fi, and enter the PIN
+once. The phone stays signed in.
+
+- The first time, Windows may ask whether to allow Chess Mistake Coach on private networks.
+  Choose **Allow**, or phones can't connect.
+- Phones can use everything except Settings, backups, updating the app and Stop, which stay on
+  the computer.
+- Wrong PINs lock that device out for longer each time (from 30 seconds up to an hour).
+- **Change the PIN** signs every phone out; **Turn off** shuts them all out at once. The setting
+  is remembered when the app restarts.
+- Only turn it on at home. The connection on your network is plain HTTP, like most home devices'
+  own pages: fine on a network you trust, not on public Wi-Fi.
+
 ## Skill rating, streaks and badges
 
 Practising or solving a puzzle keeps a **daily streak** going. You get one automatic

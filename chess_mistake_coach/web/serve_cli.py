@@ -206,6 +206,10 @@ def serve_main(argv: list[str]) -> None:
     server = uvicorn.Server(uvicorn.Config(app, host=args.host, port=port, log_level="warning"))
     # The in-app Stop button (/api/shutdown) asks this server to exit.
     app.state.server = server
+    # Phone access left on last time: listen on the home network again too.
+    if loopback and app.state.phone.enabled:
+        threading.Thread(target=app.state.phone.start, args=(app, port),
+                         name="phone-start", daemon=True).start()
     print(f"Chess Mistake Coach is running at {url}")
     try:
         server.run()
