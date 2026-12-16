@@ -17,6 +17,7 @@ from fastapi.templating import Jinja2Templates
 from .. import gamification
 from ..analysis import INACCURACY
 from ..analysis_runner import DEFAULT_PARALLEL_THRESHOLD, DEFAULT_WORKERS
+from ..coaching import pawns_text
 from ..backup import BackupError, backup_filename, create_backup, restore_backup
 from ..bot import PLAY_MAX_ELO, PLAY_MIN_ELO, STOCKFISH_MIN_ELO
 from ..db import get_settings, open_db, set_settings
@@ -33,6 +34,7 @@ from .jobs import (BIG_UPDATE_THRESHOLD, FIRST_RUN_GAME_LIMIT, JobAlreadyRunning
 router = APIRouter()
 TEMPLATES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
+templates.env.filters["pawns"] = pawns_text
 
 
 def _hub_context(request: Request, error: str | None = None) -> dict:

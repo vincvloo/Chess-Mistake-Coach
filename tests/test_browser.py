@@ -368,3 +368,13 @@ def test_stop_closes_the_app_and_says_so(own_server, page):
     own_server.thread.join(timeout=10)
     assert not own_server.thread.is_alive()
     assert not own_server.is_up()
+
+
+# ---- plain words for losses ------------------------------------------------------------------
+
+def test_the_browser_and_the_server_describe_losses_identically(live, page):
+    from chess_mistake_coach.coaching import pawns_text
+    page.goto(live.url + "/settings")
+    values = list(range(0, 1300, 5))
+    in_browser = page.evaluate("values => values.map(pawnsText)", values)
+    assert in_browser == [pawns_text(v) for v in values]
