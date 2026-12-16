@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from .dashboard_cache import DashboardCache
 from .jobs import JobManager
 from .play_engine import PlayEngineManager
 from .puzzle_import import PuzzleImportManager
@@ -32,6 +33,10 @@ def create_app(db_path: str, engine_path: str | None = None) -> FastAPI:
     app.state.db_path = db_path
     app.state.engine_path = engine_path
     app.state.jobs = JobManager(db_path)
+    # Dashboards are kept until their data changes; after an Update, the
+    # main player's is prepared in the background (see dashboard_cache.py).
+    app.state.dashboard_cache = DashboardCache()
+    app.state.jobs.on_finish = lambda: app.state.dashboard_cache.warm_in_background(db_path)
     app.state.play_engine = PlayEngineManager()
     app.state.puzzle_import = PuzzleImportManager(db_path)
     # Populated lazily by the /api/update/check route -- a real git fetch,
