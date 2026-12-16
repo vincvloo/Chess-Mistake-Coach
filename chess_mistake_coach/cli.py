@@ -23,7 +23,7 @@ import logging
 import os
 import sys
 
-from . import gamification
+from . import gamification, paths
 from .analysis import INACCURACY, PHASES, backfill_clock_moves, backfill_phase_moves
 from .analysis_runner import DEFAULT_PARALLEL_THRESHOLD, DEFAULT_WORKERS, run_analysis
 from .chesscom import ChessComError
@@ -34,8 +34,9 @@ from .reports import compare, list_users, report
 
 logger = logging.getLogger(__name__)
 
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_DB = os.path.join(PROJECT_ROOT, "chess_tracker.db")
+PROJECT_ROOT = paths.PROJECT_ROOT
+# The project folder, or a per-user folder for the installed program (paths.py).
+DEFAULT_DB = paths.default_db()
 DEFAULT_CONFIG_PATH = os.path.join(os.path.expanduser("~"), ".chess-mistake-coach.json")
 
 # Config-file keys that are allowed to override a CLI default. --user is

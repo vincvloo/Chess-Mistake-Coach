@@ -17,15 +17,18 @@ from fastapi.templating import Jinja2Templates
 from .. import gamification
 from ..analysis import INACCURACY
 from ..analysis_runner import DEFAULT_PARALLEL_THRESHOLD, DEFAULT_WORKERS
+from ..coaching import pawns_text
 from ..backup import BackupError, backup_filename, create_backup, restore_backup
 from ..bot import PLAY_MAX_ELO, PLAY_MIN_ELO, STOCKFISH_MIN_ELO
 from ..db import get_settings, open_db, set_settings
 from ..engine import ENGINE_HELP, find_engine, find_maia_weights
 from ..html_export import render_dashboard_html
+from ..today import todays_coaching
 from ..puzzles import (DEFAULT_MAX_RATING, DEFAULT_MIN_RATING, THEME_GROUPS,
                        pick_random_puzzle, puzzle_position_payload, source_stats_for_filter)
 from ..reports import (adaptive_eligible_categories, practice_pool, practice_queue,
                        practice_stats, report_model, user_summaries)
+from . import phone_access
 from .demo_data import render_demo_dashboard_html
 from .jobs import (BIG_UPDATE_THRESHOLD, FIRST_RUN_GAME_LIMIT, JobAlreadyRunningError,
                    estimate_seconds_per_game)
@@ -33,6 +36,7 @@ from .jobs import (BIG_UPDATE_THRESHOLD, FIRST_RUN_GAME_LIMIT, JobAlreadyRunning
 router = APIRouter()
 TEMPLATES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
+templates.env.filters["pawns"] = pawns_text
 
 
 def _hub_context(request: Request, error: str | None = None) -> dict:
@@ -41,6 +45,7 @@ def _hub_context(request: Request, error: str | None = None) -> dict:
     try:
         settings = get_settings(conn)
         users = user_summaries(conn)
+        today = todays_coaching(conn, settings["primary_user"]) if settings["primary_user"] else None
     finally:
         conn.close()
     primary = next((u for u in users if u["username"] == settings["primary_user"]), None)
@@ -48,7 +53,7 @@ def _hub_context(request: Request, error: str | None = None) -> dict:
     return {
         "onboarding": False,
         "primary_user": settings["primary_user"], "primary": primary, "others": others,
-        "settings": settings, "error": error,
+        "settings": settings, "error": error, "today": today,
     }
 
 
@@ -124,9 +129,39 @@ def demo_dashboard(request: Request):
     return HTMLResponse(render_demo_dashboard_html())
 
 
+def _app_port(request: Request) -> int | None:
+    """The port the app's own server listens on (None under a test client)."""
+    config = getattr(getattr(request.app.state, "server", None), "config", None)
+    return getattr(config, "port", None)
+
+
+def _phone_context(request: Request, message: str) -> dict:
+    phone = request.app.state.phone
+    port = _app_port(request)
+    return {
+        "enabled": phone.enabled, "has_pin": bool(phone.pin_hash),
+        "urls": [f"http://{addr}:{port}" for addr in phone.addresses],
+        "error": phone.error, "can_listen": port is not None,
+        "message": PHONE_MESSAGES.get(message, ""),
+        "bad": message in PHONE_PROBLEMS, "digits": phone_access.PIN_DIGITS,
+        "pattern": "[0-9]{%d,%d}" % phone_access.PIN_DIGITS,
+    }
+
+
+PHONE_MESSAGES = {
+    "on": "Phone access is on.",
+    "off": "Phone access is off. Phones can't reach the app any more.",
+    "pin": "PIN changed. Phones need to enter the new one.",
+    "badpin": "The PIN must be {}-{} digits.".format(*phone_access.PIN_DIGITS),
+    "mismatch": "The two PINs don't match.",
+    "nopin": "Choose a PIN first.",
+}
+PHONE_PROBLEMS = {"badpin", "mismatch", "nopin"}
+
+
 @router.get("/settings", response_class=HTMLResponse)
 def settings_page(request: Request, needs_email: str = "", saved: str = "",
-                  restored: str = "", restore_error: str = ""):
+                  restored: str = "", restore_error: str = "", phone: str = ""):
     conn = open_db(request.app.state.db_path)
     try:
         settings = get_settings(conn)
@@ -134,7 +169,83 @@ def settings_page(request: Request, needs_email: str = "", saved: str = "",
         conn.close()
     return templates.TemplateResponse(request, "settings.html",
         {"settings": settings, "needs_email": bool(needs_email), "saved": bool(saved),
-         "restored": bool(restored), "restore_error": restore_error})
+         "restored": bool(restored), "restore_error": restore_error,
+         "phone": _phone_context(request, phone)})
+
+
+@router.post("/settings/phone")
+def settings_phone(request: Request, action: str = Form(...), pin: str = Form(""),
+                   pin2: str = Form("")):
+    """Turn phone access on or off, or change its PIN. Only reachable from
+    this computer (phone_access.COMPUTER_ONLY)."""
+    phone = request.app.state.phone
+    pin, pin2 = pin.strip(), pin2.strip()
+    back = lambda code: RedirectResponse(f"/settings?phone={code}#phone", status_code=303)  # noqa: E731
+    changes: dict = {}
+    if pin or action == "pin":
+        if not phone_access.valid_pin(pin):
+            return back("badpin")
+        if pin != pin2:
+            return back("mismatch")
+        # A new secret signs every phone out: they need the new PIN.
+        changes.update(phone_pin_hash=phone_access.hash_pin(pin),
+                       phone_secret=phone_access.new_secret())
+    if action == "on":
+        if not (phone.pin_hash or changes):
+            return back("nopin")
+        changes["phone_access"] = True
+    elif action == "off":
+        changes["phone_access"] = False
+
+    conn = open_db(request.app.state.db_path)
+    try:
+        set_settings(conn, **changes)
+        settings = get_settings(conn)
+    finally:
+        conn.close()
+    phone.enabled = settings["phone_access"]
+    phone.pin_hash = settings["phone_pin_hash"]
+    phone.secret = settings["phone_secret"]
+
+    port = _app_port(request)
+    if phone.enabled and port and not phone.servers:
+        phone.start(request.app, port)
+    elif not phone.enabled:
+        phone.stop()
+    return back({"on": "on", "off": "off"}.get(action, "pin"))
+
+
+@router.get("/pin", response_class=HTMLResponse)
+def pin_page(request: Request, next: str = "/"):
+    if not getattr(request.state, "phone", False):
+        return RedirectResponse("/", status_code=303)    # this computer never needs it
+    client = request.client.host if request.client else ""
+    return templates.TemplateResponse(request, "pin.html", {
+        "next": phone_access.safe_next(next), "error": "",
+        "wait": request.app.state.phone.lockout.wait_seconds(client)})
+
+
+@router.post("/pin", response_class=HTMLResponse)
+def pin_submit(request: Request, pin: str = Form(""), next: str = Form("/")):
+    if not getattr(request.state, "phone", False):
+        return RedirectResponse("/", status_code=303)
+    phone = request.app.state.phone
+    client = request.client.host if request.client else ""
+    target = phone_access.safe_next(next)
+    wait = phone.lockout.wait_seconds(client)
+    if not wait:
+        if phone.pin_hash and phone_access.check_pin(pin.strip(), phone.pin_hash):
+            phone.lockout.succeeded(client)
+            response = RedirectResponse(target, status_code=303)
+            response.set_cookie(phone_access.COOKIE, phone.token(),
+                                max_age=phone_access.COOKIE_MAX_AGE, httponly=True,
+                                samesite="strict", path="/")
+            return response
+        phone.lockout.failed(client)
+        wait = phone.lockout.wait_seconds(client)
+    return templates.TemplateResponse(request, "pin.html", {
+        "next": target, "wait": wait, "error": "" if wait else "Wrong PIN."},
+        status_code=429 if wait else 401)
 
 
 @router.get("/backup/download")
@@ -176,6 +287,7 @@ def backup_restore(request: Request, backup: UploadFile = File(...)):
         with os.fdopen(fd, "wb") as out:
             shutil.copyfileobj(backup.file, out)
         restore_backup(request.app.state.db_path, tmp)
+        request.app.state.dashboard_cache.clear()
     except BackupError as exc:
         return back(restore_error=str(exc))
     finally:
@@ -268,7 +380,8 @@ def dashboard(request: Request, users: str = ""):
             user_list = [get_settings(conn)["primary_user"]]
         if not user_list:
             return HTMLResponse("<p>No users selected.</p>", status_code=400)
-        result = render_dashboard_html(conn, user_list)
+        data = request.app.state.dashboard_cache.get(conn, user_list)
+        result = render_dashboard_html(conn, user_list, data)
     finally:
         conn.close()
 

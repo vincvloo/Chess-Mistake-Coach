@@ -1,0 +1,114 @@
+name: Windows installer
+
+# Builds ChessMistakeCoach-Setup-<version>.exe, installs it on a clean Windows
+# machine, checks the installed app starts and analyses a move with its
+# bundled Stockfish, then uninstalls it.
+#
+# - On a pull request that touches the packaging: build and test only.
+# - On a version tag (git tag v0.2.0 && git push origin v0.2.0): also publish
+#   the installer on a GitHub Release, which is where people download it.
+# - Or run it by hand from the Actions tab.
+
+on:
+  pull_request:
+    paths:
+      - "packaging/**"
+      - ".github/workflows/windows-installer.yml"
+      - "pyproject.toml"
+      - "chess_mistake_coach/paths.py"
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: Build and test the installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Inno Setup if missing
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --yes --no-progress
+          }
+
+      - name: Build
+        shell: pwsh
+        run: packaging\windows\build.ps1 -Python python
+
+      - name: Install, start, analyse a move, stop, uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $setup = Get-ChildItem dist -Filter "ChessMistakeCoach-Setup-*.exe" | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP "app"
+          $env:CHESS_MISTAKE_COACH_HOME = Join-Path $env:RUNNER_TEMP "data"
+          Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER", "/DIR=$dir" -Wait
+          $exe = Join-Path $dir "Chess Mistake Coach.exe"
+          if (-not (Test-Path $exe)) { throw "Not installed: $exe" }
+
+          $app = Start-Process $exe -ArgumentList "--no-browser", "--port", "8790" -PassThru
+          $base = "http://127.0.0.1:8790"
+          $up = $false
+          foreach ($i in 1..60) {
+            Start-Sleep -Seconds 1
+            try { if ((Invoke-RestMethod "$base/api/health" -TimeoutSec 2).app -eq "chess-mistake-coach") { $up = $true; break } } catch {}
+          }
+          if (-not $up) { Get-Content "$env:CHESS_MISTAKE_COACH_HOME\*.log" -ErrorAction SilentlyContinue; throw "The app didn't start." }
+
+          foreach ($page in "/", "/settings", "/demo-dashboard", "/favicon.ico") {
+            $code = (Invoke-WebRequest "$base$page" -UseBasicParsing -TimeoutSec 30).StatusCode
+            Write-Host "$page -> $code"
+          }
+          # Scored by the bundled Stockfish: no other engine on this machine.
+          $move = @{ fen = "rnbqkbnr/pppp1ppp/8/4p3/4P3/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 1 2"; from = "g8"; to = "h6" } | ConvertTo-Json
+          $coach = Invoke-RestMethod -Method Post "$base/api/play/coach" -Body $move -ContentType "application/json" -Headers @{ Origin = $base } -TimeoutSec 60
+          Write-Host "coach: $($coach | ConvertTo-Json -Compress)"
+          if ($coach.bestUci -ne "g8f6") { throw "The bundled Stockfish didn't score the move." }
+
+          Invoke-RestMethod -Method Post "$base/api/shutdown" -Headers @{ Origin = $base } | Out-Null
+          $app.WaitForExit(20000) | Out-Null
+          if (-not $app.HasExited) { throw "The Stop button didn't stop the app." }
+
+          Start-Process (Join-Path $dir "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES" -Wait
+          Start-Sleep -Seconds 3
+          if (Test-Path $exe) { throw "Uninstall left the program behind." }
+          if (-not (Test-Path "$env:CHESS_MISTAKE_COACH_HOME\chess_tracker.db")) { throw "Uninstall must keep the data." }
+          Write-Host "Installed, ran, stopped and uninstalled; data kept."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/ChessMistakeCoach-Setup-*.exe
+          if-no-files-found: error
+
+  release:
+    name: Publish on a GitHub Release
+    needs: installer
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" ChessMistakeCoach-Setup-*.exe --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" ChessMistakeCoach-Setup-*.exe --generate-notes --repo "$GITHUB_REPOSITORY"
+          fi

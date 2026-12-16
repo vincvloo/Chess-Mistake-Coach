@@ -136,6 +136,63 @@ def _fail(message: str) -> None:
     sys.exit(message)
 
 
+def _prepare_in_background(db_path: str, dashboard_cache=None) -> None:
+    """After start-up, off the request path: fill in clock counts once, then
+    work out Home's "focus" for the main player and their dashboard, so the
+    first visit to either is instant."""
+    from ..db import get_settings, open_db
+    from ..today import warm
+
+    _backfill_clock_moves_once(db_path)
+    try:
+        conn = open_db(db_path)
+        try:
+            user = get_settings(conn)["primary_user"]
+        finally:
+            conn.close()
+        warm(db_path, user)
+    except Exception:   # a background nicety: never take the app down with it
+        pass
+    if dashboard_cache is not None:
+        dashboard_cache.warm(db_path)
+
+
+def _one_time_upgrades(app, db_path: str) -> None:
+    """Work a newer version does once on an existing database. Runs while
+    the app shows its "getting ready" page, so nothing else is using the
+    database while it's rewritten. Never raises."""
+    from ..archive_store import shrink_database_once
+    from ..db import open_db, positional_sort_pending, sort_positional_once
+
+    # Compress the stored Chess.com downloads and compact the file.
+    app.state.preparing = "Compressing your stored game downloads..."
+    shrunk = shrink_database_once(db_path)
+    if shrunk and shrunk["compacted"]:
+        print(f"Database compacted: {shrunk['size_before'] / 1e6:.0f} MB -> "
+              f"{shrunk['size_after'] / 1e6:.0f} MB")
+
+    # Sort stored mistakes into the specific positional kinds.
+    try:
+        conn = open_db(db_path)
+        try:
+            if positional_sort_pending(conn):
+                app.state.preparing = "Sorting your mistakes into more specific kinds..."
+                changed = sort_positional_once(conn)
+                print(f"{changed} mistakes now have a more specific kind.")
+        finally:
+            conn.close()
+    except Exception as exc:   # never stop the app from starting
+        print(f"Couldn't sort stored mistakes: {exc}")
+
+
+def _upgrade_then_prepare(app, db_path: str) -> None:
+    try:
+        _one_time_upgrades(app, db_path)
+    finally:
+        app.state.preparing = None
+    _prepare_in_background(db_path, app.state.dashboard_cache)
+
+
 def serve_main(argv: list[str]) -> None:
     args = build_serve_parser().parse_args(argv)
     _log_to_file_if_no_console(args.db)
@@ -158,28 +215,19 @@ def serve_main(argv: list[str]) -> None:
             _open_window(url)
         return
 
-    from ..db import open_db, positional_sort_pending, sort_positional_once
     from .app import create_app
 
-    # First start after an upgrade that adds mistake kinds: sort stored
-    # mistakes again (about 15 s for 200,000, once) before serving, so no
-    # page shows a half-sorted mix.
-    try:
-        conn = open_db(args.db)
-        try:
-            if positional_sort_pending(conn):
-                print("Sorting your stored mistakes into more specific kinds (one time)...")
-                changed = sort_positional_once(conn)
-                print(f"  {changed} mistakes now have a more specific kind.")
-        finally:
-            conn.close()
-    except Exception as exc:   # never stop the app from starting
-        print(f"Couldn't sort stored mistakes: {exc}")
-
     engine_path = args.engine or find_engine()
-    app = create_app(args.db, engine_path)
-    threading.Thread(target=_backfill_clock_moves_once, args=(args.db,),
-                     name="clock-backfill", daemon=True).start()
+    # Bound to this computer only (the default): answer only to its own
+    # names, so a website can't reach the app through DNS rebinding.
+    from .security import LOOPBACK_HOSTS
+    loopback = args.host in ("127.0.0.1", "localhost", "::1")
+    app = create_app(args.db, engine_path, allowed_hosts=LOOPBACK_HOSTS if loopback else None)
+    # One-time upgrade work runs first, behind a "getting ready" page
+    # (preparing.py), then the usual background preparation.
+    app.state.preparing = "Starting..."
+    threading.Thread(target=_upgrade_then_prepare, args=(app, args.db),
+                     name="startup-prep", daemon=True).start()
 
     if not args.no_browser:
         threading.Timer(1.0, _open_window, args=(url,)).start()
@@ -187,6 +235,10 @@ def serve_main(argv: list[str]) -> None:
     server = uvicorn.Server(uvicorn.Config(app, host=args.host, port=port, log_level="warning"))
     # The in-app Stop button (/api/shutdown) asks this server to exit.
     app.state.server = server
+    # Phone access left on last time: listen on the home network again too.
+    if loopback and app.state.phone.enabled:
+        threading.Thread(target=app.state.phone.start, args=(app, port),
+                         name="phone-start", daemon=True).start()
     print(f"Chess Mistake Coach is running at {url}")
     try:
         server.run()
