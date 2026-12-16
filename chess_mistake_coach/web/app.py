@@ -11,7 +11,8 @@ from .dashboard_cache import DashboardCache
 from .jobs import JobManager
 from .play_engine import PlayEngineManager
 from .puzzle_import import PuzzleImportManager
-from .security import SameOriginGuard
+from .phone_access import PhoneAccess, PhoneGate
+from .security import HostAllowlist, SameOriginGuard
 
 
 @asynccontextmanager
@@ -51,6 +52,16 @@ def create_app(db_path: str, engine_path: str | None = None,
     from . import routes_api, routes_pages
     app.include_router(routes_pages.router)
     app.include_router(routes_api.router)
-    app.add_middleware(SameOriginGuard, allowed_hosts=allowed_hosts)
+
+    # Other devices on the home network (phone access, off by default).
+    hosts = None if allowed_hosts is None else HostAllowlist(allowed_hosts)
+    from ..db import get_settings, open_db
+    conn = open_db(db_path)
+    try:
+        app.state.phone = PhoneAccess.from_settings(get_settings(conn), hosts)
+    finally:
+        conn.close()
+    app.add_middleware(PhoneGate)
+    app.add_middleware(SameOriginGuard, allowed_hosts=hosts)
 
     return app
