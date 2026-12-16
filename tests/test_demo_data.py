@@ -1,5 +1,5 @@
 from chess_mistake_coach.web.demo_data import (DEMO_USERNAME, demo_dashboard_data,
-                                          render_demo_dashboard_html)
+                                          demo_dashboard_sections)
 
 
 def test_demo_dashboard_data_has_one_user_flagged_as_demo():
@@ -22,8 +22,9 @@ def test_demo_dashboard_data_has_at_least_one_eco_meeting_the_min_games_threshol
     assert data["lists"]["ecos"]
 
 
-def test_render_demo_dashboard_html_has_no_leftover_placeholders():
-    html = render_demo_dashboard_html()
+def test_demo_dashboard_sections_have_no_leftover_placeholders():
+    sections = demo_dashboard_sections()
+    html = "".join(sections[k] for k in ("css", "body", "script"))
     assert "__DATA_JSON__" not in html
     assert "__GENERATED_AT__" not in html
-    assert DEMO_USERNAME in html
+    assert DEMO_USERNAME in sections["script"]
