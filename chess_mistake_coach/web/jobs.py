@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 from .. import gamification
 from ..analysis import INACCURACY
 from ..analysis_runner import run_analysis
+from ..backup import backup_before_update
 from ..chesscom import ChessComError
 from ..db import open_db
 
@@ -125,6 +126,7 @@ class JobStatus:
     error: str | None = None
     started_at: str | None = None
     finished_at: str | None = None
+    backup: str | None = None   # file saved before this Update, if one was due
 
     def to_dict(self) -> dict:
         return {
@@ -132,7 +134,7 @@ class JobStatus:
             "current_user": self.current_user, "current_index": self.current_index,
             "current_total": self.current_total, "per_user": self.per_user,
             "error": self.error, "started_at": self.started_at,
-            "finished_at": self.finished_at,
+            "finished_at": self.finished_at, "backup": self.backup,
         }
 
 
@@ -190,6 +192,11 @@ class JobManager:
                 status.per_user[user]["todo"] = total
 
         final_state, error = "error", None
+        # Safety net before anything is written. At most once an hour; never
+        # stops the Update (a failure is logged and the Update goes ahead).
+        backup = backup_before_update(self._db_path)
+        with self._lock:
+            status.backup = backup
         conn = open_db(self._db_path)
         try:
             run_analysis(conn, users, email, engine_path, depth, threads, pause,

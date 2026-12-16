@@ -244,3 +244,19 @@ def test_the_listener_starts_and_stops_and_updates_the_host_list(db):
     finally:
         phone.stop()
     assert phone.addresses == [] and "127.0.0.2" not in phone.allowed_hosts
+
+
+def test_restoring_a_backup_brings_back_its_phone_settings(db, tmp_path):
+    from chess_mistake_coach.backup import create_backup
+    computer = _computer(db)
+    _turn_on(computer)                                   # PIN 2468 in the backup
+    saved = str(tmp_path / "saved.db")
+    create_backup(db, saved)
+    computer.post("/settings/phone", data={"action": "pin", "pin": "97531", "pin2": "97531"})
+    with open(saved, "rb") as f:
+        r = computer.post("/backup/restore", files={"backup": ("saved.db", f)},
+                          follow_redirects=False)
+    assert "restored=1" in r.headers["location"]
+    phone = _phone(computer.app)
+    assert phone.post("/pin", data={"pin": "97531"}).status_code == 401
+    assert phone.post("/pin", data={"pin": PIN}).status_code == 303

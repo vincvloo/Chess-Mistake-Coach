@@ -306,6 +306,11 @@ database of 42,000 games is about 380 MB and its data-only backup about 140 MB.
 Backing up is safe while the app is running. Restoring while an update is running is
 refused; from the command line, close the app first.
 
+The app also backs up on its own: before an Update (at most once an hour) and before every
+restore. These are compressed (a 216 MB backup becomes about 40 MB), the last 5 of each are
+kept in the same `backups/` folder, and Settings lists them with a Restore button each, so
+going back to how things were before an Update is one click. `restore` accepts them too.
+
 On Windows, if your user folder is redirected to OneDrive, put the database somewhere local
 with `--db`. SQLite and cloud sync don't mix.
 
