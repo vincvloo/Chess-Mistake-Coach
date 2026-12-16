@@ -166,8 +166,12 @@ def serve_main(argv: list[str]) -> None:
     from .security import LOOPBACK_HOSTS
     loopback = args.host in ("127.0.0.1", "localhost", "::1")
     app = create_app(args.db, engine_path, allowed_hosts=LOOPBACK_HOSTS if loopback else None)
-    threading.Thread(target=_backfill_clock_moves_once, args=(args.db,),
-                     name="clock-backfill", daemon=True).start()
+
+    def _prepare_in_background():
+        _backfill_clock_moves_once(args.db)
+        app.state.dashboard_cache.warm(args.db)   # opening the dashboard is then instant
+
+    threading.Thread(target=_prepare_in_background, name="startup-prep", daemon=True).start()
 
     if not args.no_browser:
         threading.Timer(1.0, _open_window, args=(url,)).start()
