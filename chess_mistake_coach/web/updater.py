@@ -84,8 +84,11 @@ def check_for_update(git_path: str, repo: Path) -> dict:
 
 def apply_update(git_path: str, repo: Path) -> dict:
     """
-    {"ok": bool, "message": str}. Pulls the new code only: refreshing the
-    installed package happens after the app has closed (relaunch.py). Only
+    {"ok": bool, "message": str, "reinstall": bool}. Pulls the new code
+    only. "reinstall" says whether the update changed the app's dependencies
+    (pyproject.toml); if so, the installed package is refreshed after the
+    app has closed (relaunch.py). Code-only updates need no reinstall: the
+    app is installed in editable mode, so it runs the new code as is. Only
     called when the user clicks Update, so unlike check_for_update() it's
     fine (expected, even) to surface a real error here.
     """
@@ -99,6 +102,7 @@ def apply_update(git_path: str, repo: Path) -> dict:
             return {"ok": False, "message": "There are local changes in the app folder, "
                     "so an automatic update was skipped to avoid overwriting anything."}
 
+        before = _git(git_path, repo, "rev-parse", "HEAD").stdout.strip()
         # --ff-only: never merges, never rebases -- fails cleanly with
         # nothing changed if history has diverged for any reason, rather
         # than doing anything that could need manual conflict resolution.
@@ -106,7 +110,10 @@ def apply_update(git_path: str, repo: Path) -> dict:
         if pull.returncode != 0:
             return {"ok": False, "message": f"Update failed: {pull.stderr.strip()}"}
 
-        return {"ok": True, "message": "Updated."}
+        changed = _git(git_path, repo, "diff", "--name-only", before, "HEAD", "--",
+                       "pyproject.toml")
+        reinstall = changed.returncode != 0 or bool(changed.stdout.strip())
+        return {"ok": True, "message": "Updated.", "reinstall": reinstall}
     except (subprocess.TimeoutExpired, OSError) as exc:
         return {"ok": False, "message": f"Update failed: {exc}"}
 
@@ -132,15 +139,17 @@ def restart_command(argv: list[str], port: int) -> list[str]:
         args = ["serve", *args]
     if "--no-browser" not in args:
         args.append("--no-browser")
-    return [sys.executable, "-m", "chess_mistake_coach.cli", *args, "--port", str(port)]
+    return [sys.executable, "-m", "chess_mistake_coach", *args, "--port", str(port)]
 
 
-def start_relauncher(repo: Path, port: int, command: list[str], log_path: str) -> None:
+def start_relauncher(repo: Path, port: int, command: list[str], log_path: str,
+                     reinstall: bool) -> None:
     """Starts relaunch.py in its own process, detached from this one, so it
-    outlives the app: it waits for the app to close, reinstalls, then runs
-    `command`."""
+    outlives the app: it waits for the app to close, reinstalls if asked,
+    then runs `command`."""
     helper = [sys.executable, "-m", "chess_mistake_coach.web.relaunch",
-              "--port", str(port), "--repo", str(repo), "--log", log_path, "--", *command]
+              "--port", str(port), "--repo", str(repo), "--log", log_path,
+              *(["--reinstall"] if reinstall else []), "--", *command]
     options: dict = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL,
                      "stderr": subprocess.DEVNULL, "cwd": str(repo), "close_fds": True}
     if sys.platform == "win32":

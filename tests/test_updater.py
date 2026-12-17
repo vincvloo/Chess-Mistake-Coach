@@ -97,7 +97,20 @@ def test_apply_update_pulls_the_new_commit(tmp_path):
 
     result = updater.apply_update(GIT, local)
     assert result["ok"] is True
+    assert result["reinstall"] is False   # no dependency change
 
     local_head = _git(local, "rev-parse", "HEAD").stdout
     origin_head = _git(origin, "rev-parse", "HEAD").stdout
     assert local_head == origin_head
+
+
+def test_apply_update_asks_for_a_reinstall_when_dependencies_change(tmp_path):
+    origin, local = _origin_with_a_clone(tmp_path)
+    pusher = tmp_path / "pusher"
+    subprocess.run([GIT, "clone", str(origin), str(pusher)], check=True, capture_output=True)
+    _commit(pusher, "pyproject.toml", "[project]\nname = 'x'\n")
+    _git(pusher, "push", "origin", "HEAD")
+
+    result = updater.apply_update(GIT, local)
+    assert result["ok"] is True
+    assert result["reinstall"] is True

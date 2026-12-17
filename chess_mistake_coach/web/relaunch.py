@@ -4,16 +4,18 @@ Started by the Update button (updater.start_relauncher) as its own
 process, because the app can't reinstall or restart itself while it runs:
 
 1. wait until the app's port is free (the app has closed);
-2. refresh the installed package (`pip install -e <repo>[web]`), now that
-   nothing holds its files open -- a few tries, since Windows can take a
-   moment to let go of them;
+2. if the update changed the app's dependencies (--reinstall), refresh the
+   installed package (`pip install -e <repo>[web]`), now that nothing holds
+   its files open -- a few tries, since Windows can take a moment to let go
+   of them;
 3. start the app again with the command it was given.
 
 The app is started again even if step 2 fails: the new code is already in
 place, and only a dependency change would need the reinstall. Everything is
 written to a log file so a failure can be looked at afterwards.
 
-Usage: python -m chess_mistake_coach.web.relaunch --port P --repo DIR --log FILE -- <command...>
+Usage: python -m chess_mistake_coach.web.relaunch --port P --repo DIR --log FILE
+                                                 [--reinstall] -- <command...>
 """
 
 from __future__ import annotations
@@ -81,6 +83,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--port", type=int, required=True)
     p.add_argument("--repo", required=True)
     p.add_argument("--log", required=True)
+    p.add_argument("--reinstall", action="store_true")
     p.add_argument("command", nargs=argparse.REMAINDER)
     args = p.parse_args(argv)
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
@@ -97,7 +100,8 @@ def main(argv: list[str] | None = None) -> int:
             # Starting a second copy would only find the port taken.
             log("the app didn't close; not restarting it")
             return 1
-        reinstall(args.repo, log)
+        if args.reinstall:
+            reinstall(args.repo, log)
         log("starting the app again: " + " ".join(command))
         start_app(command, args.repo, log_file)
     return 0

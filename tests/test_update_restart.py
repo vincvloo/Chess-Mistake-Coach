@@ -22,7 +22,7 @@ LOCAL = ("127.0.0.1", 50000)
 
 def test_restart_command_keeps_the_options_and_pins_the_port():
     cmd = updater.restart_command(["serve", "--db", "x.db", "--port", "8010"], 8010)
-    assert cmd[:3] == [sys.executable, "-m", "chess_mistake_coach.cli"]
+    assert cmd[:3] == [sys.executable, "-m", "chess_mistake_coach"]
     assert cmd[3:] == ["serve", "--db", "x.db", "--no-browser", "--port", "8010"]
 
 
@@ -70,11 +70,20 @@ def test_reinstalls_then_starts_the_app(tmp_path, monkeypatch):
     monkeypatch.setattr(relaunch, "start_app",
                         lambda command, repo, log_file: calls.append(("start", command)))
     log = tmp_path / "update.log"
-    code = relaunch.main(["--port", "8010", "--repo", "R", "--log", str(log),
+    code = relaunch.main(["--port", "8010", "--repo", "R", "--log", str(log), "--reinstall",
                           "--", "py", "-m", "app", "serve"])
     assert code == 0
     assert calls == [("reinstall", "R"), ("start", ["py", "-m", "app", "serve"])]
     assert "starting the app again" in log.read_text(encoding="utf-8")
+
+
+def test_a_code_only_update_skips_the_reinstall(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(relaunch, "wait_until_closed", lambda port: True)
+    monkeypatch.setattr(relaunch, "reinstall", lambda repo, log: calls.append("reinstall"))
+    monkeypatch.setattr(relaunch, "start_app", lambda command, repo, log_file: calls.append("start"))
+    relaunch.main(["--port", "8010", "--repo", "R", "--log", str(tmp_path / "u.log"), "--", "py"])
+    assert calls == ["start"]
 
 
 def test_doesnt_start_a_second_copy_if_the_app_never_closed(tmp_path, monkeypatch):
@@ -117,13 +126,15 @@ def _app(tmp_path, job=None, server=True):
     return app
 
 
-def _fake_update(monkeypatch, ok=True):
+def _fake_update(monkeypatch, ok=True, reinstall=False):
     started = []
     monkeypatch.setattr(updater, "find_git", lambda: "git")
     monkeypatch.setattr(updater, "apply_update",
-                        lambda git, repo: {"ok": ok, "message": "Updated." if ok else "nope"})
+                        lambda git, repo: {"ok": True, "message": "Updated.", "reinstall": reinstall}
+                        if ok else {"ok": False, "message": "nope"})
     monkeypatch.setattr(updater, "start_relauncher",
-                        lambda repo, port, command, log: started.append((port, command, log)))
+                        lambda repo, port, command, log, reinstall: started.append(
+                            (port, command, log, reinstall)))
     return started
 
 
@@ -135,13 +146,13 @@ def _wait_for_exit(server, seconds=2.0):
 
 
 def test_update_restarts_the_app_on_the_same_port(tmp_path, monkeypatch):
-    started = _fake_update(monkeypatch)
+    started = _fake_update(monkeypatch, reinstall=True)
     app = _app(tmp_path)
     r = TestClient(app, client=LOCAL).post("/api/update/apply", json={})
     assert r.json() == {"ok": True, "restarting": True}
-    (port, command, log), = started
+    (port, command, log, reinstall), = started
     assert port == 8010 and command[-2:] == ["--port", "8010"]
-    assert log.endswith("update.log")
+    assert log.endswith("update.log") and reinstall is True
     assert _wait_for_exit(app.state.server)
 
 

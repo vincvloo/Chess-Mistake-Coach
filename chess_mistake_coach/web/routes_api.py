@@ -719,7 +719,8 @@ async def update_apply(request: Request):
                 "message": "Updated. Close and reopen the app to finish."}
     try:
         updater.start_relauncher(repo, port, updater.restart_command(sys.argv[1:], port),
-                                 os.path.join(paths.data_dir(), "update.log"))
+                                 os.path.join(paths.data_dir(), "update.log"),
+                                 reinstall=result.get("reinstall", True))
     except OSError:
         return {"ok": True, "restarting": False,
                 "message": "Updated. Close and reopen the app to finish."}
