@@ -22,14 +22,26 @@
 .extendprompt { margin-top: 14px; padding: 10px 12px; background: var(--accent-soft);
   border-radius: 8px; font-size: 12.5px; }
 .extendprompt a.button-link { margin-left: 6px; }
-.duebanner { display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  flex-wrap: wrap; margin: 4px 0 14px; padding: 10px 12px; background: var(--accent-soft);
-  border-radius: 8px; }
 .picker td:nth-child(n+2) { white-space: nowrap; }
 .mastery { display: inline-block; width: 56px; height: 7px; border-radius: 4px;
   background: var(--border); overflow: hidden; vertical-align: middle; margin-right: 6px; }
 .mastery > span { display: block; height: 100%; background: var(--good); }
 .duecount { font-weight: 600; color: var(--accent); }
+/* The start screen: one way in, the three biggest kinds as cards, the rest folded. */
+.startrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 18px; }
+.startrow .btn { padding: 11px 22px; font-size: 15px; }
+.startrow .muted { font-size: 13.5px; }
+.catcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 600px) { .catcards { grid-template-columns: 1fr; } }
+.catcard { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg); }
+.catcard .catname { font-weight: 700; font-size: 15px; line-height: 1.3; }
+.catcard .catstats { font-size: 13.5px; color: var(--muted); }
+.catcard .catgo { margin-top: auto; padding-top: 6px; font-size: 13.5px; }
+.allcats { margin-top: 18px; }
+.allcats summary { cursor: pointer; color: var(--muted); font-size: 13.5px; }
+.allcats summary:hover { color: var(--accent); }
+.allcats table { margin-top: 10px; }
 </style>
 {% endblock %}
 {% block content %}
@@ -53,21 +65,41 @@
 <div class="panel">
   <div class="backnav"><a href="/">&larr; Home</a></div>
   <h2>Practice &mdash; what do you want to work on?</h2>
-  <p class="muted" style="margin-top:-6px">Replay your own mistakes, {{ username }}. Pick the kind you want to fix.
+  <p class="muted" style="margin-top:-6px">Replay your own mistakes, {{ username }}.
     Solve one without a hint and it's mastered; miss one and it comes back tomorrow, then after 3 and 7 days.</p>
-  {% if due_total %}
-  <div class="duebanner">
+  {% set base = "/practice?users=" ~ username ~ "&tc=" ~ tc ~ "&phase=" ~ phase %}
+  {% set first = categories|selectattr("new")|first %}
+  {# One way in: due reviews first, otherwise the biggest kind that has work left. #}
+  <div class="startrow">
+    {% if due_total %}
+    <a class="btn" href="{{ base }}&due=1">Review them</a>
     <span><span class="duecount">{{ due_total }}</span> position{{ "s" if due_total != 1 }} due for review today</span>
-    <a class="btn" href="/practice?users={{ username }}&tc={{ tc }}&phase={{ phase }}&due=1">Review them</a>
+    {% elif first %}
+    <a class="btn" href="{{ base }}&category={{ first.category|urlencode }}">Start practising</a>
+    <span class="muted">First up: {{ first.category|sentence }}</span>
+    {% else %}
+    <span><strong>Done for today.</strong> <span class="muted">Everything is mastered or waiting for its next review day.</span></span>
+    {% endif %}
   </div>
-  {% endif %}
   {% if categories %}
+  <div class="catcards">
+    {% for c in categories[:3] %}
+    <div class="catcard">
+      <div class="catname">{{ c.category|sentence }}</div>
+      <div class="catstats">{{ c.total }} position{{ "s" if c.total != 1 }}{% if c.due %} · <span class="duecount">{{ c.due }} due</span>{% endif %}{% if c.new %} · {{ c.new }} new{% endif %}</div>
+      <div class="catstats"><span class="mastery" aria-hidden="true"><span style="width:{{ (100 * c.mastered / c.total)|round(1) if c.total else 0 }}%"></span></span>{{ c.mastered }} mastered</div>
+      <div class="catgo">{% if c.due or c.new %}<a class="button-link" href="{{ base }}&category={{ c.category|urlencode }}">Practise these &rarr;</a>{% else %}<span class="muted">Done for today</span>{% endif %}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <details class="allcats"{% if categories|length <= 3 %} hidden{% endif %}>
+  <summary>All {{ categories|length }} kinds of mistake</summary>
   <table class="picker">
     <thead><tr><th>category</th><th>positions</th><th>due</th><th>new</th><th>mastered</th><th></th></tr></thead>
     <tbody>
       {% for c in categories %}
       <tr>
-        <td>{{ c.category }}</td>
+        <td>{{ c.category|sentence }}</td>
         <td>{{ c.total }}</td>
         <td>{% if c.due %}<span class="duecount">{{ c.due }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>
         <td>{{ c.new }}</td>
@@ -78,6 +110,7 @@
       {% endfor %}
     </tbody>
   </table>
+  </details>
   {% else %}
   <p class="muted">No stored mistakes/blunders for {{ username }} yet.</p>
   {% endif %}
@@ -95,7 +128,7 @@
     <div>
       <h2 style="margin:0">{{ username }} &mdash; {{ data.queueTotal - data.queuePosition + 1 }} left {{ "to review" if data.dueOnly else "today" }}</h2>
       <div class="muted">move {{ data.moveNumber }}, {{ data.phase }}, {{ data.colour }} to move
-        &middot; <span title="{{ data.cpLoss }} centipawns (100 = one pawn)">lost {{ data.cpLoss|pawns }}</span> &middot; {{ data.category }}
+        &middot; <span title="{{ data.cpLoss }} centipawns (100 = one pawn)">lost {{ data.cpLoss|pawns }}</span> &middot; {{ data.category|sentence }}
         {% if data.owner != username %} &middot; <span class="ownertag">@{{ data.owner }}</span>{% endif %}</div>
     </div>
     <a class="navlink" href="{{ data.gameUrl }}" target="_blank" rel="noopener noreferrer">View game &#8599;</a>

@@ -2,6 +2,7 @@
 badge progress, the activity strip and the copy changes. (What a page looks
 like still needs eyes; these guard what's cheap to guard.)"""
 
+import os
 from datetime import date
 
 from fastapi.testclient import TestClient
@@ -9,6 +10,7 @@ from fastapi.testclient import TestClient
 from chess_mistake_coach import gamification as g
 from chess_mistake_coach.db import open_db, save_game, set_settings
 from chess_mistake_coach.web.app import create_app
+from chess_mistake_coach.web.routes_pages import TEMPLATES_DIR as TEMPLATES
 from test_web_routes import (MISTAKE, REC, _fake_engine_path, _practice_game, _practice_mistake,
                              _practice_seeded_db, _puzzle_seeded_db, _seeded_db)
 
@@ -170,3 +172,33 @@ def test_puzzles_filters_are_collapsed_when_a_puzzle_is_showing(tmp_path):
     assert '<details class="filters">' in shown
     none = client.get("/puzzles", params={"users": "alice", "minRating": 3000, "maxRating": 3100}).text
     assert '<details class="filters" open>' in none
+
+
+# ---- layout: focus first, practice start screen, phone tab bar ------------------
+
+def test_home_leads_with_your_focus_before_the_small_cards(tmp_path):
+    html = TestClient(create_app(_with_primary(_seeded_db(tmp_path)))).get("/").text
+    assert html.index('class="panel focus"') < html.index('class="today"')
+    assert 'class="panel"><div class="sectiontitle">Today' not in html   # no cards nested in a card
+
+
+def test_phones_get_a_tab_bar_with_the_rest_behind_more(tmp_path):
+    html = TestClient(create_app(_with_primary(_seeded_db(tmp_path)))).get("/play").text
+    bar = html[html.index('<nav class="tabbar"'):html.index("</nav>", html.index('<nav class="tabbar"'))]
+    for page in ("/", "/practice", "/puzzles", "/play"):
+        assert f'href="{page}"' in bar
+    assert 'href="/play" aria-current="page"' in bar and 'id="moreBtn"' in bar
+    menu = html[html.index('id="moreMenu"'):]
+    for page in ("/dashboard", "/achievements", "/leaderboard"):
+        assert f'href="{page}"' in menu[:menu.index("</div>")]
+
+
+def test_no_tab_bar_during_onboarding(tmp_path):
+    assert 'class="tabbar"' not in TestClient(create_app(_seeded_db(tmp_path))).get("/").text
+
+
+def test_stop_is_a_quiet_text_control():
+    with open(os.path.join(TEMPLATES, "base.html"), encoding="utf-8") as f:
+        base = f.read()
+    rule = base[base.index(".stopbtn {"):base.index("}", base.index(".stopbtn {"))]
+    assert "background: none" in rule and "border: 0" in rule and "color: var(--muted)" in rule
