@@ -24,7 +24,7 @@ def test_pages_wait_while_the_app_gets_ready(app):
     api = client.post("/api/play/coach", json={})
     assert api.status_code == 503 and api.json()["error"] == "getting ready"
     # A second launch must still see this copy running (and open a window onto it).
-    assert client.get("/api/health").json() == {"app": "chess-mistake-coach"}
+    assert client.get("/api/health").json()["app"] == "chess-mistake-coach"
 
     app.state.preparing = None
     assert client.get("/").status_code == 200

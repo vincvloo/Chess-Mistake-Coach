@@ -1,6 +1,6 @@
 name: Windows installer
 
-# Builds ChessMistakeCoach-Setup-<version>.exe, installs it on a clean Windows
+# Builds SecondLook-Setup-<version>.exe, installs it on a clean Windows
 # machine, checks the installed app starts and analyses a move with its
 # bundled Stockfish, then uninstalls it.
 #
@@ -49,11 +49,11 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $setup = Get-ChildItem dist -Filter "ChessMistakeCoach-Setup-*.exe" | Select-Object -First 1
+          $setup = Get-ChildItem dist -Filter "SecondLook-Setup-*.exe" | Select-Object -First 1
           $dir = Join-Path $env:RUNNER_TEMP "app"
           $env:CHESS_MISTAKE_COACH_HOME = Join-Path $env:RUNNER_TEMP "data"
           Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER", "/DIR=$dir" -Wait
-          $exe = Join-Path $dir "Chess Mistake Coach.exe"
+          $exe = Join-Path $dir "Second Look.exe"
           if (-not (Test-Path $exe)) { throw "Not installed: $exe" }
 
           $app = Start-Process $exe -ArgumentList "--no-browser", "--port", "8790" -PassThru
@@ -88,7 +88,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows-installer
-          path: dist/ChessMistakeCoach-Setup-*.exe
+          path: dist/SecondLook-Setup-*.exe
           if-no-files-found: error
 
   release:
@@ -108,7 +108,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" ChessMistakeCoach-Setup-*.exe --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$TAG" SecondLook-Setup-*.exe --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" ChessMistakeCoach-Setup-*.exe --generate-notes --repo "$GITHUB_REPOSITORY"
+            gh release create "$TAG" SecondLook-Setup-*.exe --generate-notes --repo "$GITHUB_REPOSITORY"
           fi

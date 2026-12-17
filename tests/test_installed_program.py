@@ -21,7 +21,7 @@ def installed(tmp_path, monkeypatch):
     program = tmp_path / "program"
     program.mkdir()
     monkeypatch.setattr(sys, "frozen", True, raising=False)
-    monkeypatch.setattr(sys, "executable", str(program / "Chess Mistake Coach.exe"))
+    monkeypatch.setattr(sys, "executable", str(program / "Second Look.exe"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
     monkeypatch.delenv("CHESS_MISTAKE_COACH_HOME", raising=False)
     monkeypatch.delenv("CHESS_ENGINE", raising=False)
@@ -36,7 +36,7 @@ def test_a_project_folder_keeps_its_data_in_the_project(monkeypatch):
 
 
 def test_the_installed_program_keeps_data_in_a_per_user_folder(installed, tmp_path):
-    expected = tmp_path / "local" / "Chess Mistake Coach"
+    expected = tmp_path / "local" / "Second Look"
     if sys.platform != "win32":
         expected = Path(os.path.expanduser("~")) / ".chess-mistake-coach"
     assert paths.data_dir() == str(expected)
@@ -90,8 +90,10 @@ def test_every_data_folder_of_the_package_is_packed():
     data_dirs = {str(p.parent.relative_to(pkg)).replace("/", "\\")
                  for p in pkg.rglob("*") if p.is_file() and p.suffix not in (".py", ".pyc")
                  and "__pycache__" not in p.parts}
-    assert data_dirs == {"web\\templates", "web\\static", "templates"}
-    assert data_dirs <= packed
+    assert data_dirs == {"web\\templates", "web\\static", "web\\static\\pieces", "templates"}
+    # PyInstaller's --add-data copies a folder with everything inside it.
+    for folder in data_dirs:
+        assert any(folder == top or folder.startswith(top + "\\") for top in packed), folder
 
 
 def test_the_entry_point_supports_worker_processes():
@@ -106,7 +108,7 @@ def test_the_installer_keeps_its_identity_and_runs_without_admin_rights():
     assert "AppId={{6F0B7C9E-3A57-4B7E-9D2C-5C1E0F6A9B41}" in iss
     assert "PrivilegesRequired=lowest" in iss
     # The data folder is never part of the install, so uninstalling keeps it.
-    assert "Chess Mistake Coach\\chess_tracker" not in iss
+    assert "Second Look\\chess_tracker" not in iss
 
 
 def test_the_stockfish_download_is_pinned_to_a_checksum():

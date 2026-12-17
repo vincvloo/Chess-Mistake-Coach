@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% from "_board.html" import board_styles, board_markup, board_script %}
-{% block title %}Puzzles - Chess Mistake Coach{% endblock %}
+{% block title %}Puzzles - Second Look{% endblock %}
 {% block head %}
 {{ board_styles() }}
 <style>
 #feedback { margin: 12px 0; font-size: 13.5px; min-height: 1.5em; }
-#feedback.correct { color: #3fa66f; }
+#feedback.correct { color: var(--good); }
 #feedback.wrong { color: var(--danger); }
-#feedback.solved { color: #3fa66f; font-weight: 600; }
+#feedback.solved { color: var(--good); font-weight: 600; }
 .themegroup { margin: 8px 0; }
 .themegroupname { font-size: 11px; color: var(--muted); text-transform: uppercase;
   letter-spacing: 0.03em; margin-bottom: 4px; }

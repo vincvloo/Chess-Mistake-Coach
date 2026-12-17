@@ -24,31 +24,40 @@
 .ranks span, .files span { flex: 1; display: flex; align-items: center; justify-content: center;
   font-size: 10.5px; color: var(--muted); }
 .files { grid-column: 2; grid-row: 2; display: flex; }
-.sq { display: flex; align-items: center; justify-content: center; font-size: min(6vw, 34px);
+.sq { display: flex; align-items: center; justify-content: center; font-size: min(8.4vw, 44px);
   cursor: pointer; user-select: none; position: relative; }
-.sq.light { background: #EDE6D9; }
-.sq.dark { background: #9C7A5A; }
-@media (prefers-color-scheme: dark) {
-  .sq.light { background: #3a3b40; }
-  .sq.dark { background: #232427; }
-}
+.sq.light { background-color: var(--board-light); }
+.sq.dark { background-color: var(--board-dark); }
+/* Pieces are drawings (static/pieces), laid on the square as a background
+   so the square keeps its colour, outlines and click handling. */
+.sq[data-piece] { background-repeat: no-repeat; background-position: center; background-size: 88%; }
+.sq[data-piece="wK"] { background-image: url(/pieces/wK.svg); }
+.sq[data-piece="wQ"] { background-image: url(/pieces/wQ.svg); }
+.sq[data-piece="wR"] { background-image: url(/pieces/wR.svg); }
+.sq[data-piece="wB"] { background-image: url(/pieces/wB.svg); }
+.sq[data-piece="wN"] { background-image: url(/pieces/wN.svg); }
+.sq[data-piece="wP"] { background-image: url(/pieces/wP.svg); }
+.sq[data-piece="bK"] { background-image: url(/pieces/bK.svg); }
+.sq[data-piece="bQ"] { background-image: url(/pieces/bQ.svg); }
+.sq[data-piece="bR"] { background-image: url(/pieces/bR.svg); }
+.sq[data-piece="bB"] { background-image: url(/pieces/bB.svg); }
+.sq[data-piece="bN"] { background-image: url(/pieces/bN.svg); }
+.sq[data-piece="bP"] { background-image: url(/pieces/bP.svg); }
 .sq.selected { outline: 3px solid var(--accent); outline-offset: -3px; }
 .sq.target::after { content: ""; position: absolute; width: 28%; height: 28%; border-radius: 50%;
   background: var(--accent); opacity: 0.55; }
-.sq.hint { outline: 3px solid #c9a227; outline-offset: -3px; }
+.sq.hint { outline: 3px solid var(--hint); outline-offset: -3px; }
 .sq:focus-visible { outline: 3px solid var(--text); outline-offset: -3px; }
 /* Move arrows (coaching) drawn over the same grid cell as the board. */
 .arrows { grid-column: 2; grid-row: 1; width: 100%; aspect-ratio: 1; pointer-events: none; z-index: 2; }
 .arrows .shaft { stroke-width: 0.17; stroke-linecap: round; opacity: 0.85; }
 .arrows .head { stroke: none; opacity: 0.85; }
-.arrows .best .shaft { stroke: #3fa66f; }
-.arrows .best .head { fill: #3fa66f; }
-.arrows .yours .shaft { stroke: #d6455d; }
-.arrows .yours .head { fill: #d6455d; }
-.arrows .ok .shaft { stroke: #c9a227; }
-.arrows .ok .head { fill: #c9a227; }
-.sq.white-piece { color: #f5f5f5; text-shadow: 0 0 2px #000, 0 0 1px #000; }
-.sq.black-piece { color: #111; text-shadow: 0 0 2px #fff8, 0 0 1px #fff8; }
+.arrows .best .shaft { stroke: var(--good); }
+.arrows .best .head { fill: var(--good); }
+.arrows .yours .shaft { stroke: var(--mistake); }
+.arrows .yours .head { fill: var(--mistake); }
+.arrows .ok .shaft { stroke: var(--hint); }
+.arrows .ok .head { fill: var(--hint); }
 .promo { display: none; justify-content: center; gap: 8px; margin: 10px 0; }
 .promo.show { display: flex; }
 .promo button { margin-top: 0; }
@@ -74,10 +83,6 @@
 
 {% macro board_script() %}
 <script>
-const PIECE_GLYPH = {
-  P: "♙", N: "♘", B: "♗", R: "♖", Q: "♕", K: "♔",
-  p: "♟", n: "♞", b: "♝", r: "♜", q: "♛", k: "♚",
-};
 const PIECE_NAME = {
   P: "white pawn", N: "white knight", B: "white bishop", R: "white rook", Q: "white queen", K: "white king",
   p: "black pawn", n: "black knight", b: "black bishop", r: "black rook", q: "black queen", k: "black king",
@@ -198,8 +203,8 @@ function drawBoard(fen) {
       const piece = board[sq];
       div.dataset.base = sq + ", " + (piece ? PIECE_NAME[piece] : "empty");
       if (piece) {
-        div.textContent = PIECE_GLYPH[piece];
-        div.classList.add(piece === piece.toUpperCase() ? "white-piece" : "black-piece");
+        // "wK", "bP"...: picks the drawing (see the .sq[data-piece] styles).
+        div.dataset.piece = (piece === piece.toUpperCase() ? "w" : "b") + piece.toUpperCase();
       }
       div.addEventListener("click", () => onSquareClick(sq));
       boardEl.appendChild(div);

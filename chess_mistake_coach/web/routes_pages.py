@@ -10,11 +10,12 @@ from urllib.parse import quote
 
 import chess
 from fastapi import APIRouter, File, Form, Query, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from starlette.background import BackgroundTask
 from fastapi.templating import Jinja2Templates
 
 from .. import gamification
+from .. import theme as colour_theme
 from ..analysis import INACCURACY
 from ..analysis_runner import DEFAULT_PARALLEL_THRESHOLD, DEFAULT_WORKERS
 from ..coaching import pawns_text
@@ -39,6 +40,9 @@ router = APIRouter()
 TEMPLATES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
 templates.env.filters["pawns"] = pawns_text
+templates.env.globals.update(theme_css=colour_theme.theme_css(), theme_head_script=colour_theme.HEAD_SCRIPT,
+                             colour_themes=colour_theme.THEMES, colour_modes=colour_theme.MODES,
+                             default_colour_theme=colour_theme.DEFAULT_THEME)
 
 
 def _hub_context(request: Request, error: str | None = None) -> dict:
@@ -65,6 +69,19 @@ STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 @router.get("/favicon.ico", include_in_schema=False)
 def favicon():
     return FileResponse(os.path.join(STATIC_DIR, "icon.ico"), media_type="image/x-icon")
+
+
+# The board's piece drawings (static/pieces, see its LICENSE.md): "wK" is
+# the white king, "bP" the black pawn. Only these twelve names are served.
+PIECES = {colour + kind for colour in "wb" for kind in "KQRBNP"}
+
+
+@router.get("/pieces/{name}.svg", include_in_schema=False)
+def piece_image(name: str):
+    if name not in PIECES:
+        return Response(status_code=404)
+    return FileResponse(os.path.join(STATIC_DIR, "pieces", name + ".svg"), media_type="image/svg+xml",
+                        headers={"Cache-Control": "public, max-age=604800"})
 
 
 @router.get("/", response_class=HTMLResponse)

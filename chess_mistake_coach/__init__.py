@@ -1,5 +1,5 @@
 """
-Chess Mistake Coach: find the mistakes you keep making and train them away.
+Second Look, a chess coach: find the mistakes you keep making and train them away.
 
 Pulls your Chess.com game history, runs Stockfish over every position where it
 was your move, classifies each significant mistake, and keeps everything in a

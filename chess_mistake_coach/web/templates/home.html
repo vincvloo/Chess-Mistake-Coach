@@ -5,7 +5,7 @@
 
 {% if onboarding %}
 <div class="panel" id="welcomePanel">
-  <h2>Welcome to Chess Mistake Coach</h2>
+  <h2>Welcome to Second Look, your chess coach</h2>
   <p class="muted">This looks at your Chess.com games and finds the mistakes you keep making —
     not just what went wrong in one game, but the patterns across all of them.</p>
   <p class="muted">Everything runs on this computer. Your games and analysis are kept in a local
@@ -48,7 +48,7 @@
 {% else %}
 <div class="panel" id="updateBanner" style="display:none">
   <div class="headerrow">
-    <span id="updateBannerText">A new version of Chess Mistake Coach is available.</span>
+    <span id="updateBannerText">A new version of Second Look is available.</span>
     <button type="button" id="updateBtn" class="btn-secondary">Update</button>
   </div>
 </div>
@@ -200,17 +200,64 @@ fetch("/api/update/check").then(r => r.json()).then(d => {
 
 document.getElementById("updateBtn").addEventListener("click", async () => {
   const btn = document.getElementById("updateBtn");
+  const text = document.getElementById("updateBannerText");
+  async function apply(force) {
+    const r = await fetch("/api/update/apply", {method: "POST",
+      headers: {"Content-Type": "application/json"}, body: JSON.stringify({force: !!force})});
+    return r.json();
+  }
+  async function startedId() {
+    try {
+      const r = await fetch("/api/health", {cache: "no-store"});
+      return r.ok ? (await r.json()).started : null;
+    } catch (e) { return null; }
+  }
   btn.disabled = true;
   btn.textContent = "Updating…";
-  const r = await fetch("/api/update/apply", {method: "POST"});
-  const d = await r.json();
-  document.getElementById("updateBannerText").textContent = d.ok
-    ? "Updated! Close and reopen the app to finish."
-    : "Couldn't update: " + d.message;
+  const before = await startedId();
+  let d;
+  try {
+    d = await apply(false);
+    if (d.busy) {
+      const what = d.busy === "update" ? "games update" : d.busy;
+      if (!confirm("A " + what + " is running. Updating restarts the app, which pauses it; " +
+                   "everything done so far is kept and the next Update carries on. Update anyway?")) {
+        btn.disabled = false;
+        btn.textContent = "Update";
+        return;
+      }
+      d = await apply(true);
+    }
+  } catch (e) {
+    d = {ok: false, message: "couldn't reach the app. Try again in a moment."};
+  }
   if (!d.ok) {
+    text.textContent = "Couldn't update: " + d.message;
     btn.disabled = false;
     btn.textContent = "Update";
+    return;
   }
+  if (!d.restarting) {
+    text.textContent = d.message;
+    btn.style.display = "none";
+    return;
+  }
+  // The app closes, reinstalls and starts again on this same address:
+  // reload once a new copy answers (a different "started" id).
+  window.appStopped = true;   // the progress-bar check stops asking meanwhile
+  text.textContent = "Updating and restarting the app… this page comes back by itself.";
+  btn.style.display = "none";
+  const started = Date.now();
+  (async function waitForRestart() {
+    const now = await startedId();
+    if (now && now !== before) { location.reload(); return; }
+    if (Date.now() - started > 180000) {
+      text.textContent = "The app is taking longer than usual to restart. " +
+        "If this page doesn't come back, start it again from its shortcut.";
+      return;
+    }
+    setTimeout(waitForRestart, 1500);
+  })();
 });
 </script>
 {% endif %}

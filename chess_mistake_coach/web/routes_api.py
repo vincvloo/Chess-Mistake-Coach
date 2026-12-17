@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ipaddress
 import os
+import sys
 import threading
 from datetime import datetime, timezone
 
@@ -13,7 +14,7 @@ import chess.engine
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
-from .. import gamification
+from .. import gamification, paths
 from ..analysis import (CP_LOSS_CAP, INACCURACY, MISTAKE, analyse_bot_game, classify, score_cp,
                         score_move)
 from ..coaching import RATING_LABELS, explain, rate_move
@@ -76,10 +77,13 @@ def _is_loopback(host: str | None) -> bool:
 
 
 @router.get("/health")
-def health():
+def health(request: Request):
     """Lets a second launch (e.g. double-clicking the shortcut again) see that
-    the app is already running and just open a window onto it."""
-    return {"app": "chess-mistake-coach"}
+    the app is already running and just open a window onto it. "started"
+    differs each time the app starts, so a page waiting through an update's
+    restart knows when the new copy is answering (it can be back within a
+    second, too fast to catch it gone)."""
+    return {"app": "chess-mistake-coach", "started": request.app.state.started}
 
 
 @router.post("/shutdown")
@@ -101,17 +105,31 @@ async def shutdown(request: Request):
         body = await request.json()
     except ValueError:
         body = {}
-    jobs, imports = request.app.state.jobs, request.app.state.puzzle_import
-    job, imp = jobs.get_active_job_id(), imports.get_active_job_id()
-    if (job or imp) and not body.get("force"):
-        return {"stopping": False, "busy": "update" if job else "puzzle import"}
-    if job:
-        jobs.cancel(job)
-    if imp:
-        imports.cancel(imp)
-    # Answer first, then exit: the page needs this response to show "stopped".
-    threading.Timer(0.3, lambda: setattr(server, "should_exit", True)).start()
+    busy = _busy_work(request)
+    if busy and not body.get("force"):
+        return {"stopping": False, "busy": busy}
+    _close_app(request, server)
     return {"stopping": True}
+
+
+def _busy_work(request: Request) -> str | None:
+    """What's running that closing the app would interrupt, in words."""
+    if request.app.state.jobs.get_active_job_id():
+        return "update"
+    if request.app.state.puzzle_import.get_active_job_id():
+        return "puzzle import"
+    return None
+
+
+def _close_app(request: Request, server) -> None:
+    """Cancels running work (what's analysed so far is kept), then closes
+    the app a moment later -- after the page has had its answer."""
+    jobs, imports = request.app.state.jobs, request.app.state.puzzle_import
+    for registry in (jobs, imports):
+        job = registry.get_active_job_id()
+        if job:
+            registry.cancel(job)
+    threading.Timer(0.3, lambda: setattr(server, "should_exit", True)).start()
 
 
 @router.get("/jobs/active")
@@ -674,18 +692,43 @@ def update_check(request: Request):
 
 
 @router.post("/update/apply")
-def update_apply(request: Request):
+async def update_apply(request: Request):
     """Runs the actual update -- only reached by clicking the banner's own
     button, so (unlike /update/check) a real failure message is fine to
-    show."""
+    show. Pulls the new code, then closes the app and has relaunch.py
+    reinstall and start it again on the same port; the page waits for it.
+    Like Stop, asks first ({"busy": ...}) if work is running."""
+    try:
+        body = await request.json()
+    except ValueError:
+        body = {}
+    server = getattr(request.app.state, "server", None)
+    busy = _busy_work(request) if server is not None else None
+    if busy and not body.get("force"):
+        return {"ok": False, "busy": busy}
     git_path = updater.find_git()
     if git_path is None:
         return {"ok": False, "message": "git wasn't found on this machine."}
-    result = updater.apply_update(git_path, updater.repo_root())
+    repo = updater.repo_root()
+    result = updater.apply_update(git_path, repo)
     # A fresh check next time the banner asks, rather than trusting the
     # stale cached "yes" through to the next TTL window.
     request.app.state.update_cache = {"checked_at": None, "result": None}
-    return result
+    if not result["ok"]:
+        return result
+    port = getattr(getattr(server, "config", None), "port", None)
+    if server is None or not port:
+        return {"ok": True, "restarting": False,
+                "message": "Updated. Close and reopen the app to finish."}
+    try:
+        updater.start_relauncher(repo, port, updater.restart_command(sys.argv[1:], port),
+                                 os.path.join(paths.data_dir(), "update.log"),
+                                 reinstall=result.get("reinstall", True))
+    except OSError:
+        return {"ok": True, "restarting": False,
+                "message": "Updated. Close and reopen the app to finish."}
+    _close_app(request, server)
+    return {"ok": True, "restarting": True}
 
 
 def _log_puzzle_attempt(request: Request, practicing_user: str, puzzle_id: str,

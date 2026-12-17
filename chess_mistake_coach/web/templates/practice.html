@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_update_control.html" import update_control %}
 {% from "_board.html" import board_styles, board_markup, board_script %}
-{% block title %}Practice - Chess Mistake Coach{% endblock %}
+{% block title %}Practice - Second Look{% endblock %}
 {% block head %}
 {{ board_styles() }}
 <style>
@@ -9,8 +9,8 @@
   flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .practicehead .muted { font-size: 12.5px; }
 #feedback { margin: 12px 0; font-size: 13.5px; min-height: 1.5em; }
-#feedback.correct { color: #3fa66f; }
-#feedback.alsofine { color: #c9a227; }
+#feedback.correct { color: var(--good); }
+#feedback.alsofine { color: var(--hint); }
 #feedback.wrong { color: var(--danger); }
 #feedback.thinking { color: var(--muted); font-style: italic; }
 #lesson { margin: 0 0 12px; font-size: 13px; color: var(--muted); min-height: 0; }
@@ -28,7 +28,7 @@
 .picker td:nth-child(n+2) { white-space: nowrap; }
 .mastery { display: inline-block; width: 56px; height: 7px; border-radius: 4px;
   background: var(--border); overflow: hidden; vertical-align: middle; margin-right: 6px; }
-.mastery > span { display: block; height: 100%; background: #3fa66f; }
+.mastery > span { display: block; height: 100%; background: var(--good); }
 .duecount { font-weight: 600; color: var(--accent); }
 </style>
 {% endblock %}

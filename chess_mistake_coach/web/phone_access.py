@@ -175,7 +175,8 @@ class PhoneAccess:
             return
         for addr in addresses:
             server = uvicorn.Server(uvicorn.Config(app, host=addr, port=port, lifespan="off",
-                                                   log_level="warning"))
+                                                   log_level="warning",
+                                                   timeout_graceful_shutdown=5))
             thread = threading.Thread(target=server.run, name=f"phone-{addr}", daemon=True)
             thread.start()
             deadline = time.monotonic() + 5
@@ -238,7 +239,7 @@ class PhoneGate:
 
         if path.startswith(COMPUTER_ONLY):
             return await _respond(send, 403, "This is only available on the computer running "
-                                             "Chess Mistake Coach.", html=True)
+                                             "Second Look.", html=True)
         return await self.app(scope, receive, send)
 
 
@@ -246,7 +247,7 @@ async def _respond(send, status: int, message: str, location: str | None = None,
                    html: bool = False) -> None:
     if html:
         body = (f'<!doctype html><meta name="viewport" content="width=device-width,'
-                f'initial-scale=1"><title>Chess Mistake Coach</title>'
+                f'initial-scale=1"><title>Second Look</title>'
                 f'<p style="font:16px system-ui;margin:2em">{message} '
                 f'<a href="/">Back to Home</a></p>').encode()
         ctype = b"text/html; charset=utf-8"

@@ -29,6 +29,11 @@ from .browser import open_app_window
 
 APP_ID = "chess-mistake-coach"
 DEFAULT_PORT = 8000
+# Seconds Stop (or an update's restart) waits for open connections before
+# closing anyway. Without a limit, a browser connection that Windows fails
+# to report as closed keeps the app running forever after it stopped
+# answering -- and an update can't reinstall while it runs.
+SHUTDOWN_GRACE = 5
 # How far past the default port to look for a free one.
 PORT_SEARCH = 10
 LOG_MAX_BYTES = 1_000_000
@@ -72,7 +77,7 @@ def _backfill_clock_moves_once(db_path: str) -> None:
 
 
 def running_here(port: int, timeout: float = 1.0) -> bool:
-    """Is Chess Mistake Coach itself already answering on this port?"""
+    """Is Second Look itself already answering on this port?"""
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=timeout) as r:
             return json.loads(r.read().decode("utf-8")).get("app") == APP_ID
@@ -130,7 +135,7 @@ def _fail(message: str) -> None:
     if sys.platform == "win32" and _no_console:
         try:
             import ctypes
-            ctypes.windll.user32.MessageBoxW(None, message, "Chess Mistake Coach", 0x10)
+            ctypes.windll.user32.MessageBoxW(None, message, "Second Look", 0x10)
         except Exception:
             pass
     sys.exit(message)
@@ -204,13 +209,13 @@ def serve_main(argv: list[str]) -> None:
 
     port, already = choose_port(args.host, args.port)
     if port is None:
-        _fail(f"Couldn't find a free port to start Chess Mistake Coach on "
+        _fail(f"Couldn't find a free port to start Second Look on "
               f"({args.port or f'{DEFAULT_PORT}-{DEFAULT_PORT + PORT_SEARCH - 1}'}). "
               f"Close whatever is using it, or pass --port.")
     url = f"http://{'127.0.0.1' if args.host == '0.0.0.0' else args.host}:{port}/"
 
     if already:
-        print(f"Chess Mistake Coach is already running at {url}")
+        print(f"Second Look is already running at {url}")
         if not args.no_browser:
             _open_window(url)
         return
@@ -232,14 +237,15 @@ def serve_main(argv: list[str]) -> None:
     if not args.no_browser:
         threading.Timer(1.0, _open_window, args=(url,)).start()
 
-    server = uvicorn.Server(uvicorn.Config(app, host=args.host, port=port, log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(app, host=args.host, port=port, log_level="warning",
+                                           timeout_graceful_shutdown=SHUTDOWN_GRACE))
     # The in-app Stop button (/api/shutdown) asks this server to exit.
     app.state.server = server
     # Phone access left on last time: listen on the home network again too.
     if loopback and app.state.phone.enabled:
         threading.Thread(target=app.state.phone.start, args=(app, port),
                          name="phone-start", daemon=True).start()
-    print(f"Chess Mistake Coach is running at {url}")
+    print(f"Second Look is running at {url}")
     try:
         server.run()
     except OSError as exc:
