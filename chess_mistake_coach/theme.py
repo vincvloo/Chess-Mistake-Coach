@@ -39,6 +39,7 @@ HEAD_SCRIPT = """<script>
     root.dataset.theme = saved("cmc-theme", "%s");
     root.dataset.mode = mode === "auto" ? (dark.matches ? "dark" : "light") : mode;
   }
+  window.getAppTheme = saved;
   window.setAppTheme = function (key, value) {
     try { localStorage.setItem(key, value); } catch (e) {}
     apply();
