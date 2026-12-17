@@ -7,6 +7,7 @@ import os
 import sqlite3
 from datetime import datetime, timezone
 
+from . import theme as colour_theme
 from .analysis import PHASES
 from .coaching import CATEGORY_PUZZLE_THEMES
 from .reports import (
@@ -387,7 +388,11 @@ def _generated_at() -> str:
 def _filled_template(data: dict, generated: str) -> str:
     with open(TEMPLATE_PATH, encoding="utf-8") as f:
         template = f.read()
+    # The shared colour themes first: the data inserted last must not be
+    # searched for placeholders.
     return (template
+            .replace("<!--@theme-script-->", colour_theme.HEAD_SCRIPT)
+            .replace("/*@theme-css*/", colour_theme.theme_css())
             .replace("__GENERATED_AT__", generated)
             .replace("__DATA_JSON__", json.dumps(data)))
 

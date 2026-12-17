@@ -1,0 +1,97 @@
+/* Colour themes, shared by every page of the app and by the exported
+ * dashboard. One table per theme and mode; <html data-theme data-mode> picks
+ * one (set by theme_script before the page draws, from the choice saved on
+ * this device). Every block defines every colour, so any theme works with
+ * either mode. Generated from a table and checked for contrast (WCAG AA for
+ * text); keep both in step when changing a colour. */
+
+/* Coach's red pen, light */
+:root, :root[data-theme="redpen"] {
+  --bg: #FBFAF7; --panel: #FFFFFF; --border: #E4E1DA; --text: #1A1A1A; --muted: #5F5C55;
+  --accent: #1A1A1A; --accent-soft: #EFEDE8; --on-accent: #FFFFFF; --danger: #B02A20;
+  --danger-soft: #FBE6E3; --mistake: #C23A2F; --good: #277346; --good-soft: #E2F0E7;
+  --hint: #8E6A12; --brand: #C23A2F; --board-light: #ECE9E2; --board-dark: #A2A89A;
+  --piece-black: #1A1A1A; --max-cell: #F8DEDB; --track: #EFEDE8;
+  color-scheme: light;
+}
+/* Coach's red pen, dark */
+:root[data-mode="dark"], :root[data-theme="redpen"][data-mode="dark"] {
+  --bg: #141413; --panel: #1D1D1B; --border: #33322E; --text: #EDEBE6; --muted: #A6A39B;
+  --accent: #EDEBE6; --accent-soft: #2C2B28; --on-accent: #141413; --danger: #FF8F84;
+  --danger-soft: #3A2220; --mistake: #FF7A6E; --good: #62C48F; --good-soft: #1E3328;
+  --hint: #E6B652; --brand: #FF7A6E; --board-light: #CFCBC2; --board-dark: #848B7C;
+  --piece-black: #141413; --max-cell: #4A2622; --track: #2C2B28;
+  color-scheme: dark;
+}
+/* Club green, light */
+:root[data-theme="green"] {
+  --bg: #F6F4EE; --panel: #FFFFFF; --border: #E1DED3; --text: #1D2420; --muted: #5A625B;
+  --accent: #1F6B4F; --accent-soft: #E1EEE7; --on-accent: #FFFFFF; --danger: #B02A20;
+  --danger-soft: #FBE6E3; --mistake: #C2453A; --good: #277346; --good-soft: #E1EEE7;
+  --hint: #8E6A12; --brand: #1F6B4F; --board-light: #E9E6D6; --board-dark: #7E9B7A;
+  --piece-black: #1D2420; --max-cell: #F6E0DC; --track: #ECE9E0;
+  color-scheme: light;
+}
+/* Club green, dark */
+:root[data-theme="green"][data-mode="dark"] {
+  --bg: #111714; --panel: #18201C; --border: #2A3530; --text: #E7ECE8; --muted: #9AA69F;
+  --accent: #62C49A; --accent-soft: #1E3329; --on-accent: #0C1410; --danger: #FF8F84;
+  --danger-soft: #3A2220; --mistake: #FF7A6E; --good: #62C49A; --good-soft: #1E3329;
+  --hint: #E3B451; --brand: #62C49A; --board-light: #CBD3C2; --board-dark: #6A8767;
+  --piece-black: #0F1512; --max-cell: #45261F; --track: #212B26;
+  color-scheme: dark;
+}
+/* Walnut and ivory, light */
+:root[data-theme="walnut"] {
+  --bg: #FAF6EF; --panel: #FFFDF9; --border: #E6DDCD; --text: #2A1D14; --muted: #6B5B4C;
+  --accent: #7A4A2A; --accent-soft: #F1E6D8; --on-accent: #FFFFFF; --danger: #A8321F;
+  --danger-soft: #F9E3DC; --mistake: #B8452F; --good: #33703F; --good-soft: #E3EFE3;
+  --hint: #8A6514; --brand: #7A4A2A; --board-light: #F0E2C8; --board-dark: #A9805A;
+  --piece-black: #21160F; --max-cell: #F6DDD3; --track: #F0E8DC;
+  color-scheme: light;
+}
+/* Walnut and ivory, dark */
+:root[data-theme="walnut"][data-mode="dark"] {
+  --bg: #17120E; --panel: #201914; --border: #3A2D23; --text: #F1E8DD; --muted: #B5A593;
+  --accent: #DDAE7F; --accent-soft: #3A2A1C; --on-accent: #1A120B; --danger: #FF9381;
+  --danger-soft: #3D2219; --mistake: #FF8266; --good: #78C48D; --good-soft: #20301F;
+  --hint: #E8B85A; --brand: #DDAE7F; --board-light: #DCC6A3; --board-dark: #9A7350;
+  --piece-black: #140D08; --max-cell: #4A2A20; --track: #2B221B;
+  color-scheme: dark;
+}
+/* Night study, light */
+:root[data-theme="night"] {
+  --bg: #F5F7FA; --panel: #FFFFFF; --border: #DCE2EA; --text: #141B2B; --muted: #556072;
+  --accent: #0E7D71; --accent-soft: #DDF1EE; --on-accent: #FFFFFF; --danger: #B02A20;
+  --danger-soft: #FBE6E3; --mistake: #D0462F; --good: #0B6F64; --good-soft: #E2F3F0;
+  --hint: #8E6A12; --brand: #0E7D71; --board-light: #DCE3EC; --board-dark: #8094B0;
+  --piece-black: #141B2B; --max-cell: #FBE1DA; --track: #E8ECF2;
+  color-scheme: light;
+}
+/* Night study, dark */
+:root[data-theme="night"][data-mode="dark"] {
+  --bg: #0F1420; --panel: #161D2D; --border: #273149; --text: #E6EBF2; --muted: #9AA6BA;
+  --accent: #3CC9B5; --accent-soft: #173436; --on-accent: #0B1220; --danger: #FF8F84;
+  --danger-soft: #3A2028; --mistake: #FF7A6E; --good: #3CC9B5; --good-soft: #173436;
+  --hint: #F2A541; --brand: #3CC9B5; --board-light: #C7D0DD; --board-dark: #6A7E9C;
+  --piece-black: #0B1220; --max-cell: #4A2230; --track: #1E2638;
+  color-scheme: dark;
+}
+/* Classic blue, light */
+:root[data-theme="classic"] {
+  --bg: #F7F7F8; --panel: #FFFFFF; --border: #E2E2E6; --text: #1C1C1F; --muted: #5F5F68;
+  --accent: #3F6FD6; --accent-soft: #E8EDFB; --on-accent: #FFFFFF; --danger: #A83A65;
+  --danger-soft: #FBE8EE; --mistake: #D6455D; --good: #277346; --good-soft: #E2F0E7;
+  --hint: #8E6A12; --brand: #3F6FD6; --board-light: #EDE6D9; --board-dark: #9C7A5A;
+  --piece-black: #111111; --max-cell: #FDE2E2; --track: #ECECF0;
+  color-scheme: light;
+}
+/* Classic blue, dark */
+:root[data-theme="classic"][data-mode="dark"] {
+  --bg: #17181C; --panel: #1F2024; --border: #313238; --text: #ECECEF; --muted: #A0A0A8;
+  --accent: #7DA2FF; --accent-soft: #263252; --on-accent: #0E1526; --danger: #E58FAD;
+  --danger-soft: #3A2530; --mistake: #F0707F; --good: #5CC48A; --good-soft: #1E3328;
+  --hint: #E0B44A; --brand: #7DA2FF; --board-light: #BCC2CE; --board-dark: #717B93;
+  --piece-black: #111111; --max-cell: #4A2A2C; --track: #2A2B30;
+  color-scheme: dark;
+}

@@ -29,6 +29,11 @@ from .browser import open_app_window
 
 APP_ID = "chess-mistake-coach"
 DEFAULT_PORT = 8000
+# Seconds Stop (or an update's restart) waits for open connections before
+# closing anyway. Without a limit, a browser connection that Windows fails
+# to report as closed keeps the app running forever after it stopped
+# answering -- and an update can't reinstall while it runs.
+SHUTDOWN_GRACE = 5
 # How far past the default port to look for a free one.
 PORT_SEARCH = 10
 LOG_MAX_BYTES = 1_000_000
@@ -232,7 +237,8 @@ def serve_main(argv: list[str]) -> None:
     if not args.no_browser:
         threading.Timer(1.0, _open_window, args=(url,)).start()
 
-    server = uvicorn.Server(uvicorn.Config(app, host=args.host, port=port, log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(app, host=args.host, port=port, log_level="warning",
+                                           timeout_graceful_shutdown=SHUTDOWN_GRACE))
     # The in-app Stop button (/api/shutdown) asks this server to exit.
     app.state.server = server
     # Phone access left on last time: listen on the home network again too.
