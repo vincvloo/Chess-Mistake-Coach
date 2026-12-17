@@ -1,15 +1,14 @@
 """Checking for and applying updates from the app's own git repo.
 
 End users install this app as a real git checkout (`pip install -e .`
-against a local clone) -- there's no packaged installer and no auto-update,
-so without this, staying current means personally knowing to run
-`git pull` in a terminal. This lets the web app do that itself: a quiet
-background check against the configured upstream, and a one-click way to
-pull it. Deliberately does NOT try to restart the running server -- it has
-no restart mechanism today (uvicorn.run() blocks in-process), so a failed
-self-restart could leave the app not running at all with no way back in.
-Pulling the code and asking the user to restart manually has no failure
-mode worse than quitting the app normally does.
+against a local clone). This lets the web app stay current by itself: a
+quiet background check against the configured upstream, and a one-click
+update that pulls the new code, closes the app, refreshes its installed
+dependencies once it has closed, and starts it again (see relaunch.py).
+
+The reinstall has to wait until the app has closed: on Windows the running
+app holds its own launcher (`chess-mistake-coach.exe`) open, so reinstalling
+while it runs fails halfway and can leave the package uninstalled.
 """
 
 from __future__ import annotations
@@ -85,9 +84,10 @@ def check_for_update(git_path: str, repo: Path) -> dict:
 
 def apply_update(git_path: str, repo: Path) -> dict:
     """
-    {"ok": bool, "message": str}. Only called when the user clicks Update,
-    so unlike check_for_update() it's fine (expected, even) to surface a
-    real error here.
+    {"ok": bool, "message": str}. Pulls the new code only: refreshing the
+    installed package happens after the app has closed (relaunch.py). Only
+    called when the user clicks Update, so unlike check_for_update() it's
+    fine (expected, even) to surface a real error here.
     """
     if paths.installed():
         return {"ok": False, "message": "To update, download and run the newest installer."}
@@ -106,17 +106,47 @@ def apply_update(git_path: str, repo: Path) -> dict:
         if pull.returncode != 0:
             return {"ok": False, "message": f"Update failed: {pull.stderr.strip()}"}
 
-        message = "Updated! Close and reopen the app to finish."
-        try:
-            subprocess.run(
-                [sys.executable, "-m", "pip", "install", "-e", f"{repo}[web]"],
-                capture_output=True, text=True, timeout=120, check=True)
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
-            # Best-effort: the code update above already succeeded, which
-            # matters more than picking up a dependency change immediately.
-            message += (" (Couldn't refresh dependencies automatically -- if "
-                        "something looks broken after restarting, run "
-                        "\"pip install -e .[web]\" once.)")
-        return {"ok": True, "message": message}
+        return {"ok": True, "message": "Updated."}
     except (subprocess.TimeoutExpired, OSError) as exc:
         return {"ok": False, "message": f"Update failed: {exc}"}
+
+
+def restart_command(argv: list[str], port: int) -> list[str]:
+    """The command that starts the app again after an update: the same
+    `serve` options it was started with, on the same port (the open page
+    reconnects there), without opening another window (the page is still
+    open)."""
+    args: list[str] = []
+    skip = False
+    for arg in argv:
+        if skip:
+            skip = False
+            continue
+        if arg == "--port":
+            skip = True
+            continue
+        if arg.startswith("--port="):
+            continue
+        args.append(arg)
+    if not args or args[0] != "serve":
+        args = ["serve", *args]
+    if "--no-browser" not in args:
+        args.append("--no-browser")
+    return [sys.executable, "-m", "chess_mistake_coach.cli", *args, "--port", str(port)]
+
+
+def start_relauncher(repo: Path, port: int, command: list[str], log_path: str) -> None:
+    """Starts relaunch.py in its own process, detached from this one, so it
+    outlives the app: it waits for the app to close, reinstalls, then runs
+    `command`."""
+    helper = [sys.executable, "-m", "chess_mistake_coach.web.relaunch",
+              "--port", str(port), "--repo", str(repo), "--log", log_path, "--", *command]
+    options: dict = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL,
+                     "stderr": subprocess.DEVNULL, "cwd": str(repo), "close_fds": True}
+    if sys.platform == "win32":
+        options["creationflags"] = (subprocess.DETACHED_PROCESS
+                                    | subprocess.CREATE_NEW_PROCESS_GROUP
+                                    | subprocess.CREATE_NO_WINDOW)
+    else:
+        options["start_new_session"] = True
+    subprocess.Popen(helper, **options)

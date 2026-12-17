@@ -95,10 +95,6 @@ def test_apply_update_pulls_the_new_commit(tmp_path):
     _commit(pusher, "new_file.txt", "new stuff")
     _git(pusher, "push", "origin", "HEAD")
 
-    # apply_update() also best-effort pip-installs the repo as a package
-    # afterwards, which fails here since this fake repo isn't one -- that's
-    # fine, it's already only ever a warning appended to the message, never
-    # a reason for "ok" to be False; what matters is the git pull worked.
     result = updater.apply_update(GIT, local)
     assert result["ok"] is True
 
