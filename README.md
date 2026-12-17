@@ -74,10 +74,34 @@ It needs Python 3.10 or newer already installed. After that you never need the c
   running, the shortcut just opens another window onto it.
 - **To stop:** click **Stop** at the top right of any page. If an update is running, it asks
   first; everything analysed so far is kept and the next Update carries on.
+- **To get a new version:** when there is one, a banner on the Home page offers it. Click its
+  **Update** button: the app closes, installs the new version and opens again by itself, and
+  the page reloads on its own.
 
 Running the installer again is safe, and it refreshes the shortcut. Add `-NoLaunch` /
 `--no-launch` to set things up without starting the app, or `-NoShortcut` / `--no-shortcut`
 to skip the shortcut.
+
+### Updating from a version before 17 December 2026
+
+Versions from before then can't close and reopen themselves, so their **Update** button
+needs a hand once. After that, updates are automatic. What to do depends on how you start
+the app:
+
+- **Windows, from the desktop shortcut:** the button may say *"There are local changes in
+  the app folder"*. That's only the app's own log file. Delete `chess-mistake-coach.log`
+  from the app folder, click **Update** again, then close the app with **Stop** and open it
+  from the shortcut.
+- **Windows, by typing `chess-mistake-coach serve`:** don't use the button this once. The
+  old version can't reinstall itself while it's running, and the app might not start
+  afterwards. Close the app, run `git pull` in the app folder, then double-click
+  `install.cmd`. If you already clicked **Update** and the app won't start, double-clicking
+  `install.cmd` repairs it.
+- **macOS and Linux:** click **Update**, then close the app with **Stop** and open it again.
+
+The app is now called Second Look. Running the installer again replaces the old
+"Chess Mistake Coach" shortcut with a "Second Look" one. Your games and settings are
+untouched either way.
 
 The first time you open the app it asks for your Chess.com username (the last part
 of your profile URL, `chess.com/member/YOUR_USERNAME`; not your Google email) and a
