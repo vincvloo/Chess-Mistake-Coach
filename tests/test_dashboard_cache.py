@@ -132,7 +132,7 @@ def test_the_dashboard_page_is_computed_once_and_a_restore_clears_it(tmp_path, m
     assert client.get("/dashboard?users=alice").status_code == 200
     assert builds.calls == [("alice",)]
 
-    app.state.dashboard_cache.clear()   # what a restore does (see routes_pages)
+    app.state.dashboard_cache.clear()   # what a restore does (see pages/settings.py)
     client.get("/dashboard?users=alice")
     assert len(builds.calls) == 2
 

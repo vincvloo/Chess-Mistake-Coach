@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from chess_mistake_coach import gamification as g
 from chess_mistake_coach.db import open_db, save_game, set_settings
 from chess_mistake_coach.web.app import create_app
-from chess_mistake_coach.web.routes_pages import TEMPLATES_DIR as TEMPLATES
+from chess_mistake_coach.web.pages.common import TEMPLATES_DIR as TEMPLATES
 from test_web_routes import (MISTAKE, REC, _fake_engine_path, _practice_game, _practice_mistake,
                              _practice_seeded_db, _puzzle_seeded_db, _seeded_db)
 
