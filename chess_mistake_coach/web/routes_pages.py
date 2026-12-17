@@ -10,7 +10,7 @@ from urllib.parse import quote
 
 import chess
 from fastapi import APIRouter, File, Form, Query, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from starlette.background import BackgroundTask
 from fastapi.templating import Jinja2Templates
 
@@ -65,6 +65,19 @@ STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 @router.get("/favicon.ico", include_in_schema=False)
 def favicon():
     return FileResponse(os.path.join(STATIC_DIR, "icon.ico"), media_type="image/x-icon")
+
+
+# The board's piece drawings (static/pieces, see its LICENSE.md): "wK" is
+# the white king, "bP" the black pawn. Only these twelve names are served.
+PIECES = {colour + kind for colour in "wb" for kind in "KQRBNP"}
+
+
+@router.get("/pieces/{name}.svg", include_in_schema=False)
+def piece_image(name: str):
+    if name not in PIECES:
+        return Response(status_code=404)
+    return FileResponse(os.path.join(STATIC_DIR, "pieces", name + ".svg"), media_type="image/svg+xml",
+                        headers={"Cache-Control": "public, max-age=604800"})
 
 
 @router.get("/", response_class=HTMLResponse)
