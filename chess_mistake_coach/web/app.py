@@ -52,8 +52,8 @@ def create_app(db_path: str, engine_path: str | None = None,
     app.state.update_cache = {"checked_at": None, "result": None}
     app.state.started = uuid.uuid4().hex[:12]
 
-    from . import api, routes_pages
-    app.include_router(routes_pages.router)
+    from . import api, pages
+    app.include_router(pages.router)
     app.include_router(api.router)
 
     # Other devices on the home network (phone access, off by default).

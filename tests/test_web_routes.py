@@ -487,7 +487,7 @@ def test_onboarding_missing_email_redirects_to_settings(tmp_path):
 
 
 def test_onboarding_missing_engine_shows_inline_error(tmp_path, monkeypatch):
-    monkeypatch.setattr("chess_mistake_coach.web.routes_pages.find_engine", lambda: None)
+    monkeypatch.setattr("chess_mistake_coach.web.pages.home.find_engine", lambda: None)
     client = TestClient(create_app(_empty_db(tmp_path)))
     r = client.post("/account", data={
         "username": "newplayer", "email": "you@example.com", "start_job": "1",
@@ -571,7 +571,7 @@ def test_start_job_requires_email(tmp_path):
 def test_start_job_reports_missing_engine(tmp_path, monkeypatch):
     # no engine_path passed to create_app(), and find_engine() monkeypatched
     # to simulate a machine with no Stockfish installed
-    monkeypatch.setattr("chess_mistake_coach.web.routes_pages.find_engine", lambda: None)
+    monkeypatch.setattr("chess_mistake_coach.web.pages.home.find_engine", lambda: None)
     client = TestClient(create_app(_seeded_db(tmp_path)))
     r = client.post("/jobs", data={"user": "bob", "email": "you@example.com"})
     assert r.status_code == 400

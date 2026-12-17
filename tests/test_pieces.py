@@ -5,7 +5,7 @@ import os
 from fastapi.testclient import TestClient
 
 from chess_mistake_coach.web.app import create_app
-from chess_mistake_coach.web.routes_pages import PIECES, STATIC_DIR
+from chess_mistake_coach.web.pages.static import PIECES, STATIC_DIR
 
 
 def test_all_twelve_pieces_are_served_as_svg(tmp_path):
@@ -34,7 +34,7 @@ def test_the_pieces_ship_with_their_license():
 
 
 def test_the_board_names_each_piece_for_its_drawing():
-    from chess_mistake_coach.web.routes_pages import TEMPLATES_DIR
+    from chess_mistake_coach.web.pages.common import TEMPLATES_DIR
     with open(os.path.join(TEMPLATES_DIR, "_board.html"), encoding="utf-8") as f:
         board = f.read()
     assert 'div.dataset.piece = (piece === piece.toUpperCase() ? "w" : "b") + piece.toUpperCase()' in board
