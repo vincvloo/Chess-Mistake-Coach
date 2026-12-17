@@ -300,7 +300,7 @@ def test_upload_of_a_bad_file_shows_an_error_and_changes_nothing(tmp_path):
     client = TestClient(create_app(live))
     r = client.post("/backup/restore", files={"backup": ("x.db", b"garbage" * 200)},
                     follow_redirects=True)
-    assert r.status_code == 200 and "look like a Chess Mistake Coach backup" in r.text
+    assert r.status_code == 200 and "look like a Second Look backup" in r.text
     assert _count(live, "games") == 1
 
 

@@ -1,4 +1,4 @@
-# Chess Mistake Coach
+# Second Look: a chess coach
 
 [![CI](https://github.com/vincvloo/Chess-Mistake-Coach/actions/workflows/ci.yml/badge.svg)](https://github.com/vincvloo/Chess-Mistake-Coach/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -6,7 +6,11 @@
 
 **Find the mistakes you keep making, then train them away.**
 
-Reviewing one game tells you what went wrong in that game. Chess Mistake Coach
+*Formerly "Chess Mistake Coach". The command (`chess-mistake-coach`), the Python
+package and the database file (`chess_tracker.db`) keep their names, so nothing
+you already have changes.*
+
+Reviewing one game tells you what went wrong in that game. Second Look
 tells you what goes wrong in *your* chess, and then helps you fix it. It pulls
 your Chess.com history, runs Stockfish over every position where it was your
 move, sorts each significant error into a type ("left a piece undefended",
@@ -42,10 +46,10 @@ file and never leave it.
 Download `ChessMistakeCoach-Setup-<version>.exe` from the
 [latest release](https://github.com/vincvloo/Chess-Mistake-Coach/releases/latest) and run it.
 It includes everything, Stockfish too, installs just for you (no administrator rights), and
-adds **Chess Mistake Coach** to the Start menu (and the desktop if you tick the box).
+adds **Second Look** to the Start menu (and the desktop if you tick the box).
 
 - **Your data** (games, mistakes, practice history, settings) is kept in
-  `%LOCALAPPDATA%\Chess Mistake Coach`, separately from the program, so updating or
+  `%LOCALAPPDATA%\Second Look`, separately from the program, so updating or
   uninstalling never touches it.
 - **To update:** run the newer installer. It replaces the program and keeps your data.
 - **Coming from the script install below?** Your data is in that project folder. In the
@@ -57,11 +61,11 @@ Choose **More info → Run anyway**.
 ## Quick install from the code
 
 One script does the whole setup (Python environment, the app, Stockfish), creates a
-**Chess Mistake Coach** shortcut, and starts the app:
+**Second Look** shortcut, and starts the app:
 
 - **Windows:** double-click `install.cmd`, or run `powershell -ExecutionPolicy Bypass -File install.ps1`.
   The shortcut goes on your desktop and in the Start menu.
-- **macOS / Linux:** `bash install.sh`. On macOS a Chess Mistake Coach app goes on your Desktop;
+- **macOS / Linux:** `bash install.sh`. On macOS a Second Look app goes on your Desktop;
   on Linux it's in your applications menu and on your desktop.
 
 It needs Python 3.10 or newer already installed. After that you never need the command line:
@@ -119,7 +123,7 @@ and click **Turn on phone access**. Settings then shows an address such as
 `http://192.168.1.23:8000`: open it on your phone, connected to the same Wi-Fi, and enter the PIN
 once. The phone stays signed in.
 
-- The first time, Windows may ask whether to allow Chess Mistake Coach on private networks.
+- The first time, Windows may ask whether to allow Second Look on private networks.
   Choose **Allow**, or phones can't connect.
 - Phones can use everything except Settings, backups, updating the app and Stop, which stay on
   the computer.
@@ -463,7 +467,7 @@ it all into `dist/ChessMistakeCoach-Setup-<version>.exe` with
 powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
 ```
 
-`-SkipInstaller` stops before Inno Setup (the program is then in `dist/Chess Mistake Coach/`)
+`-SkipInstaller` stops before Inno Setup (the program is then in `dist/Second Look/`)
 and `-SkipStockfish` leaves Stockfish out. The **Windows installer** GitHub workflow builds it
 on every pull request that touches the packaging, installs it on a clean machine, checks the
 installed app starts and scores a move with its bundled Stockfish, and uninstalls it again.

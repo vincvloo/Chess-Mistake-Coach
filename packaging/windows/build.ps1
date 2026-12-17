@@ -1,13 +1,13 @@
-# Builds the Windows installer: dist\ChessMistakeCoach-Setup-<version>.exe
+# Builds the Windows installer: dist\SecondLook-Setup-<version>.exe
 #
 #   powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
 #
 # Steps:
 #   1. a clean build environment with the app and PyInstaller (build\venv)
 #   2. PyInstaller packs Python, the app and its libraries into
-#      dist\Chess Mistake Coach\ (with Chess Mistake Coach.exe)
+#      dist\Second Look\ (with Second Look.exe)
 #   3. the official Stockfish release is downloaded, checked against its
-#      published SHA-256, and put in dist\Chess Mistake Coach\stockfish\
+#      published SHA-256, and put in dist\Second Look\stockfish\
 #   4. Inno Setup turns that folder into one Setup .exe
 #
 # Options:
@@ -30,7 +30,7 @@ Set-Location $root
 $StockfishUrl = "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-windows-x86-64-universal.zip"
 $StockfishSha256 = "3c8bf1f9ea66a09350a40df4f632288285ac206d99f33ab5842c408fc30b48a7"
 
-$AppName = "Chess Mistake Coach"
+$AppName = "Second Look"
 $dist = Join-Path $root "dist"
 $appDir = Join-Path $dist $AppName
 $build = Join-Path $root "build"
@@ -58,7 +58,7 @@ Check "pip install"
 
 $version = (& $venvPython -c "import importlib.metadata as m; print(m.version('chess-mistake-coach'))").Trim()
 Check "Reading the version"
-Say "Building Chess Mistake Coach $version"
+Say "Building Second Look $version"
 
 # 2. PyInstaller -----------------------------------------------------------------
 if (Test-Path $appDir) { Remove-Item -Recurse -Force $appDir }
@@ -96,7 +96,7 @@ if (-not $SkipStockfish) {
     if (-not ($reply -match "uciok")) { Fail "The bundled Stockfish didn't answer." }
     Say "Bundled $($exe.Name)"
     @"
-Chess Mistake Coach bundles Stockfish, a free chess engine distributed under the
+Second Look bundles Stockfish, a free chess engine distributed under the
 GNU General Public License version 3 (see the Copying.txt file in this folder,
 or https://www.gnu.org/licenses/gpl-3.0.html). Stockfish's source code, for
 exactly this release, is at https://github.com/official-stockfish/Stockfish
@@ -121,4 +121,4 @@ if (-not $iscc) { Fail "Inno Setup 6 isn't installed (https://jrsoftware.org/isi
 Say "Building the installer with Inno Setup"
 & $iscc /Q "/DAppVersion=$version" (Join-Path $PSScriptRoot "installer.iss")
 Check "Inno Setup"
-Say "Done: $(Join-Path $dist "ChessMistakeCoach-Setup-$version.exe")"
+Say "Done: $(Join-Path $dist "SecondLook-Setup-$version.exe")"

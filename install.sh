@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Installs Chess Mistake Coach and starts the web app (macOS and Linux).
+# Installs Second Look and starts the web app (macOS and Linux).
 #
 #   bash install.sh
 #
-# It also creates a "Chess Mistake Coach" launcher (an app on the Desktop on
+# It also creates a "Second Look" launcher (an app on the Desktop on
 # macOS, a menu entry and desktop icon on Linux): open it to start the app,
 # and use the Stop button in the app to close it. No command line needed
 # after this.
@@ -55,7 +55,7 @@ fi
 # Installed under its old name (Chess Error Tracker)? Remove that first so the old command doesn't linger.
 "$VENV/bin/python" -m pip uninstall -y chess-error-tracker >/dev/null 2>&1 || true
 
-say "Installing Chess Mistake Coach (this can take a minute the first time)"
+say "Installing Second Look (this can take a minute the first time)"
 "$VENV/bin/python" -m pip install --disable-pip-version-check --quiet -e ".[web]"
 
 # 3. Stockfish ---------------------------------------------------------------------
@@ -102,10 +102,10 @@ ICON="$HERE/chess_mistake_coach/web/static/icon.png"
 if [ "$SHORTCUT" = 1 ]; then
   if [ "$(uname)" = "Darwin" ]; then
     if command -v osacompile >/dev/null 2>&1; then
-      APP="$HOME/Desktop/Chess Mistake Coach.app"
-      rm -rf "$APP"
+      APP="$HOME/Desktop/Second Look.app"
+      rm -rf "$APP" "$HOME/Desktop/Chess Mistake Coach.app"  # its old name
       osacompile -o "$APP" -e "do shell script \"$START_CMD\"" &&
-        say "Launcher created: open 'Chess Mistake Coach' on your Desktop" ||
+        say "Launcher created: open 'Second Look' on your Desktop" ||
         warn "Couldn't create the Desktop launcher."
     fi
   else
@@ -115,7 +115,7 @@ if [ "$SHORTCUT" = 1 ]; then
     cat > "$ENTRY" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Chess Mistake Coach
+Name=Second Look
 Comment=Find the mistakes you keep making in chess and train them away
 Exec=sh -c "$START_CMD"
 Icon=$ICON
@@ -130,15 +130,15 @@ EOF
       command -v gio >/dev/null 2>&1 &&
         gio set "$DESKTOP_DIR/chess-mistake-coach.desktop" metadata::trusted true 2>/dev/null || true
     fi
-    say "Launcher created: 'Chess Mistake Coach' in your applications menu and on your desktop"
+    say "Launcher created: 'Second Look' in your applications menu and on your desktop"
   fi
 fi
 
 # 5. Start ------------------------------------------------------------------------------
 if [ "$LAUNCH" = 0 ]; then
-  say "Done. Start the app any time with the Chess Mistake Coach launcher."
+  say "Done. Start the app any time with the Second Look launcher."
   exit 0
 fi
 
-say "Starting Chess Mistake Coach (it opens in its own window; use its Stop button to close it)"
+say "Starting Second Look (it opens in its own window; use its Stop button to close it)"
 sh -c "$START_CMD"

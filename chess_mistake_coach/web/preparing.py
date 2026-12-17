@@ -21,7 +21,7 @@ _PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="3">
-<title>Getting ready - Chess Mistake Coach</title>
+<title>Getting ready - Second Look</title>
 <style>
 body {{ margin: 0; background: #17181b; color: #e8e9ec;
        font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }}

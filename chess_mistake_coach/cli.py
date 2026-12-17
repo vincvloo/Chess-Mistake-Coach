@@ -87,7 +87,7 @@ def _peek_config_path(argv: list[str]) -> str | None:
 
 def build_parser(config: dict | None = None) -> argparse.ArgumentParser:
     config = config or {}
-    p = argparse.ArgumentParser(description="Chess Mistake Coach: analyse your games, find the mistakes you keep making, and train them away.")
+    p = argparse.ArgumentParser(description="Second Look, a chess coach: analyse your games, find the mistakes you keep making, and train them away.")
     p.add_argument("--config",
                    help="Path to a JSON file of defaults for the options below "
                         f"(default: {DEFAULT_CONFIG_PATH} if present)")

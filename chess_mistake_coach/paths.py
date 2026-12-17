@@ -5,7 +5,7 @@ lives in that folder, as it always has. Run as the installed Windows program
 (packaging/windows), the program folder is read-only territory, so data goes
 to a per-user folder instead, and is left alone by the uninstaller:
 
-    %LOCALAPPDATA%\\Chess Mistake Coach\\chess_tracker.db
+    %LOCALAPPDATA%\\Second Look\\chess_tracker.db
 
 CHESS_MISTAKE_COACH_HOME overrides the data folder in both cases.
 """
@@ -16,7 +16,7 @@ import glob
 import os
 import sys
 
-APP_NAME = "Chess Mistake Coach"
+APP_NAME = "Second Look"  # the data folder of the installed program
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 

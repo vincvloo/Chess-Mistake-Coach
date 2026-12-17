@@ -1,5 +1,5 @@
 @echo off
-rem Double-click this on Windows to install and start Chess Mistake Coach.
+rem Double-click this on Windows to install and start Second Look.
 rem (Runs install.ps1 without needing to change PowerShell's execution policy.)
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" %*
 if errorlevel 1 pause

@@ -1,8 +1,8 @@
-# Installs Chess Mistake Coach and starts the web app (Windows).
+# Installs Second Look and starts the web app (Windows).
 #
 #   powershell -ExecutionPolicy Bypass -File install.ps1
 #
-# It also puts a "Chess Mistake Coach" shortcut on your desktop and in the
+# It also puts a "Second Look" shortcut on your desktop and in the
 # Start menu: double-click it to start the app, and use the Stop button in
 # the app to close it. No command line needed after this.
 #
@@ -59,7 +59,7 @@ if (-not (Test-Path $venvPython)) {
 # Installed under its old name (Chess Error Tracker)? Remove that first so the old command doesn't linger.
 cmd /c "`"$venvPython`" -m pip uninstall -y chess-error-tracker >nul 2>&1"
 
-Say "Installing Chess Mistake Coach (this can take a minute the first time)"
+Say "Installing Second Look (this can take a minute the first time)"
 & $venvPython -m pip install --disable-pip-version-check --quiet -e ".[web]"
 if ($LASTEXITCODE -ne 0) { Fail "Installing the app failed. Scroll up for the pip error." }
 
@@ -92,13 +92,16 @@ $icon = Join-Path $PSScriptRoot "chess_mistake_coach\web\static\icon.ico"
 
 function New-AppShortcut($folder) {
     if (-not $folder -or -not (Test-Path $folder)) { return $null }
-    $path = Join-Path $folder "Chess Mistake Coach.lnk"
+    # The app used to be called Chess Mistake Coach: replace that shortcut.
+    $old = Join-Path $folder "Chess Mistake Coach.lnk"
+    if (Test-Path $old) { Remove-Item $old -Force }
+    $path = Join-Path $folder "Second Look.lnk"
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
     $link.TargetPath = $pythonw
     $link.Arguments = "-m chess_mistake_coach serve"
     $link.WorkingDirectory = $PSScriptRoot
     $link.IconLocation = $icon
-    $link.Description = "Start Chess Mistake Coach"
+    $link.Description = "Start Second Look"
     $link.Save()
     return $path
 }
@@ -113,14 +116,14 @@ if (-not $NoShortcut) {
             Write-Host "Couldn't create a shortcut in $folder ($($_.Exception.Message))" -ForegroundColor Yellow
         }
     }
-    if ($made.Count) { Say "Shortcut created: double-click 'Chess Mistake Coach' on your desktop or in the Start menu" }
+    if ($made.Count) { Say "Shortcut created: double-click 'Second Look' on your desktop or in the Start menu" }
 }
 
 # 5. Start ----------------------------------------------------------------------
 if ($NoLaunch) {
-    Say "Done. Start the app any time with the Chess Mistake Coach shortcut."
+    Say "Done. Start the app any time with the Second Look shortcut."
     exit 0
 }
 
-Say "Starting Chess Mistake Coach (it opens in its own window; use its Stop button to close it)"
+Say "Starting Second Look (it opens in its own window; use its Stop button to close it)"
 Start-Process -FilePath $pythonw -ArgumentList "-m", "chess_mistake_coach", "serve" -WorkingDirectory $PSScriptRoot
