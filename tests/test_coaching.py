@@ -100,7 +100,7 @@ def test_coach_reports_an_illegal_move_without_calling_the_engine(tmp_path, monk
 
 
 def test_coach_degrades_gracefully_without_stockfish(tmp_path, monkeypatch):
-    monkeypatch.setattr("chess_mistake_coach.web.routes_api.find_engine", lambda: None)
+    monkeypatch.setattr("chess_mistake_coach.web.api.play.find_engine", lambda: None)
     client = TestClient(create_app(_empty_db(tmp_path), engine_path=None))
     r = client.post("/api/play/coach", json={"fen": START, "from": "e2", "to": "e4"})
     assert r.status_code == 503

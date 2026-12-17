@@ -1,7 +1,7 @@
 """Persistent engine process for phase 5's live play mode.
 
 Unlike every other engine use in this app (_judge_with_engine in
-routes_api.py, analysis_runner.py's job runner), which opens a fresh
+api/play.py, analysis_runner.py's job runner), which opens a fresh
 SimpleEngine per call and closes it immediately after, play mode keeps one
 engine process alive across a whole game. This isn't just an optimisation:
 lc0's first inference after process start costs 20s+ (ONNX/DirectML graph
