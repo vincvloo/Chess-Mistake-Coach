@@ -1,4 +1,4 @@
-"""Entry point of the installed Windows program, Chess Mistake Coach.exe.
+"""Entry point of the installed Windows program, Second Look.exe.
 
 Same as the desktop shortcut of a project-folder install
 (`pythonw -m chess_mistake_coach serve`): starts the app, or opens a window

@@ -37,7 +37,7 @@ def create_app(db_path: str, engine_path: str | None = None,
     answers to (see security.py); None skips that check, as tests do.
     Requests that change something are always refused from other websites.
     """
-    app = FastAPI(title="Chess Mistake Coach", lifespan=_lifespan)
+    app = FastAPI(title="Second Look", lifespan=_lifespan)
     app.state.db_path = db_path
     app.state.engine_path = engine_path
     app.state.jobs = JobManager(db_path)

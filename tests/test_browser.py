@@ -356,7 +356,7 @@ def test_stop_asks_first_and_cancelling_keeps_the_app_running(own_server, page):
     page.on("dialog", dismiss)
     page.get_by_role("button", name="Stop").click()
     page.wait_for_timeout(500)
-    assert messages == ["Stop Chess Mistake Coach?"]
+    assert messages == ["Stop Second Look?"]
     assert own_server.is_up()
 
 
@@ -364,7 +364,7 @@ def test_stop_closes_the_app_and_says_so(own_server, page):
     page.goto(own_server.url + "/")
     page.on("dialog", lambda dialog: dialog.accept())
     page.get_by_role("button", name="Stop").click()
-    page.get_by_text("Chess Mistake Coach has stopped").wait_for()
+    page.get_by_text("Second Look has stopped").wait_for()
     own_server.thread.join(timeout=10)
     assert not own_server.thread.is_alive()
     assert not own_server.is_up()

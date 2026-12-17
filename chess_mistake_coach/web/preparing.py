@@ -23,7 +23,7 @@ _PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="3">
-<title>Getting ready - Chess Mistake Coach</title>
+<title>Getting ready - Second Look</title>
 <!--@theme-->
 <style>
 body {{ margin: 0; background: var(--bg); color: var(--text);

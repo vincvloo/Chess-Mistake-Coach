@@ -198,9 +198,9 @@ def _read_plain_manifest(path: str) -> dict:
             if conn.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                 raise BackupError("That file is damaged (it failed SQLite's integrity check).")
         except sqlite3.DatabaseError:
-            raise BackupError("That doesn't look like a Chess Mistake Coach backup.") from None
+            raise BackupError("That doesn't look like a Second Look backup.") from None
         if not (_has_table(conn, "main", "games") and _has_table(conn, "main", "mistakes")):
-            raise BackupError("That doesn't look like a Chess Mistake Coach backup "
+            raise BackupError("That doesn't look like a Second Look backup "
                               "(no games or mistakes tables).")
         meta = {}
         if _has_table(conn, "main", META_TABLE):

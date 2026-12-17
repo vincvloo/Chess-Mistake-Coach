@@ -79,7 +79,7 @@ class SameOriginGuard:
         host = headers.get("host", "")
 
         if self.allowed_hosts is not None and _hostname(host) not in self.allowed_hosts:
-            return await _refuse(send, 400, "Unknown host. Open Chess Mistake Coach at "
+            return await _refuse(send, 400, "Unknown host. Open Second Look at "
                                             "http://127.0.0.1 or http://localhost.")
 
         if scope["method"] not in SAFE_METHODS:

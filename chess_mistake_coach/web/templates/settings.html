@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Settings - Chess Mistake Coach{% endblock %}
+{% block title %}Settings - Second Look{% endblock %}
 {% block content %}
 <div class="backnav"><a href="/">&larr; Home</a></div>
 {% if needs_email %}
@@ -100,7 +100,7 @@
     {% if phone.urls %}
     <p>On your phone (same Wi-Fi), open:</p>
     {% for url in phone.urls %}<p style="font-size:20px;margin:4px 0;overflow-wrap:anywhere"><strong>{{ url }}</strong></p>{% endfor %}
-    <p class="muted">If Windows asks whether to allow Chess Mistake Coach on private networks,
+    <p class="muted">If Windows asks whether to allow Second Look on private networks,
       choose <strong>Allow</strong>, or phones can't connect.</p>
     {% elif phone.error %}
     <div class="error">{{ phone.error }}</div>
