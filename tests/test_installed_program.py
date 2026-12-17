@@ -90,8 +90,10 @@ def test_every_data_folder_of_the_package_is_packed():
     data_dirs = {str(p.parent.relative_to(pkg)).replace("/", "\\")
                  for p in pkg.rglob("*") if p.is_file() and p.suffix not in (".py", ".pyc")
                  and "__pycache__" not in p.parts}
-    assert data_dirs == {"web\\templates", "web\\static", "templates"}
-    assert data_dirs <= packed
+    assert data_dirs == {"web\\templates", "web\\static", "web\\static\\pieces", "templates"}
+    # PyInstaller's --add-data copies a folder with everything inside it.
+    for folder in data_dirs:
+        assert any(folder == top or folder.startswith(top + "\\") for top in packed), folder
 
 
 def test_the_entry_point_supports_worker_processes():

@@ -11,7 +11,7 @@
   --accent: #1A1A1A; --accent-soft: #EFEDE8; --on-accent: #FFFFFF; --danger: #B02A20;
   --danger-soft: #FBE6E3; --mistake: #C23A2F; --good: #277346; --good-soft: #E2F0E7;
   --hint: #8E6A12; --brand: #C23A2F; --board-light: #ECE9E2; --board-dark: #A2A89A;
-  --piece-black: #1A1A1A; --max-cell: #F8DEDB; --track: #EFEDE8;
+  --max-cell: #F8DEDB; --track: #EFEDE8;
   color-scheme: light;
 }
 /* Coach's red pen, dark */
@@ -20,7 +20,7 @@
   --accent: #EDEBE6; --accent-soft: #2C2B28; --on-accent: #141413; --danger: #FF8F84;
   --danger-soft: #3A2220; --mistake: #FF7A6E; --good: #62C48F; --good-soft: #1E3328;
   --hint: #E6B652; --brand: #FF7A6E; --board-light: #CFCBC2; --board-dark: #848B7C;
-  --piece-black: #141413; --max-cell: #4A2622; --track: #2C2B28;
+  --max-cell: #4A2622; --track: #2C2B28;
   color-scheme: dark;
 }
 /* Club green, light */
@@ -29,7 +29,7 @@
   --accent: #1F6B4F; --accent-soft: #E1EEE7; --on-accent: #FFFFFF; --danger: #B02A20;
   --danger-soft: #FBE6E3; --mistake: #C2453A; --good: #277346; --good-soft: #E1EEE7;
   --hint: #8E6A12; --brand: #1F6B4F; --board-light: #E9E6D6; --board-dark: #7E9B7A;
-  --piece-black: #1D2420; --max-cell: #F6E0DC; --track: #ECE9E0;
+  --max-cell: #F6E0DC; --track: #ECE9E0;
   color-scheme: light;
 }
 /* Club green, dark */
@@ -38,7 +38,7 @@
   --accent: #62C49A; --accent-soft: #1E3329; --on-accent: #0C1410; --danger: #FF8F84;
   --danger-soft: #3A2220; --mistake: #FF7A6E; --good: #62C49A; --good-soft: #1E3329;
   --hint: #E3B451; --brand: #62C49A; --board-light: #CBD3C2; --board-dark: #6A8767;
-  --piece-black: #0F1512; --max-cell: #45261F; --track: #212B26;
+  --max-cell: #45261F; --track: #212B26;
   color-scheme: dark;
 }
 /* Walnut and ivory, light */
@@ -47,7 +47,7 @@
   --accent: #7A4A2A; --accent-soft: #F1E6D8; --on-accent: #FFFFFF; --danger: #A8321F;
   --danger-soft: #F9E3DC; --mistake: #B8452F; --good: #33703F; --good-soft: #E3EFE3;
   --hint: #8A6514; --brand: #7A4A2A; --board-light: #F0E2C8; --board-dark: #A9805A;
-  --piece-black: #21160F; --max-cell: #F6DDD3; --track: #F0E8DC;
+  --max-cell: #F6DDD3; --track: #F0E8DC;
   color-scheme: light;
 }
 /* Walnut and ivory, dark */
@@ -56,7 +56,7 @@
   --accent: #DDAE7F; --accent-soft: #3A2A1C; --on-accent: #1A120B; --danger: #FF9381;
   --danger-soft: #3D2219; --mistake: #FF8266; --good: #78C48D; --good-soft: #20301F;
   --hint: #E8B85A; --brand: #DDAE7F; --board-light: #DCC6A3; --board-dark: #9A7350;
-  --piece-black: #140D08; --max-cell: #4A2A20; --track: #2B221B;
+  --max-cell: #4A2A20; --track: #2B221B;
   color-scheme: dark;
 }
 /* Night study, light */
@@ -65,7 +65,7 @@
   --accent: #0E7D71; --accent-soft: #DDF1EE; --on-accent: #FFFFFF; --danger: #B02A20;
   --danger-soft: #FBE6E3; --mistake: #D0462F; --good: #0B6F64; --good-soft: #E2F3F0;
   --hint: #8E6A12; --brand: #0E7D71; --board-light: #DCE3EC; --board-dark: #8094B0;
-  --piece-black: #141B2B; --max-cell: #FBE1DA; --track: #E8ECF2;
+  --max-cell: #FBE1DA; --track: #E8ECF2;
   color-scheme: light;
 }
 /* Night study, dark */
@@ -74,7 +74,7 @@
   --accent: #3CC9B5; --accent-soft: #173436; --on-accent: #0B1220; --danger: #FF8F84;
   --danger-soft: #3A2028; --mistake: #FF7A6E; --good: #3CC9B5; --good-soft: #173436;
   --hint: #F2A541; --brand: #3CC9B5; --board-light: #C7D0DD; --board-dark: #6A7E9C;
-  --piece-black: #0B1220; --max-cell: #4A2230; --track: #1E2638;
+  --max-cell: #4A2230; --track: #1E2638;
   color-scheme: dark;
 }
 /* Classic blue, light */
@@ -83,7 +83,7 @@
   --accent: #3F6FD6; --accent-soft: #E8EDFB; --on-accent: #FFFFFF; --danger: #A83A65;
   --danger-soft: #FBE8EE; --mistake: #D6455D; --good: #277346; --good-soft: #E2F0E7;
   --hint: #8E6A12; --brand: #3F6FD6; --board-light: #EDE6D9; --board-dark: #9C7A5A;
-  --piece-black: #111111; --max-cell: #FDE2E2; --track: #ECECF0;
+  --max-cell: #FDE2E2; --track: #ECECF0;
   color-scheme: light;
 }
 /* Classic blue, dark */
@@ -92,6 +92,6 @@
   --accent: #7DA2FF; --accent-soft: #263252; --on-accent: #0E1526; --danger: #E58FAD;
   --danger-soft: #3A2530; --mistake: #F0707F; --good: #5CC48A; --good-soft: #1E3328;
   --hint: #E0B44A; --brand: #7DA2FF; --board-light: #BCC2CE; --board-dark: #717B93;
-  --piece-black: #111111; --max-cell: #4A2A2C; --track: #2A2B30;
+  --max-cell: #4A2A2C; --track: #2A2B30;
   color-scheme: dark;
 }

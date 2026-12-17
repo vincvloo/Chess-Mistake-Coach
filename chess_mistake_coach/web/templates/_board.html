@@ -26,8 +26,23 @@
 .files { grid-column: 2; grid-row: 2; display: flex; }
 .sq { display: flex; align-items: center; justify-content: center; font-size: min(8.4vw, 44px);
   cursor: pointer; user-select: none; position: relative; }
-.sq.light { background: var(--board-light); }
-.sq.dark { background: var(--board-dark); }
+.sq.light { background-color: var(--board-light); }
+.sq.dark { background-color: var(--board-dark); }
+/* Pieces are drawings (static/pieces), laid on the square as a background
+   so the square keeps its colour, outlines and click handling. */
+.sq[data-piece] { background-repeat: no-repeat; background-position: center; background-size: 88%; }
+.sq[data-piece="wK"] { background-image: url(/pieces/wK.svg); }
+.sq[data-piece="wQ"] { background-image: url(/pieces/wQ.svg); }
+.sq[data-piece="wR"] { background-image: url(/pieces/wR.svg); }
+.sq[data-piece="wB"] { background-image: url(/pieces/wB.svg); }
+.sq[data-piece="wN"] { background-image: url(/pieces/wN.svg); }
+.sq[data-piece="wP"] { background-image: url(/pieces/wP.svg); }
+.sq[data-piece="bK"] { background-image: url(/pieces/bK.svg); }
+.sq[data-piece="bQ"] { background-image: url(/pieces/bQ.svg); }
+.sq[data-piece="bR"] { background-image: url(/pieces/bR.svg); }
+.sq[data-piece="bB"] { background-image: url(/pieces/bB.svg); }
+.sq[data-piece="bN"] { background-image: url(/pieces/bN.svg); }
+.sq[data-piece="bP"] { background-image: url(/pieces/bP.svg); }
 .sq.selected { outline: 3px solid var(--accent); outline-offset: -3px; }
 .sq.target::after { content: ""; position: absolute; width: 28%; height: 28%; border-radius: 50%;
   background: var(--accent); opacity: 0.55; }
@@ -43,14 +58,6 @@
 .arrows .yours .head { fill: var(--mistake); }
 .arrows .ok .shaft { stroke: var(--hint); }
 .arrows .ok .head { fill: var(--hint); }
-/* Both sides use the solid piece shapes; white ones are filled white with a
-   dark outline, so they read on any square in any theme. */
-.sq.white-piece, .sq.black-piece { font-family: "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", serif;
-  line-height: 1; }
-.sq.white-piece { color: #FFFFFF; text-shadow: 0 1px 0 var(--piece-black), 0 -1px 0 var(--piece-black),
-  1px 0 0 var(--piece-black), -1px 0 0 var(--piece-black), 1px 1px 0 var(--piece-black),
-  -1px -1px 0 var(--piece-black), 1px -1px 0 var(--piece-black), -1px 1px 0 var(--piece-black); }
-.sq.black-piece { color: var(--piece-black); text-shadow: 0 0 1px rgba(255, 255, 255, .45); }
 .promo { display: none; justify-content: center; gap: 8px; margin: 10px 0; }
 .promo.show { display: flex; }
 .promo button { margin-top: 0; }
@@ -76,12 +83,6 @@
 
 {% macro board_script() %}
 <script>
-// Solid shapes for both sides (colour comes from CSS); U+FE0E asks for the
-// plain text form, so no system shows the pawn as an emoji.
-const PIECE_GLYPH = {
-  P: "\u265F\uFE0E", N: "\u265E\uFE0E", B: "\u265D\uFE0E", R: "\u265C\uFE0E", Q: "\u265B\uFE0E", K: "\u265A\uFE0E",
-  p: "\u265F\uFE0E", n: "\u265E\uFE0E", b: "\u265D\uFE0E", r: "\u265C\uFE0E", q: "\u265B\uFE0E", k: "\u265A\uFE0E",
-};
 const PIECE_NAME = {
   P: "white pawn", N: "white knight", B: "white bishop", R: "white rook", Q: "white queen", K: "white king",
   p: "black pawn", n: "black knight", b: "black bishop", r: "black rook", q: "black queen", k: "black king",
@@ -202,8 +203,8 @@ function drawBoard(fen) {
       const piece = board[sq];
       div.dataset.base = sq + ", " + (piece ? PIECE_NAME[piece] : "empty");
       if (piece) {
-        div.textContent = PIECE_GLYPH[piece];
-        div.classList.add(piece === piece.toUpperCase() ? "white-piece" : "black-piece");
+        // "wK", "bP"...: picks the drawing (see the .sq[data-piece] styles).
+        div.dataset.piece = (piece === piece.toUpperCase() ? "w" : "b") + piece.toUpperCase();
       }
       div.addEventListener("click", () => onSquareClick(sq));
       boardEl.appendChild(div);

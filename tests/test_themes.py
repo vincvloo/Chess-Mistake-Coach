@@ -18,7 +18,7 @@ PKG = os.path.dirname(os.path.abspath(theme.__file__))
 # Every theme and mode must define all of these.
 COLOURS = ["bg", "panel", "border", "text", "muted", "accent", "accent-soft", "on-accent", "danger",
            "danger-soft", "mistake", "good", "good-soft", "hint", "brand", "board-light", "board-dark",
-           "piece-black", "max-cell", "track"]
+           "max-cell", "track"]
 
 # (foreground, background, minimum contrast): WCAG AA for text (4.5),
 # 3 for marks and large or non-text elements.
@@ -26,8 +26,7 @@ CONTRAST = [("text", "bg", 4.5), ("text", "panel", 4.5), ("muted", "panel", 4.5)
             ("accent", "panel", 4.5), ("on-accent", "accent", 4.5), ("danger", "danger-soft", 4.5),
             ("danger", "panel", 4.5), ("good", "panel", 4.5), ("good", "good-soft", 4.5),
             ("text", "accent-soft", 4.5), ("text", "max-cell", 4.5), ("hint", "panel", 3.0),
-            ("mistake", "panel", 3.0), ("piece-black", "board-dark", 3.0),
-            ("piece-black", "board-light", 3.0), ("board-light", "board-dark", 1.6)]
+            ("mistake", "panel", 3.0), ("board-light", "board-dark", 1.6)]
 
 
 def _blocks() -> dict[tuple[str, str], dict[str, str]]:
