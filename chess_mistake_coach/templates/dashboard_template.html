@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard - Chess Mistake Coach</title>
 <link rel="icon" href="/favicon.ico">
+<!--@theme-script-->
+<style>
+/*@theme-css*/
+</style>
 <style>
 /*@shell*/
 * { box-sizing: border-box; }
@@ -18,20 +22,8 @@ h1 { font-size: 20px; margin: 0 0 2px; }
 @media (max-width: 560px) { header { padding: 14px 12px 4px; } }
 /*@end-shell*/
 /*@dash*/
-/* Colours: the app's own, plus the dashboard's extra ones. When the app
-   serves this page its layout sets the same base colours first. */
-:root {
-  --bg: #f7f7f8; --panel: #ffffff; --border: #e2e2e6; --text: #1c1c1f;
-  --muted: #6b6b74; --accent: #3f6fd6; --accent-soft: #e8edfb; --on-accent: #ffffff;
-  --max-cell: #fde2e2; --track: #ececf0; --better: #2f8f5b; --worse: #c1507a;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17181c; --panel: #1f2024; --border: #313238; --text: #ececef;
-    --muted: #9a9aa2; --accent: #7da2ff; --accent-soft: #263252; --on-accent: #0e1526;
-    --max-cell: #4a2a2c; --track: #2a2b30; --better: #5cc48a; --worse: #e08aa8;
-  }
-}
+/* Colours come from the shared themes (theme.css): the app's layout loads
+   them, and the export puts them in this file's <head>. */
 .app { max-width: 1040px; margin: 0 auto; padding: 12px 24px 72px; display: flex;
   flex-direction: column; gap: 16px; }
 .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
@@ -73,7 +65,7 @@ label.chk input { accent-color: var(--accent); }
 .bignum { font-size: 38px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .biglabel { font-size: 12px; color: var(--muted); }
 .trendline { font-size: 13px; margin-top: 10px; font-variant-numeric: tabular-nums; }
-.better { color: var(--better); } .worse { color: var(--worse); } .flat { color: var(--muted); }
+.better { color: var(--good); } .worse { color: var(--mistake); } .flat { color: var(--muted); }
 .problems { list-style: none; margin: 0; padding: 0; }
 .problems li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: baseline;
   padding: 7px 0; border-bottom: 1px solid var(--border); }
@@ -140,7 +132,7 @@ svg.trend .gridline { stroke: var(--border); stroke-width: 1; }
 svg.trend .empty { fill: var(--muted); font-size: 12.5px; }
 .deltarow { display: grid; grid-template-columns: 50px 12px 50px 54px 1fr; gap: 6px;
   align-items: center; font-size: 12.5px; margin: 3px 0; font-variant-numeric: tabular-nums; }
-.deltaworse { color: var(--worse); } .deltabetter { color: var(--better); } .deltaflat { color: var(--muted); }
+.deltaworse { color: var(--mistake); } .deltabetter { color: var(--good); } .deltaflat { color: var(--muted); }
 .refrow { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 6px; }
 select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border);
   background: var(--panel); color: var(--text); }

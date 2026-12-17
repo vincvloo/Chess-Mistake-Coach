@@ -29,7 +29,7 @@ build-backend = "setuptools.build_meta"
 packages = ["chess_mistake_coach", "chess_mistake_coach.web"]
 
 [tool.setuptools.package-data]
-chess_mistake_coach = ["templates/*.html"]
+chess_mistake_coach = ["templates/*.html", "templates/*.css"]
 "chess_mistake_coach.web" = ["templates/*.html", "static/*"]
 
 [tool.ruff]
