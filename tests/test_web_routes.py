@@ -122,7 +122,7 @@ def test_practice_page_with_no_category_shows_a_category_picker(tmp_path):
     r = client.get("/practice", params={"users": "alice"})
     assert r.status_code == 200
     assert "what do you want to work on" in r.text
-    assert "hung a pawn" in r.text
+    assert "Hung a pawn" in r.text   # mistake kinds read as titles: capital first letter
     assert _START_FEN not in r.text  # no position picked yet, so no board data
 
 

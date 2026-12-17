@@ -1,5 +1,24 @@
 {% extends "base.html" %}
 {% from "_update_control.html" import update_control %}
+{% block head %}
+<style>
+/* Home: a page title, then Your focus as the lead card, then today's two
+   small cards, then other players. Cards sit directly on the page. */
+.homehead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  margin: 4px 0 16px; }
+.homehead form button { margin-top: 0; }
+.pagetitle { font-size: 22px; margin: 0 0 2px; }
+.small { font-size: 13.5px; }
+.focus { border-left: 3px solid var(--mistake); }
+.focustitle { font-size: 22px; font-weight: 700; line-height: 1.3; margin: 2px 0 6px; }
+.focus .ok { color: var(--good); }
+.focus .lesson { margin: 10px 0 0; }
+.focus .btnrow { margin-top: 14px; }
+.today { margin: 0 0 16px; }
+.today .todaycard { background: var(--panel); padding: 14px 16px; }
+.todaycard .btn-secondary { margin-top: 6px; }
+</style>
+{% endblock %}
 {% block content %}
 {% if error %}<div class="error">{{ error }}</div>{% endif %}
 
@@ -53,79 +72,78 @@
   </div>
 </div>
 
-<div class="panel">
-  <div class="headerrow">
-    <h2>{{ primary_user }}</h2>
-    {{ update_control(primary_user, settings) }}
-  </div>
-  {% if primary %}
-  <p class="muted">{{ primary.games }} games · {{ primary.moves }} moves ·
-    {{ "%.2f"|format(primary.error_rate) }} errors/100 · {{ primary.first_game }} to {{ primary.last_game }}</p>
-  {% else %}
-  <p class="muted">Not analysed yet — hit Update above to fetch and analyse your games.</p>
-  {% endif %}
-
-  {% if today %}
-  <div class="sectiontitle">Today</div>
-  <div class="today">
-    {% set s = today.streak %}
-    <div class="todaycard">
-      <div class="todaylabel">Streak</div>
-      <div class="todaybig">{{ s.current }} day{{ "s" if s.current != 1 }}</div>
-      <div class="muted">
-        {% if s.active_today %}<span class="ok">&#10003; practised today</span>
-        {% elif s.current %}practise today to keep it going
-        {% else %}solve a puzzle or a practice position to start one{% endif %}
-        {% if s.best > s.current %} &middot; best {{ s.best }}{% endif %}</div>
-    </div>
-
-    <div class="todaycard">
-      <div class="todaylabel">Today's puzzle</div>
-      {% if not today.daily.available %}
-      <div class="todaybig">&mdash;</div>
-      <div class="muted"><a href="/puzzles?users={{ primary_user }}">Import the puzzle library</a> to get one a day.</div>
-      {% elif today.daily.solved %}
-      <div class="todaybig ok">&#10003; Solved</div>
-      <div class="muted">A new one tomorrow. <a href="/puzzles?users={{ primary_user }}">More puzzles</a></div>
-      {% else %}
-      <div class="todaybig">Not solved yet</div>
-      <a class="btn" href="/puzzles/daily?users={{ primary_user }}">Solve it</a>
-      {% endif %}
-    </div>
-
-    <div class="todaycard todaywide">
-      <div class="todaylabel">Your focus</div>
-      {% set f = today.focus %}
-      {% if f and f.category %}
-      <div class="todaybig">{{ f.category }}</div>
-      <div class="muted">Your most frequent costly mistake in your last {{ f.games }} games:
-        {{ f.count }} times, {{ (100 * f.share)|round|int }}% of your costly mistakes.</div>
-      {% if f.lesson %}<p class="lesson">{{ f.lesson }}</p>{% endif %}
-      <a class="btn" href="/practice?users={{ primary_user }}&category={{ f.category|urlencode }}">Practise these</a>
-      <a class="btn-secondary" href="/dashboard?users={{ primary_user }}">See the dashboard</a>
-      {% elif f %}
-      <div class="todaybig ok">No costly mistakes</div>
-      <div class="muted">None in your last {{ f.games }} games. Impressive.</div>
-      {% else %}
-      <div class="muted">Your focus appears once your games are analysed: press Update above.</div>
-      {% endif %}
-    </div>
-
-    {% if today.last_update %}
+<div class="homehead">
+  <div>
+    <h2 class="pagetitle">{{ primary_user }}</h2>
+    {% if primary %}
+    <div class="muted small">{{ primary.games }} games · {{ primary.moves }} moves ·
+      {{ "%.2f"|format(primary.error_rate) }} errors/100 · {{ primary.first_game }} to {{ primary.last_game }}</div>
+    {% endif %}
+    {% if today and today.last_update %}
     {% set u = today.last_update %}
-    <div class="todaycard todaywide">
-      <div class="todaylabel">Last Update &middot; {{ today.last_update_ago }}</div>
-      {% if u.games_new %}
-      <div>{{ u.games_new }} new game{{ "s" if u.games_new != 1 }} analysed:
-        {{ u.costly }} costly mistake{{ "s" if u.costly != 1 }}{% if u.blunders %}, {{ u.blunders }} of them blunder{{ "s" if u.blunders != 1 }}{% endif %}.</div>
-      {% else %}
-      <div class="muted">No new games since the one before. Press Update after you've played.</div>
-      {% endif %}
-    </div>
+    <div class="muted small">Last Update {{ today.last_update_ago }}:
+      {% if u.games_new %}{{ u.games_new }} new game{{ "s" if u.games_new != 1 }},
+        {{ u.costly }} costly mistake{{ "s" if u.costly != 1 }}{% if u.blunders %} ({{ u.blunders }} blunder{{ "s" if u.blunders != 1 }}){% endif %}.
+      {% else %}no new games. Press Update after you've played.{% endif %}</div>
     {% endif %}
   </div>
-  {% endif %}
+  {{ update_control(primary_user, settings) }}
 </div>
+
+{% if not primary %}
+<div class="panel"><p class="muted" style="margin:0">Not analysed yet — press Update to fetch and analyse your games.</p></div>
+{% endif %}
+
+{% if today %}
+{# Your focus leads: it's the one thing the app most wants you to work on. #}
+{% set f = today.focus %}
+<section class="panel focus" aria-labelledby="focusTitle">
+  <div class="todaylabel">Your focus</div>
+  {% if f and f.category %}
+  <div class="focustitle" id="focusTitle">{{ f.category|sentence }}</div>
+  <div class="muted">Your most frequent costly mistake in your last {{ f.games }} games:
+    {{ f.count }} times, {{ (100 * f.share)|round|int }}% of your costly mistakes.</div>
+  {% if f.lesson %}<p class="lesson">{{ f.lesson }}</p>{% endif %}
+  <div class="btnrow">
+    <a class="btn" href="/practice?users={{ primary_user }}&category={{ f.category|urlencode }}">Practise these</a>
+    <a class="btn-secondary" href="/dashboard?users={{ primary_user }}">See the dashboard</a>
+  </div>
+  {% elif f %}
+  <div class="focustitle ok" id="focusTitle">No costly mistakes</div>
+  <div class="muted">None in your last {{ f.games }} games. Impressive.</div>
+  {% else %}
+  <div class="focustitle" id="focusTitle">Not ready yet</div>
+  <div class="muted">Your focus appears once your games are analysed: press Update above.</div>
+  {% endif %}
+</section>
+
+<div class="today" aria-label="Today">
+  {% set s = today.streak %}
+  <div class="todaycard">
+    <div class="todaylabel">Streak</div>
+    <div class="todaybig">{{ s.current }} day{{ "s" if s.current != 1 }}</div>
+    <div class="muted">
+      {% if s.active_today %}<span class="ok">&#10003; practised today</span>
+      {% elif s.current %}practise today to keep it going
+      {% else %}solve a puzzle or a practice position to start one{% endif %}
+      {% if s.best > s.current %} &middot; best {{ s.best }}{% endif %}</div>
+  </div>
+
+  <div class="todaycard">
+    <div class="todaylabel">Today's puzzle</div>
+    {% if not today.daily.available %}
+    <div class="todaybig">&mdash;</div>
+    <div class="muted"><a href="/puzzles?users={{ primary_user }}">Import the puzzle library</a> to get one a day.</div>
+    {% elif today.daily.solved %}
+    <div class="todaybig ok">&#10003; Solved</div>
+    <div class="muted">A new one tomorrow. <a href="/puzzles?users={{ primary_user }}">More puzzles</a></div>
+    {% else %}
+    <div class="todaybig">Not solved yet</div>
+    <a class="btn-secondary" href="/puzzles/daily?users={{ primary_user }}">Solve it</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
 
 <div class="panel">
   <h2>Other tracked players</h2>

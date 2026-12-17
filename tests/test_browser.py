@@ -386,6 +386,7 @@ def test_solving_a_position_takes_it_out_of_todays_practice(live, page):
     assert f"{left - 1} left today" in page.locator("h2").first.inner_text()
 
     page.goto(f"{live.url}/practice?users={PRIMARY}")
+    page.get_by_text("kinds of mistake").click()          # unfold the full list
     row = page.locator("table.picker tr", has_text=category)
     assert row.locator("td").nth(4).inner_text().strip().endswith("1")   # 1 mastered
 

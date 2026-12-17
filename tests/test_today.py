@@ -139,9 +139,9 @@ def test_home_shows_today(tmp_path):
     page = TestClient(create_app(path)).get("/").text
     assert "1 day" in page and "practised today" in page
     assert "Not solved yet" in page and 'href="/puzzles/daily?users=alice"' in page
-    assert "hung a pawn" in page and "2 times, 100% of your costly mistakes" in page
+    assert "Hung a pawn" in page and "2 times, 100% of your costly mistakes" in page
     assert 'href="/practice?users=alice&category=hung%20a%20pawn"' in page
-    assert "No new games since the one before" in page
+    assert "no new games. Press Update after you've played." in page
 
 
 def test_home_before_any_analysis_or_puzzles(tmp_path):

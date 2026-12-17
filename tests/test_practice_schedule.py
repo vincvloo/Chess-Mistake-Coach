@@ -146,7 +146,7 @@ def test_the_picker_shows_due_new_and_mastered_and_a_review_button(tmp_path):
     page = TestClient(create_app(db)).get("/practice", params={"users": "alice"}).text
     assert "1</span> position due for review today" in page
     assert "due=1" in page and "Review them" in page
-    row = re.search(r"<td>hung a pawn</td>(.*?)</tr>", page, re.S).group(1)
+    row = re.search(r"<td>Hung a pawn</td>(.*?)</tr>", page, re.S).group(1)
     cells = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<td>(.*?)</td>", row, re.S)]
     assert cells[:4] == ["3", "1", "1", "1"]                  # positions, due, new, mastered
 
