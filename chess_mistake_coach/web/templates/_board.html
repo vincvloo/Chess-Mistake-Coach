@@ -24,14 +24,10 @@
 .ranks span, .files span { flex: 1; display: flex; align-items: center; justify-content: center;
   font-size: 10.5px; color: var(--muted); }
 .files { grid-column: 2; grid-row: 2; display: flex; }
-.sq { display: flex; align-items: center; justify-content: center; font-size: min(6vw, 34px);
+.sq { display: flex; align-items: center; justify-content: center; font-size: min(8.4vw, 44px);
   cursor: pointer; user-select: none; position: relative; }
-.sq.light { background-color: #EDE6D9; }
-.sq.dark { background-color: #9C7A5A; }
-@media (prefers-color-scheme: dark) {
-  .sq.light { background-color: #3a3b40; }
-  .sq.dark { background-color: #232427; }
-}
+.sq.light { background-color: var(--board-light); }
+.sq.dark { background-color: var(--board-dark); }
 /* Pieces are drawings (static/pieces), laid on the square as a background
    so the square keeps its colour, outlines and click handling. */
 .sq[data-piece] { background-repeat: no-repeat; background-position: center; background-size: 88%; }
@@ -50,18 +46,18 @@
 .sq.selected { outline: 3px solid var(--accent); outline-offset: -3px; }
 .sq.target::after { content: ""; position: absolute; width: 28%; height: 28%; border-radius: 50%;
   background: var(--accent); opacity: 0.55; }
-.sq.hint { outline: 3px solid #c9a227; outline-offset: -3px; }
+.sq.hint { outline: 3px solid var(--hint); outline-offset: -3px; }
 .sq:focus-visible { outline: 3px solid var(--text); outline-offset: -3px; }
 /* Move arrows (coaching) drawn over the same grid cell as the board. */
 .arrows { grid-column: 2; grid-row: 1; width: 100%; aspect-ratio: 1; pointer-events: none; z-index: 2; }
 .arrows .shaft { stroke-width: 0.17; stroke-linecap: round; opacity: 0.85; }
 .arrows .head { stroke: none; opacity: 0.85; }
-.arrows .best .shaft { stroke: #3fa66f; }
-.arrows .best .head { fill: #3fa66f; }
-.arrows .yours .shaft { stroke: #d6455d; }
-.arrows .yours .head { fill: #d6455d; }
-.arrows .ok .shaft { stroke: #c9a227; }
-.arrows .ok .head { fill: #c9a227; }
+.arrows .best .shaft { stroke: var(--good); }
+.arrows .best .head { fill: var(--good); }
+.arrows .yours .shaft { stroke: var(--mistake); }
+.arrows .yours .head { fill: var(--mistake); }
+.arrows .ok .shaft { stroke: var(--hint); }
+.arrows .ok .head { fill: var(--hint); }
 .promo { display: none; justify-content: center; gap: 8px; margin: 10px 0; }
 .promo.show { display: flex; }
 .promo button { margin-top: 0; }

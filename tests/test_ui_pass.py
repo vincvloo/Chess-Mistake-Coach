@@ -155,9 +155,10 @@ def test_board_markup_and_script_carry_the_accessibility_hooks(tmp_path):
     assert 'id="feedback" role="status" aria-live="polite"' in html
 
 
-def test_dark_mode_primary_buttons_use_dark_text_on_the_light_accent(tmp_path):
+def test_primary_buttons_use_the_themes_text_on_accent_colour(tmp_path):
+    # Its contrast in every theme and mode is checked in test_themes.py.
     html = TestClient(create_app(_seeded_db(tmp_path))).get("/").text
-    assert "--on-accent: #0e1526" in html
+    assert "--on-accent:" in html
     assert "color: var(--on-accent)" in html
     assert ":focus-visible" in html
 

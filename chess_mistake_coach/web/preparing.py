@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import json
 
+from .. import theme as colour_theme
+
 PASS_THROUGH = {"/api/health", "/favicon.ico"}
 
 _PAGE = """<!doctype html>
@@ -22,8 +24,9 @@ _PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="3">
 <title>Getting ready - Chess Mistake Coach</title>
+<!--@theme-->
 <style>
-body {{ margin: 0; background: #17181b; color: #e8e9ec;
+body {{ margin: 0; background: var(--bg); color: var(--text);
        font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }}
 div {{ max-width: 460px; margin: 14vh auto; padding: 0 20px; text-align: center; }}
 h1 {{ font-size: 20px; margin: 0 0 8px; }}
@@ -34,6 +37,10 @@ p {{ margin: 6px 0; opacity: .75; }}
 <p>{message}</p>
 <p>This happens once after an update and can take up to a minute. This page continues by itself.</p>
 </div></body></html>"""
+
+
+# The saved theme, like every other page (theme.py).
+_THEME = f"{colour_theme.HEAD_SCRIPT}\n<style>\n{colour_theme.theme_css()}</style>"
 
 
 class PreparingGate:
@@ -50,7 +57,7 @@ class PreparingGate:
         if not message or scope["path"] in PASS_THROUGH:
             return await self.app(scope, receive, send)
         if scope["method"] in ("GET", "HEAD") and not scope["path"].startswith("/api/"):
-            body = _PAGE.format(message=message).encode()
+            body = _PAGE.format(message=message).replace("<!--@theme-->", _THEME).encode()
             ctype = b"text/html; charset=utf-8"
         else:
             body = json.dumps({"error": "getting ready", "preparing": message}).encode()

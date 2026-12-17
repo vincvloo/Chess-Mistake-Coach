@@ -15,6 +15,7 @@ from starlette.background import BackgroundTask
 from fastapi.templating import Jinja2Templates
 
 from .. import gamification
+from .. import theme as colour_theme
 from ..analysis import INACCURACY
 from ..analysis_runner import DEFAULT_PARALLEL_THRESHOLD, DEFAULT_WORKERS
 from ..coaching import pawns_text
@@ -39,6 +40,9 @@ router = APIRouter()
 TEMPLATES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
 templates.env.filters["pawns"] = pawns_text
+templates.env.globals.update(theme_css=colour_theme.theme_css(), theme_head_script=colour_theme.HEAD_SCRIPT,
+                             colour_themes=colour_theme.THEMES, colour_modes=colour_theme.MODES,
+                             default_colour_theme=colour_theme.DEFAULT_THEME)
 
 
 def _hub_context(request: Request, error: str | None = None) -> dict:

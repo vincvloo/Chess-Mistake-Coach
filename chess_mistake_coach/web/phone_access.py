@@ -175,7 +175,8 @@ class PhoneAccess:
             return
         for addr in addresses:
             server = uvicorn.Server(uvicorn.Config(app, host=addr, port=port, lifespan="off",
-                                                   log_level="warning"))
+                                                   log_level="warning",
+                                                   timeout_graceful_shutdown=5))
             thread = threading.Thread(target=server.run, name=f"phone-{addr}", daemon=True)
             thread.start()
             deadline = time.monotonic() + 5

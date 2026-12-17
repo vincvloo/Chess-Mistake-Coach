@@ -987,7 +987,9 @@ def test_update_apply_reports_success(tmp_path, monkeypatch):
     client = TestClient(create_app(_seeded_db(tmp_path)))
     r = client.post("/api/update/apply")
     assert r.status_code == 200
-    assert r.json() == {"ok": True, "message": "Updated!"}
+    # No server of its own under TestClient, so it asks for a manual restart.
+    assert r.json() == {"ok": True, "restarting": False,
+                        "message": "Updated. Close and reopen the app to finish."}
 
 
 def test_update_apply_reports_failure(tmp_path, monkeypatch):
