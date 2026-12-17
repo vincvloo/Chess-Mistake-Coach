@@ -1107,7 +1107,7 @@ def test_play_move_adaptive_with_no_data_has_no_effect(tmp_path, monkeypatch):
 
 
 def test_play_move_stockfish_not_installed_degrades_gracefully(tmp_path, monkeypatch):
-    monkeypatch.setattr("chess_mistake_coach.web.routes_api.find_engine", lambda: None)
+    monkeypatch.setattr("chess_mistake_coach.web.api.play.find_engine", lambda: None)
     client = TestClient(create_app(_empty_db(tmp_path), engine_path=None))
     r = client.post("/api/play/move", json={
         "fen": _START_FEN, "from": "e2", "to": "e4", "engine": "stockfish", "elo": 1500,
@@ -1179,7 +1179,7 @@ def test_play_analyze_requires_moves_and_colour(tmp_path):
 
 
 def test_play_analyze_stockfish_not_installed_degrades_gracefully(tmp_path, monkeypatch):
-    monkeypatch.setattr("chess_mistake_coach.web.routes_api.find_engine", lambda: None)
+    monkeypatch.setattr("chess_mistake_coach.web.api.play.find_engine", lambda: None)
     client = TestClient(create_app(_empty_db(tmp_path), engine_path=None))
     r = client.post("/api/play/analyze", json={"moves": ["e2e4"], "colour": "white"})
     assert r.status_code == 503

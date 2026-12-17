@@ -115,3 +115,13 @@ def test_the_stockfish_download_is_pinned_to_a_checksum():
     build = (PACKAGING / "build.ps1").read_text(encoding="utf-8")
     assert re.search(r'\$StockfishSha256 = "[0-9a-f]{64}"', build)
     assert "Get-FileHash" in build
+
+
+def test_every_python_package_is_listed_for_pip():
+    """pyproject.toml names its packages one by one: a folder missing from
+    the list would work from a checkout but be left out of a real install."""
+    listed = set(re.search(r'^packages = \[(.*)\]', (ROOT / "pyproject.toml").read_text(encoding="utf-8"),
+                           re.M).group(1).replace('"', "").replace(" ", "").split(","))
+    found = {".".join(p.parent.relative_to(ROOT).parts)
+             for p in (ROOT / "chess_mistake_coach").rglob("__init__.py")}
+    assert listed == found
