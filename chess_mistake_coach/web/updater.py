@@ -95,7 +95,10 @@ def apply_update(git_path: str, repo: Path) -> dict:
     if paths.installed():
         return {"ok": False, "message": "To update, download and run the newest installer."}
     try:
-        status = _git(git_path, repo, "status", "--porcelain")
+        # Untracked files (logs, a database kept in the folder) don't count:
+        # a fast-forward pull never touches them, and refuses cleanly if an
+        # incoming file would land on one.
+        status = _git(git_path, repo, "status", "--porcelain", "--untracked-files=no")
         if status.returncode != 0:
             return {"ok": False, "message": "Couldn't check the app folder for local changes."}
         if status.stdout.strip():
