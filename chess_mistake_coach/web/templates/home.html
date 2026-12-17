@@ -206,19 +206,30 @@ document.getElementById("updateBtn").addEventListener("click", async () => {
       headers: {"Content-Type": "application/json"}, body: JSON.stringify({force: !!force})});
     return r.json();
   }
+  async function startedId() {
+    try {
+      const r = await fetch("/api/health", {cache: "no-store"});
+      return r.ok ? (await r.json()).started : null;
+    } catch (e) { return null; }
+  }
   btn.disabled = true;
   btn.textContent = "Updating…";
-  let d = await apply(false);
-  if (d.busy) {
-    const what = d.busy === "update" ? "games update" : d.busy;
-    if (confirm("A " + what + " is running. Updating restarts the app, which pauses it; " +
-                "everything done so far is kept and the next Update carries on. Update anyway?")) {
+  const before = await startedId();
+  let d;
+  try {
+    d = await apply(false);
+    if (d.busy) {
+      const what = d.busy === "update" ? "games update" : d.busy;
+      if (!confirm("A " + what + " is running. Updating restarts the app, which pauses it; " +
+                   "everything done so far is kept and the next Update carries on. Update anyway?")) {
+        btn.disabled = false;
+        btn.textContent = "Update";
+        return;
+      }
       d = await apply(true);
-    } else {
-      btn.disabled = false;
-      btn.textContent = "Update";
-      return;
     }
+  } catch (e) {
+    d = {ok: false, message: "couldn't reach the app. Try again in a moment."};
   }
   if (!d.ok) {
     text.textContent = "Couldn't update: " + d.message;
@@ -232,17 +243,14 @@ document.getElementById("updateBtn").addEventListener("click", async () => {
     return;
   }
   // The app closes, reinstalls and starts again on this same address:
-  // wait for it to go away, then for it to answer again, then reload.
+  // reload once a new copy answers (a different "started" id).
   window.appStopped = true;   // the progress-bar check stops asking meanwhile
   text.textContent = "Updating and restarting the app… this page comes back by itself.";
   btn.style.display = "none";
   const started = Date.now();
-  let wentAway = false;
   (async function waitForRestart() {
-    let up = false;
-    try { up = (await fetch("/api/health", {cache: "no-store"})).ok; } catch (e) { up = false; }
-    if (!up) wentAway = true;
-    if (up && wentAway) { location.reload(); return; }
+    const now = await startedId();
+    if (now && now !== before) { location.reload(); return; }
     if (Date.now() - started > 180000) {
       text.textContent = "The app is taking longer than usual to restart. " +
         "If this page doesn't come back, start it again from its shortcut.";

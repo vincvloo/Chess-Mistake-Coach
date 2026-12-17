@@ -46,7 +46,9 @@ def _wait_for_exit(server, seconds=2.0):
 # ---- stopping ---------------------------------------------------------------------
 
 def test_health_identifies_the_app(tmp_path):
-    assert TestClient(_app(tmp_path)).get("/api/health").json() == {"app": "chess-mistake-coach"}
+    health = TestClient(_app(tmp_path)).get("/api/health").json()
+    assert health["app"] == "chess-mistake-coach"
+    assert health["started"] != TestClient(_app(tmp_path)).get("/api/health").json()["started"]
 
 
 def test_stop_from_this_computer_stops_the_server(tmp_path):

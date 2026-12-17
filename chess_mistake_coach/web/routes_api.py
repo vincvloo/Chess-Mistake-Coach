@@ -77,10 +77,13 @@ def _is_loopback(host: str | None) -> bool:
 
 
 @router.get("/health")
-def health():
+def health(request: Request):
     """Lets a second launch (e.g. double-clicking the shortcut again) see that
-    the app is already running and just open a window onto it."""
-    return {"app": "chess-mistake-coach"}
+    the app is already running and just open a window onto it. "started"
+    differs each time the app starts, so a page waiting through an update's
+    restart knows when the new copy is answering (it can be back within a
+    second, too fast to catch it gone)."""
+    return {"app": "chess-mistake-coach", "started": request.app.state.started}
 
 
 @router.post("/shutdown")

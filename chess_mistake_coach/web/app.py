@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import uuid
 from collections.abc import Iterable
 from contextlib import asynccontextmanager
 
@@ -49,6 +50,7 @@ def create_app(db_path: str, engine_path: str | None = None,
     # Populated lazily by the /api/update/check route -- a real git fetch,
     # so cached rather than re-run on every single home-page load.
     app.state.update_cache = {"checked_at": None, "result": None}
+    app.state.started = uuid.uuid4().hex[:12]
 
     from . import routes_api, routes_pages
     app.include_router(routes_pages.router)
