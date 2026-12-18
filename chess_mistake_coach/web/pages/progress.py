@@ -7,7 +7,7 @@ from fastapi.responses import HTMLResponse
 
 from ... import gamification
 from ...db import get_settings, open_db
-from ...html_export import dashboard_sections
+from ...html_export import dashboard_sections, with_practice
 from ...reports import (
     practice_stats,
     report_model,
@@ -28,6 +28,8 @@ def dashboard(request: Request, users: str = ""):
             return HTMLResponse("<p>No users selected.</p>", status_code=400)
         settings = get_settings(conn)
         data = request.app.state.dashboard_cache.get(conn, user_list)
+        if data["lists"]["users"]:
+            data = with_practice(conn, data)
     finally:
         conn.close()
 
