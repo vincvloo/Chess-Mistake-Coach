@@ -450,3 +450,32 @@ def test_a_page_on_another_site_cant_change_settings(live, db_path, browser):
         context.close()
     assert statuses == [403]
     assert _settings_email(db_path) == before
+
+
+def test_a_big_comparison_says_where_you_rank(tmp_path, page):
+    """More than three others: one sentence with your rank, the best and the
+    most, rather than a list of every player."""
+    conn = open_db(str(tmp_path / "five.db"))
+    players = ["ann", "ben", "cal", "dot", "eve"]  # more mistakes per game down the list
+    for u_i, user in enumerate(players):
+        for g_i in range(4):
+            url = f"https://example.test/{user}/{g_i}"
+            game = {"url": url, "username": user, "end_time": 1704067200 + g_i * 86400,
+                    "date": "2024-01-%02d" % (1 + g_i), "time_class": "blitz", "my_colour": "white",
+                    "my_rating": 1200, "opp_rating": 1200, "result": "win", "eco": "C50",
+                    "moves_played": 40, "opening_moves": 12, "middlegame_moves": 18,
+                    "endgame_moves": 10}
+            save_game(conn, game, [{
+                "game_url": url, "username": user, "date": game["date"], "end_time": game["end_time"],
+                "time_class": "blitz", "my_rating": 1200, "my_colour": "white", "move_number": 20,
+                "phase": "middlegame", "severity": "mistake", "cp_loss": 150,
+                "category": CATEGORIES[0], "played": "Ba6", "best": "Bb5", "clock_seconds": None,
+                "fen": FEN} for _ in range(u_i + 1)], depth=14)
+    out = tmp_path / "five.html"
+    export_html(conn, ["cal", "ann", "ben", "dot", "eve"], str(out))  # cal is "you"
+    conn.close()
+    page.goto(out.as_uri())
+    verdict = page.locator("#glance .verdict").inner_text()
+    assert verdict == ("You're 3rd of 5 for fewest mistakes per move: 7.5, against "
+                       "2.5 for ann (the best) and 12.5 for eve (the most).")
+    assert page.locator("#glance .pcard").first.locator(".name").inner_text().startswith("cal")

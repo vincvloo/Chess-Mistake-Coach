@@ -459,6 +459,10 @@ function colorFor(user) {
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
 function cap(s) { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); }
 function f1(v) { return v == null ? "–" : v.toFixed(1); }
 function pct(n, d) { return d ? Math.round(n / d * 100) : 0; }
@@ -1333,14 +1337,28 @@ function renderCompare(sel, me, users, cats) {
     return [u, { a, b, dir: directionOf(a, b, 0.1, DATA.meta.deltaEpsilon) }];
   }));
 
-  // The verdict: you against each of the others.
+  // The verdict: you against each of the others, or, with more than three
+  // of them, where you rank (a sentence naming seven players reads as noise).
   const parts = others.filter(o => rates[o] && rates[me] != null).map((o, i) => {
     const r = rates[me] / rates[o];
     const m = i === 0 ? "mistakes " : "";
     if (Math.abs(r - 1) < 0.1) return "about as many " + m + "as " + o;
     return Math.round(Math.abs(r - 1) * 100) + "% " + (r > 1 ? "more " : "fewer ") + m + "than " + o;
   });
-  const headline = parts.length ? "You make " + parts.slice(0, 3).join(", and ") + "." : "No mistakes to compare under these filters.";
+  let headline = parts.length ? "You make " + listWords(parts) + "." : "No mistakes to compare under these filters.";
+  const ranked = users.filter(u => rates[u] != null).sort((a, b) => rates[a] - rates[b]);
+  if (parts.length > 3 && ranked.includes(me)) {
+    const pos = ranked.indexOf(me) + 1, n = ranked.length;
+    const best = ranked[0] === me ? ranked[1] : ranked[0];
+    const worst = ranked[n - 1] === me ? ranked[n - 2] : ranked[n - 1];
+    const at = u => f1(rates[u]) + " for " + u;
+    headline = pos === 1
+      ? "You make the fewest mistakes of all " + n + " players: " + f1(rates[me]) + " per 100 moves, against " + at(best) + ", the next best."
+      : pos === n
+      ? "You make the most mistakes of the " + n + " players: " + f1(rates[me]) + " per 100 moves, against " + at(best) + ", the best."
+      : "You're " + ordinal(pos) + " of " + n + " for fewest mistakes per move: " + f1(rates[me]) + ", against " +
+        at(best) + " (the best) and " + at(worst) + " (the most).";
+  }
   const subs = [];
   const gaps = cats.map(c => {
     const mine = rateOf(sel, me, c);
@@ -1355,7 +1373,7 @@ function renderCompare(sel, me, users, cats) {
   if (myDir === "up" && others.every(o => trends[o].dir !== "up")) subs.push("You're the only one whose mistake rate went up lately.");
   if (myDir === "down" && others.every(o => trends[o].dir !== "down")) subs.push("You're the only one whose mistake rate is falling lately.");
 
-  const cards = users.map(u => {
+  const cards = [me, ...others].map(u => {  // your card first
     const t = trends[u];
     const tcs = tcsOf(sel, u);
     const first = Object.values((DATA.meta.dateEndpoints || {})[u] || {}).map(d => d.first).sort()[0];
