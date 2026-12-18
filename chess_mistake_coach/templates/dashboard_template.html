@@ -14,34 +14,58 @@
 * { box-sizing: border-box; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 body { margin: 0; background: var(--bg); color: var(--text);
-  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-header { padding: 20px 24px 4px; max-width: 1040px; margin: 0 auto; }
-h1 { font-size: 20px; margin: 0 0 2px; }
-.brand { font-size: 12.5px; color: var(--muted); text-decoration: none; }
-.meta { color: var(--muted); font-size: 12.5px; }
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+header { padding: 20px 24px 4px; max-width: 1120px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 2px; }
+.brand { font-size: 13px; color: var(--muted); text-decoration: none; }
+.meta { color: var(--muted); font-size: 13px; }
 @media (max-width: 560px) { header { padding: 14px 12px 4px; } }
 /*@end-shell*/
 /*@dash*/
 /* Colours come from the shared themes (theme.css): the app's layout loads
-   them, and the export puts them in this file's <head>. */
-.app { max-width: 1040px; margin: 0 auto; padding: 12px 24px 72px; display: flex;
-  flex-direction: column; gap: 16px; }
-.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
-h2 { font-size: 15px; margin: 0 0 8px; }
-h3 { font-size: 12.5px; margin: 14px 0 6px; color: var(--muted); font-weight: 600; }
-h3:first-child { margin-top: 0; }
-.note, .emptynote { font-size: 12px; color: var(--muted); margin-top: 6px; }
-.callout { font-size: 13px; margin-top: 10px; padding: 8px 10px; border-radius: 8px;
-  background: var(--accent-soft); }
+   them, and the export puts them in this file's <head>. The page tells a
+   story: one player gets "am I improving?", "work on these", "where it
+   happens", then every kind of mistake; several players get a comparison,
+   a scouting report on each, then the details side by side. */
+.app { max-width: 1120px; margin: 0 auto; padding: 12px 24px 72px; display: flex;
+  flex-direction: column; gap: 20px; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; }
+.app h2 { font-size: 19px; margin: 0; line-height: 1.3; }
+.app h3 { font-size: 16px; margin: 0; line-height: 1.35; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sechead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.sechead .note { margin: 0; }
+.note, .emptynote { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.verdict { font-size: 23px; line-height: 1.35; font-weight: 700; margin: 6px 0 0; max-width: 860px; }
+.subverdict { margin: 8px 0 0; color: var(--muted); max-width: 820px; }
+.subverdict b { color: var(--text); }
+.up { color: var(--danger); } .down { color: var(--good); } .flat { color: var(--muted); }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.grid.wide { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tile { border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+.tile .lbl { font-size: 13px; color: var(--muted); }
+.tile .val { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.bignum { font-size: 30px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.tile .chg { font-size: 13.5px; font-weight: 600; }
+.tile .sub { font-size: 13px; color: var(--muted); }
+.tiles { margin-top: 16px; }
+.btn, .btn2 { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 8px;
+  font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn { background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); }
+.btn2 { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+.btn2:hover { border-color: var(--accent); }
+.linkbtn { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; font-size: 13px; padding: 0; text-decoration: underline; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: auto; }
+.actions a:not(.btn) { font-size: 13.5px; color: var(--muted); }
 
 /* ---- filter bar: one row of dropdown chips ---- */
 .filterbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.filterbar .flabel { font-size: 12px; color: var(--muted); margin-right: 2px; }
+.filterbar .flabel { font-size: 13px; color: var(--muted); margin-right: 2px; }
 details.fchip { position: relative; }
-details.fchip > summary { list-style: none; cursor: pointer; padding: 5px 12px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--panel); font-size: 12.5px; white-space: nowrap; }
+details.fchip > summary { list-style: none; cursor: pointer; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--panel); font-size: 13px; white-space: nowrap; }
 details.fchip > summary::-webkit-details-marker { display: none; }
 details.fchip > summary::after { content: " \25BE"; color: var(--muted); }
 details.fchip > summary .fval { color: var(--muted); }
@@ -52,92 +76,112 @@ details.fchip[open] > summary { border-color: var(--accent); }
   max-width: min(340px, 90vw); background: var(--panel); border: 1px solid var(--border);
   border-radius: 10px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
 .grouplinks { display: flex; gap: 10px; }
-.grouplinks button, .linkbtn { background: none; border: none; color: var(--accent); cursor: pointer;
-  font: inherit; font-size: 12px; padding: 0; }
+.grouplinks button { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; font-size: 12.5px; padding: 0; }
 .chklist { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-height: 260px; overflow-y: auto; }
-label.chk { display: flex; align-items: center; gap: 7px; font-size: 12.5px; cursor: pointer; }
+label.chk { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; }
 label.chk input { accent-color: var(--accent); }
 
-/* ---- at a glance ---- */
-.glance { display: grid; grid-template-columns: 200px 1fr; gap: 18px; }
-@media (max-width: 640px) { .glance { grid-template-columns: 1fr; } }
-.glance + .glance { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
-.bignum { font-size: 38px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.biglabel { font-size: 12px; color: var(--muted); }
-.trendline { font-size: 13px; margin-top: 10px; font-variant-numeric: tabular-nums; }
-.better { color: var(--good); } .worse { color: var(--mistake); } .flat { color: var(--muted); }
-.problems { list-style: none; margin: 0; padding: 0; }
-.problems li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: baseline;
-  padding: 7px 0; border-bottom: 1px solid var(--border); }
-.problems li:last-child { border-bottom: none; }
-.problems .rank { color: var(--muted); font-weight: 700; }
-.problems .why { font-size: 12px; color: var(--muted); }
-.facts { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; padding-left: 18px; }
-.facts li { margin: 2px 0; }
-.facts b { color: var(--text); font-weight: 600; }
-@media (max-width: 560px) {
-  .app { padding: 10px 10px 72px; }
-  .panel { padding: 14px 12px; }
-  .problems li { grid-template-columns: 22px 1fr; }
-  .problems li > .train, .problems li > span:last-child:empty { grid-column: 2; }
-}
-
-/* ---- bars ---- */
-.barrow { display: grid; grid-template-columns: minmax(110px, 230px) 1fr 52px auto; gap: 10px;
-  align-items: center; margin: 5px 0; }
-.barrow.compact { grid-template-columns: minmax(80px, 150px) 1fr 52px auto; }
-.barlabel { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.barlabel small { color: var(--muted); }
-.bartrack { background: var(--track); border-radius: 5px; height: 10px; overflow: hidden; }
-.barfill { background: var(--accent); height: 100%; border-radius: 5px; transition: width .15s; }
-.barvalue { font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; }
-.baraside { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.train { display: inline-flex; gap: 10px; }
-.train a { color: var(--accent); text-decoration: none; font-size: 12px; white-space: nowrap; }
-.train a:hover { text-decoration: underline; }
-.barhead { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em;
-  margin: 12px 0 2px; }
-.barhead:first-child { margin-top: 0; }
-@media (max-width: 560px) {
-  .barrow, .barrow.compact { grid-template-columns: 1fr 52px; }
-  .barrow .bartrack { grid-column: 1 / -1; grid-row: 2; }
-  .barrow .baraside { grid-column: 1 / -1; }
-}
-
-/* ---- tables (several players) ---- */
-.tablewrap { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
-th, td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
-th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--panel); }
-thead th { color: var(--muted); font-weight: 600; }
-tr.total-row td { font-weight: 700; border-bottom: 2px solid var(--border); }
-td.maxcell { background: var(--max-cell); border-radius: 4px; }
-
-/* ---- trend ---- */
-.trendhead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
-.seg button { background: var(--panel); color: var(--text); border: none; padding: 4px 12px;
-  font: inherit; font-size: 12.5px; cursor: pointer; }
-.seg button.active { background: var(--accent); color: var(--on-accent); }
-.seg button + button { border-left: 1px solid var(--border); }
-.trendwrap { overflow-x: auto; }
-.legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 10px; font-size: 12px; color: var(--muted); }
-.legend .item { display: flex; align-items: center; gap: 5px; }
-.legend .swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-.warn-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
-.warn-note .ring { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-  border: 1.5px solid var(--muted); vertical-align: middle; margin: 0 3px; }
-svg.trend text { fill: var(--muted); font-size: 10.5px; }
+/* ---- trend chart ---- */
+svg.trend { width: 100%; height: auto; display: block; margin-top: 12px; }
+svg.trend text { fill: var(--muted); font-size: 11px; }
 svg.trend .gridline { stroke: var(--border); stroke-width: 1; }
-svg.trend .empty { fill: var(--muted); font-size: 12.5px; }
-.deltarow { display: grid; grid-template-columns: 50px 12px 50px 54px 1fr; gap: 6px;
-  align-items: center; font-size: 12.5px; margin: 3px 0; font-variant-numeric: tabular-nums; }
-.deltaworse { color: var(--mistake); } .deltabetter { color: var(--good); } .deltaflat { color: var(--muted); }
-.refrow { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 6px; }
-select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border);
-  background: var(--panel); color: var(--text); }
-#gaps ul { margin: 6px 0 0; padding-left: 18px; }
-#gaps li { margin: 3px 0; }
+svg.trend .avgline { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; }
+svg.trend .band { fill: var(--danger-soft); opacity: .6; }
+svg.trend .bandlabel { fill: var(--danger); font-weight: 600; }
+svg.trend .val { fill: var(--text); font-weight: 700; font-size: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--border); font-size: 13px; }
+.dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; flex: none; }
+
+/* ---- work on these: cards with a position ---- */
+.rank { flex: none; width: 28px; height: 28px; border-radius: 999px; background: var(--accent); color: var(--on-accent);
+  font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+.cardhead { display: flex; gap: 12px; align-items: flex-start; }
+.cardhead .stats { font-size: 13.5px; color: var(--muted); }
+.pill { align-self: flex-start; font-size: 13.5px; font-weight: 600; padding: 5px 10px; border-radius: 8px; }
+.pill.up { background: var(--danger-soft); }
+.pill.down { background: var(--good-soft); }
+.pill.flat { background: var(--accent-soft); }
+.miniboard { position: relative; border-radius: 6px; overflow: hidden; }
+.mbgrid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); aspect-ratio: 1; }
+.sq { position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+.sq.l { background: var(--board-light); } .sq.d { background: var(--board-dark); }
+.sq.played { box-shadow: inset 0 0 0 999px rgba(194, 58, 47, .28); }
+.sq.best { box-shadow: inset 0 0 0 999px rgba(39, 115, 70, .28); }
+.sq img { width: 90%; height: 90%; position: relative; }
+.sq .cf, .sq .cr { position: absolute; font-size: 9px; font-weight: 600; line-height: 1; }
+.sq .cf { left: 3px; bottom: 2px; } .sq .cr { right: 3px; top: 2px; }
+.sq.l .cf, .sq.l .cr { color: var(--board-dark); } .sq.d .cf, .sq.d .cr { color: var(--board-light); }
+.miniboard svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.miniboard line { fill: none; opacity: .85; }
+.miniboard polygon { stroke: none; opacity: .85; }
+line.arr-played { stroke: var(--mistake); } polygon.arr-played { fill: var(--mistake); }
+line.arr-best { stroke: var(--good); } polygon.arr-best { fill: var(--good); }
+.movelines { font-size: 13.5px; line-height: 1.6; }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.prog .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.prog .track { height: 6px; border-radius: 4px; background: var(--track); margin-top: 4px; overflow: hidden; }
+.prog .fill { height: 100%; background: var(--good); }
+
+/* ---- bars (where it happens, side by side) ---- */
+.barrow { display: grid; grid-template-columns: minmax(80px, 110px) 1fr 40px; gap: 8px; align-items: center; margin: 5px 0; }
+.barlabel { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bartrack { background: var(--track); border-radius: 4px; height: 8px; overflow: hidden; }
+.barfill { background: var(--muted); height: 100%; border-radius: 4px; transition: width .15s; }
+.barfill.hot { background: var(--mistake); }
+.barvalue { font-size: 13px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.barhead { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+.barhead:first-child { margin-top: 0; }
+.situ .verdictline { font-size: 15px; font-weight: 700; line-height: 1.4; }
+
+/* ---- every kind of mistake ---- */
+.tablewrap { overflow-x: auto; }
+table.kinds { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 600px; font-size: 14px; }
+table.kinds th, table.kinds td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+table.kinds thead th { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+table.kinds tbody tr:last-child th, table.kinds tbody tr:last-child td { border-bottom: 0; }
+table.kinds tbody th { font-weight: 600; }
+.inbar { display: flex; align-items: center; gap: 8px; }
+.inbar .bartrack { flex: 1; }
+.inbar span:last-child { width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---- comparison ---- */
+.pcard { border: 1px solid var(--border); border-top-width: 4px; border-radius: 10px; padding: 12px 16px; }
+.pcard .name { font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.youtag { font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); }
+.pcard .line { font-size: 13px; color: var(--muted); }
+.fair { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; background: var(--accent-soft);
+  border-radius: 10px; padding: 12px 16px; font-size: 14px; margin-top: 16px; }
+.fair span { flex: 1 1 380px; }
+.expect { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+ol.tips { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+ol.tips li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; }
+ol.tips .rank { width: 24px; height: 24px; font-size: 13px; }
+ol.tips .why { font-size: 13.5px; color: var(--muted); }
+.cardfoot { font-size: 13.5px; border-top: 1px solid var(--border); padding-top: 12px; }
+.insight .big { font-size: 28px; font-weight: 700; line-height: 1.2; }
+.insight .what { font-weight: 700; }
+.insight .why { font-size: 13.5px; color: var(--muted); }
+.dotrow { display: grid; grid-template-columns: minmax(160px, 2fr) minmax(180px, 3fr) 120px; gap: 16px; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--border); }
+.dotrow:last-child { border-bottom: 0; }
+.dotrow .k { font-weight: 600; font-size: 14px; }
+.dottrack { position: relative; height: 22px; }
+.dottrack .line { position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--track); }
+.dottrack .span { position: absolute; top: 10px; height: 2px; background: var(--mistake); opacity: .45; }
+.dottrack .pt { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 999px;
+  border: 2px solid var(--panel); }
+.dottrack .pt.me { top: 2px; width: 18px; height: 18px; margin-left: -9px; z-index: 1; }
+.dotrow .gap { text-align: right; font-size: 13.5px; }
+.dotrow .gap div { font-size: 12px; color: var(--muted); }
+@media (max-width: 640px) {
+  .app { padding: 10px 10px 72px; }
+  .panel { padding: 16px 14px; }
+  .verdict { font-size: 20px; }
+  .dotrow { grid-template-columns: 1fr 90px; }
+  .dotrow .dottrack { grid-column: 1 / -1; grid-row: 2; }
+}
 /*@end-dash*/
 </style>
 </head>
@@ -179,62 +223,69 @@ select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid 
     <button type="button" class="linkbtn" id="resetFilters" style="display:none">Reset filters</button>
   </div>
 
-  <div class="panel">
-    <h2>At a glance</h2>
-    <div id="glance"></div>
-  </div>
+  <!-- One player: "Am I improving?"  Several: "How you compare". -->
+  <section class="panel" id="glance" aria-labelledby="glanceTitle"></section>
 
-  <div class="panel">
-    <h2>Your mistakes by type</h2>
-    <div class="note" style="margin:-4px 0 8px">Errors per 100 of your moves, worst first.</div>
-    <div id="typeList"></div>
-  </div>
-
-  <div class="panel">
-    <div class="trendhead">
-      <h2 style="margin:0">Over time</h2>
-      <div class="seg" id="granularity">
-        <button data-g="month" class="active">Month</button>
-        <button data-g="quarter">3 Months</button>
-        <button data-g="half">6 Months</button>
-        <button data-g="year">Year</button>
-      </div>
+  <section id="focusPanel" class="single-only" aria-labelledby="focusTitle">
+    <div class="sechead">
+      <h2 id="focusTitle">Work on these three</h2>
+      <span class="note" id="focusNote"></span>
     </div>
+    <div class="grid wide" id="focus" style="margin-top:12px"></div>
+  </section>
+
+  <section id="scoutPanel" class="compare-only" aria-labelledby="scoutTitle">
+    <div class="sechead">
+      <h2 id="scoutTitle">How to play against them</h2>
+      <span class="note">Based on their analysed games, not only games against you</span>
+    </div>
+    <div class="grid wide" id="scouting" style="margin-top:12px"></div>
+  </section>
+
+  <section class="panel compare-only" id="youPanel" aria-labelledby="youTitle">
+    <h2 id="youTitle">What the comparison says about you</h2>
+    <div class="grid" id="youInsights" style="margin-top:14px"></div>
+  </section>
+
+  <section class="panel compare-only" id="trendPanel" aria-labelledby="trendTitle">
+    <h2 id="trendTitle">Your last games side by side</h2>
+    <p class="note" id="trendNote"></p>
+    <svg id="trendChart" class="trend" role="img"></svg>
     <div class="legend" id="trendLegend"></div>
-    <div class="trendwrap"><svg id="trendChart" class="trend"></svg></div>
-    <div class="warn-note" id="trendWarnNote"></div>
-    <div id="halfDeltas"></div>
-  </div>
+  </section>
 
-  <div class="pair">
-    <div class="panel">
-      <h2>By game phase</h2>
-      <div id="phaseBars"></div>
+  <section class="panel compare-only" id="gapsPanel" aria-labelledby="gapsTitle">
+    <div class="sechead">
+      <h2 id="gapsTitle">Where you differ most</h2>
+      <span class="note">Per 100 moves, sorted by how far you are behind the best of the group</span>
     </div>
-    <div class="panel">
-      <h2>Under time pressure</h2>
-      <div id="clockBars"></div>
-      <div id="clockNotes"></div>
+    <div id="gaps" style="margin-top:8px"></div>
+    <div class="actions" id="gapsActions" style="margin-top:12px"></div>
+  </section>
+
+  <section id="wherePanel" aria-labelledby="whereTitle">
+    <h2 id="whereTitle">Where your mistakes happen</h2>
+    <div class="grid" style="margin-top:12px">
+      <div class="card situ"><div class="eyebrow">Game phase</div><div class="verdictline" id="phaseVerdict"></div><div id="phaseBars"></div></div>
+      <div class="card situ"><div class="eyebrow">Time control</div><div class="verdictline" id="tcVerdict"></div><div id="tcBars"></div></div>
+      <div class="card situ"><div class="eyebrow">Your clock</div><div class="verdictline" id="clockVerdict"></div><div id="clockBars"></div><div id="clockNotes"></div></div>
+      <div class="card situ"><div class="eyebrow">Colour</div><div class="verdictline" id="colourVerdict"></div><div id="colourBars"></div></div>
     </div>
-  </div>
+    <div class="note">Mistakes per 100 moves. The clock counts the time you had left when you moved.</div>
+  </section>
 
-  <div class="panel">
-    <h2>By colour and time control</h2>
-    <div id="colourTc"></div>
-  </div>
+  <section class="panel single-only" id="typesPanel" aria-labelledby="typesTitle">
+    <div class="sechead">
+      <h2 id="typesTitle">Every kind of mistake</h2>
+      <span class="note" id="typesNote"></span>
+    </div>
+    <div id="typeList" style="margin-top:8px"></div>
+  </section>
 
-  <div class="panel">
-    <h2>Openings you play often</h2>
+  <section class="panel" id="openingsPanel" aria-labelledby="openingsTitle">
+    <h2 id="openingsTitle">Openings you play often</h2>
     <div id="openings"></div>
-  </div>
-
-  <div class="panel" id="gapsPanel">
-    <h2>Biggest gaps</h2>
-    <div class="refrow">reference player
-      <select id="refSelect"></select>
-    </div>
-    <div id="gaps"></div>
-  </div>
+  </section>
 </div>
 <!--@end-dash-body-->
 <!--@dash-script-->
@@ -275,6 +326,7 @@ function rowsMatching(table, sel) {
 
 function sumFacts(table, sel, measureIndex) {
   measureIndex = measureIndex || 0;
+  if (!table) return 0;
   const dims = table.dims;
   let total = 0;
   outer:
@@ -289,8 +341,8 @@ function sumFacts(table, sel, measureIndex) {
 }
 
 // Sums `table`, grouped by one dimension not otherwise restricted by
-// `sel` (e.g. moveBucket, clockBucket, colour, eco, month). Returns an
-// array indexed the same as `groupList`.
+// `sel` (e.g. clockBucket, colour, eco, month). Returns an array indexed
+// the same as `groupList`.
 function groupFacts(table, sel, groupDim, groupList, measureIndex) {
   measureIndex = measureIndex || 0;
   const dims = table.dims;
@@ -319,29 +371,106 @@ function movesFor(sel) {
   }
   return sumFacts(DATA.movesFacts, sel);
 }
+
+// ---- recent games, in order ---------------------------------------------
+// Each player's last games (DATA.recentGames, oldest first) under the
+// current filters: the moves and mistakes of each game, mistakes also per
+// kind. Trends compare the last games with the ones before, so a player who
+// plays little still gets a trend (calendar months would give 2 points).
+function recentFor(sel, user) {
+  const ui = DATA.lists.users.indexOf(user);
+  const table = DATA.recentGames || { data: [] };
+  const allPhases = sel.phase.size === DATA.lists.phases.length;
+  const at = new Map(), out = [];
+  table.data.forEach((r, i) => {
+    if (r[0] !== ui || !sel.tc.has(r[1])) return;
+    let moves = r[2];
+    if (!allPhases) {
+      moves = 0;
+      DATA.lists.phases.forEach((p, pi) => { if (sel.phase.has(pi)) moves += r[3 + pi]; });
+    }
+    at.set(i, out.length);
+    out.push({ moves, errors: 0, byCat: {} });
+  });
+  for (const e of DATA.recentErrors || []) {
+    const j = at.get(e[0]);
+    if (j === undefined || !sel.phase.has(e[1]) || !sel.severity.has(e[2]) || !sel.category.has(e[3])) continue;
+    out[j].errors++;
+    out[j].byCat[e[3]] = (out[j].byCat[e[3]] || 0) + 1;
+  }
+  return out;
+}
+
+function rateOfGames(games, catIdx) {
+  const moves = games.reduce((s, g) => s + g.moves, 0);
+  if (!moves) return null;
+  const n = games.reduce((s, g) => s + (catIdx == null ? g.errors : (g.byCat[catIdx] || 0)), 0);
+  return n / moves * 100;
+}
+
+// The last k games against the k before (k up to 20, at least 5).
+function windowsOf(games) {
+  const k = Math.min(20, Math.floor(games.length / 2));
+  if (k < 5) return null;
+  return { k, before: games.slice(-2 * k, -k), recent: games.slice(-k) };
+}
+
+// "up" (more mistakes), "down" or "flat". A change smaller than `share` of
+// the earlier rate (or than `floor`) is noise.
+function directionOf(a, b, share, floor) {
+  if (a == null || b == null) return null;
+  const tol = Math.max(floor, share * a);
+  return b - a > tol ? "up" : a - b > tol ? "down" : "flat";
+}
+
+// Up to `max` groups of `size` games, oldest first, counted back from the
+// newest game (so the last point is always your latest games).
+function groupsOf(games, size, max) {
+  const n = Math.min(max, Math.floor(games.length / size));
+  const out = [];
+  for (let i = n; i >= 1; i--) {
+    out.push(rateOfGames(games.slice(games.length - i * size, games.length - (i - 1) * size)));
+  }
+  return out;
+}
 </script>
 <script id="ui">
 // Served by the app (http) or opened as an exported file (file://): links
 // into the app only make sense in the first case.
 const SERVED = location.protocol.indexOf("http") === 0;
+const YOU = DATA.meta.you || DATA.lists.users[0];
 const state = {
   users: new Set(DATA.lists.users),
   phases: new Set(DATA.lists.phases),
   timeClasses: new Set(DATA.lists.timeClasses),
   severities: new Set(DATA.meta.defaultSeverities),
   categories: new Set(DATA.lists.categories),
-  ref: DATA.lists.users[0],
-  granularity: "month",
+  showAllKinds: false,
 };
 
-const PALETTE = ["#3f6fd6", "#e08a3f", "#3fa66f", "#c1507a", "#8a63d6", "#c9a227", "#3fb6c9", "#a25a3f"];
+// You are drawn in the text colour; everyone else gets a colour of their own.
+const OTHER_COLOURS = ["#2F6DB5", "#C46A0E", "#7A4FB5", "#2A8C8C", "#B5477A", "#6B7A1F", "#8C5A2B"];
 function colorFor(user) {
-  const idx = DATA.lists.users.indexOf(user);
-  return PALETTE[idx % PALETTE.length];
+  if (user === YOU) return "var(--text)";
+  const others = DATA.lists.users.filter(u => u !== YOU);
+  return OTHER_COLOURS[others.indexOf(user) % OTHER_COLOURS.length];
 }
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function cap(s) { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); }
+function f1(v) { return v == null ? "–" : v.toFixed(1); }
+function pct(n, d) { return d ? Math.round(n / d * 100) : 0; }
+function listWords(items) {
+  if (items.length <= 1) return items.join("");
+  return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+}
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function shortDate(iso) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  return d + " " + MONTHS[m - 1] + " " + y;
 }
 
 // "2026-09-11T19:57:02+00:00" -> "2d ago". Used only for display -- filter
@@ -504,89 +633,29 @@ function totalRate(sel, user) {
   return sumFacts(DATA.countFacts, uSel) / m * 100;
 }
 
-function severityWords() {
-  const s = DATA.lists.severities.filter(x => state.severities.has(x));
-  if (!s.length) return "errors";
-  if (s.length === DATA.lists.severities.length) return "errors of any size";
-  return s.map(x => x + "s").join(" + ");
+function games(sel) {
+  return sumFacts(DATA.gamesFacts, sel, 0);
 }
 
-// Practice your own positions of this type; puzzles on the matching theme(s).
-// Only meaningful inside the app, and pointed at one player.
-function trainingLinks(user, category) {
-  if (!SERVED || !user || DATA.meta.demo) return "";
-  const links = ['<a href="/practice?users=' + encodeURIComponent(user) + "&category=" +
-    encodeURIComponent(category) + '">Practice these</a>'];
-  const themes = (DATA.meta.trainingThemes || {})[category];
-  if (themes && themes.length) {
-    links.push('<a href="/puzzles?users=' + encodeURIComponent(user) + "&" +
-      themes.map(t => "themes=" + encodeURIComponent(t)).join("&") + '">Puzzles on this</a>');
-  }
-  return '<span class="train">' + links.join("") + "</span>";
-}
-
-// ---- generic bars ----------------------------------------------------------------
-// rows: [{label, value (or null), aside (html), color}]. One scale per call.
-function barRowsHtml(rows, compact) {
-  const max = Math.max(1e-9, ...rows.map(r => r.value || 0));
-  return rows.map(r => {
-    const w = r.value == null ? 0 : r.value / max * 100;
-    return '<div class="barrow' + (compact ? " compact" : "") + '">' +
-      '<div class="barlabel" title="' + esc(r.title || r.label) + '">' + (r.labelHtml || esc(r.label)) + "</div>" +
-      '<div class="bartrack"><div class="barfill" style="width:' + w + "%" +
-      (r.color ? ";background:" + r.color : "") + '"></div></div>' +
-      '<div class="barvalue">' + (r.value == null ? "&ndash;" : r.value.toFixed(1)) + "</div>" +
-      '<div class="baraside">' + (r.aside || "") + "</div></div>";
-  }).join("");
-}
-
-// Same rows for every selected player: one bar each, grouped by row when
-// there are several players, coloured per player.
-function renderGroupedBars(elId, rowLabels, users, getValue, emptyText) {
-  const el = document.getElementById(elId);
-  let html = "";
-  if (users.length === 1) {
-    const rows = rowLabels.map((label, ri) => ({ label, value: getValue(users[0], ri) }))
-      .filter(r => r.value != null);
-    html = barRowsHtml(rows, true);
-  } else {
-    const all = rowLabels.map((label, ri) => users.map(u => ({ u, v: getValue(u, ri) })));
-    const max = Math.max(1e-9, ...all.flat().map(x => x.v || 0));
-    rowLabels.forEach((label, ri) => {
-      const vals = all[ri].filter(x => x.v != null);
-      if (!vals.length) return;
-      html += '<div class="barhead">' + esc(label) + "</div>";
-      html += vals.map(x => {
-        const w = x.v / max * 100;
-        return '<div class="barrow compact"><div class="barlabel">' + esc(x.u) + '</div>' +
-          '<div class="bartrack"><div class="barfill" style="width:' + w + "%;background:" + colorFor(x.u) +
-          '"></div></div><div class="barvalue">' + x.v.toFixed(1) + '</div><div class="baraside"></div></div>';
-      }).join("");
-    });
-  }
-  el.innerHTML = html || '<div class="emptynote">' + (emptyText || "No data for the current filters.") + "</div>";
-}
-
-// ---- at a glance -------------------------------------------------------------------
-// Recent direction: the last k months you played vs the k before them
-// (k up to 3), comparing months that have games, not calendar months.
-function recentDirection(sel, user) {
+// Time controls this player has games in under the filters, most played first.
+function tcsOf(sel, user) {
   const uSel = userSel(sel, user);
-  const months = DATA.lists.months;
-  const moves = groupFacts(DATA.movesFacts, uSel, "month", months);
-  const counts = groupFacts(DATA.countFacts, uSel, "month", months);
-  const played = months.map((m, i) => i).filter(i => moves[i] > 0);
-  const k = Math.min(3, Math.floor(played.length / 2));
-  if (k < 1) return null;
-  const recent = played.slice(-k), before = played.slice(-2 * k, -k);
-  const rate = idxs => {
-    const mv = idxs.reduce((s, i) => s + moves[i], 0);
-    return mv ? idxs.reduce((s, i) => s + counts[i], 0) / mv * 100 : null;
-  };
-  const a = rate(before), b = rate(recent);
-  if (a == null || b == null) return null;
-  const span = idxs => months[idxs[0]] + (idxs.length > 1 ? " to " + months[idxs[idxs.length - 1]] : "");
-  return { before: a, recent: b, k, beforeLabel: span(before), recentLabel: span(recent) };
+  return DATA.lists.timeClasses.map((tc, i) => ({ tc, i, games: uSel.tc.has(i) ? games(withOverride(uSel, { tc: new Set([i]) })) : 0 }))
+    .filter(x => x.games > 0).sort((a, b) => b.games - a.games);
+}
+
+function ratingOf(user, tc) {
+  const r = ((DATA.meta.ratingEndpoints || {})[user] || {})[tc];
+  return r || null;
+}
+
+// How games ended (resultFacts), under the time-control filter.
+function resultsOf(sel, user) {
+  const uSel = userSel(sel, user);
+  const g = sumFacts(DATA.resultFacts, uSel, 0), w = sumFacts(DATA.resultFacts, uSel, 1),
+    d = sumFacts(DATA.resultFacts, uSel, 2);
+  return { games: g, losses: g - w - d, lostTime: sumFacts(DATA.resultFacts, uSel, 3),
+    lostMated: sumFacts(DATA.resultFacts, uSel, 4) };
 }
 
 function phaseRates(sel, user) {
@@ -606,312 +675,362 @@ function clockRates(sel, user) {
   return DATA.lists.clockBuckets.map((b, i) => moves[i] ? { rate: errs[i] / moves[i] * 100, moves: moves[i] } : null);
 }
 
-function renderGlance(sel, users, cats) {
-  const el = document.getElementById("glance");
-  if (!users.length) { el.innerHTML = '<div class="emptynote">Pick at least one player.</div>'; return; }
-  el.innerHTML = users.map(user => {
-    const total = totalRate(sel, user);
-    const moves = movesFor(userSel(sel, user));
-    let left = '<div><div class="bignum">' + (total == null ? "&ndash;" : total.toFixed(1)) + "</div>" +
-      '<div class="biglabel">' + esc(severityWords()) + " per 100 moves" +
-      (users.length > 1 ? " &middot; <b>" + esc(user) + "</b>" : "") + "</div>" +
-      '<div class="biglabel">' + moves.toLocaleString() + " moves analysed</div>";
-    const dir = recentDirection(sel, user);
-    if (dir) {
-      const d = dir.recent - dir.before;
-      const cls = d < -DATA.meta.deltaEpsilon ? "better" : d > DATA.meta.deltaEpsilon ? "worse" : "flat";
-      const word = cls === "better" ? "Improving" : cls === "worse" ? "Getting worse" : "Steady";
-      left += '<div class="trendline"><b class="' + cls + '">' + word + "</b>: " +
-        dir.before.toFixed(1) + " &rarr; " + dir.recent.toFixed(1) +
-        '<div class="biglabel">' + esc(dir.recentLabel) + " vs " + esc(dir.beforeLabel) + "</div></div>";
-    }
-    left += "</div>";
+function tcRates(sel, user) {
+  const uSel = userSel(sel, user);
+  return DATA.lists.timeClasses.map((tc, i) => {
+    if (!uSel.tc.has(i)) return null;
+    const ts = withOverride(uSel, { tc: new Set([i]) });
+    const mv = movesFor(ts);
+    return mv ? sumFacts(DATA.countFacts, ts) / mv * 100 : null;
+  });
+}
 
-    const errors = sumFacts(DATA.countFacts, userSel(sel, user));
-    const top = cats.map(c => ({ c, n: countFor(sel, user, c) }))
-      .filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 3);
-    let right = "<div>";
-    if (top.length) {
-      right += '<h3>Your biggest problems</h3><ol class="problems">' + top.map((x, i) =>
-        '<li><span class="rank">' + (i + 1) + "</span><span>" + esc(x.c) +
-        '<div class="why">' + (moves ? (x.n / moves * 100).toFixed(1) + " per 100 moves &middot; " : "") +
-        Math.round(x.n / errors * 100) + "% of your errors</div></span>" +
-        (users.length === 1 ? trainingLinks(user, x.c) : "<span></span>") + "</li>").join("") + "</ol>";
-    } else {
-      right += '<div class="emptynote">No errors under the current filters.</div>';
-    }
+function colourRates(sel, user) {
+  const uSel = userSel(sel, user);
+  return DATA.lists.colours.map((c, ci) => {
+    const cs = withOverride(uSel, { colour: new Set([ci]) });
+    const mv = sumFacts(DATA.colourMovesFacts, cs);
+    return mv ? sumFacts(DATA.colourCountFacts, cs) / mv * 100 : null;
+  });
+}
 
-    const facts = [];
-    const pr = phaseRates(sel, user);
-    const withPhase = DATA.lists.phases.map((p, i) => ({ p, r: pr[i] })).filter(x => x.r != null);
-    if (withPhase.length > 1) {
-      const worst = withPhase.reduce((a, b) => (b.r > a.r ? b : a));
-      facts.push("Most errors in the <b>" + esc(worst.p) + "</b> (" + worst.r.toFixed(1) + " per 100 moves).");
+// Practise your own positions of this kind; puzzles on the matching theme(s).
+// Only meaningful inside the app, and pointed at one player.
+function trainingLinks(user, category, big) {
+  if (!SERVED || !user || DATA.meta.demo) return "";
+  const links = ['<a' + (big ? ' class="btn"' : "") + ' href="/practice?users=' + encodeURIComponent(user) + "&category=" +
+    encodeURIComponent(category) + '">Practise these</a>'];
+  const themes = (DATA.meta.trainingThemes || {})[category];
+  if (themes && themes.length) {
+    links.push('<a href="/puzzles?users=' + encodeURIComponent(user) + "&" +
+      themes.map(t => "themes=" + encodeURIComponent(t)).join("&") + '">Puzzles on this</a>');
+  }
+  return links.join(big ? "" : " · ");
+}
+
+function practiceOf(user, category) {
+  const p = ((DATA.practice || {})[user] || {})[category];
+  return p ? { mastered: p[0], total: p[1] } : null;
+}
+
+// ---- bars ------------------------------------------------------------------------
+// One player: rows of [label, value], the worst one in red.
+function barRowsHtml(rows) {
+  const vals = rows.filter(r => r.value != null).map(r => r.value);
+  const max = Math.max(1e-9, ...vals);
+  const hot = vals.length > 1 ? Math.max(...vals) : null;
+  return rows.filter(r => r.value != null).map(r =>
+    '<div class="barrow"><div class="barlabel" title="' + esc(r.label) + '">' + esc(cap(r.label)) + "</div>" +
+    '<div class="bartrack"><div class="barfill' + (r.value === hot ? " hot" : "") + '" style="width:' + (r.value / max * 100) + '%"></div></div>' +
+    '<div class="barvalue">' + f1(r.value) + "</div></div>").join("");
+}
+
+// Several players: one bar each under every row, coloured per player.
+function groupedBarsHtml(labels, users, valueOf) {
+  const all = labels.map((l, ri) => users.map(u => ({ u, v: valueOf(u, ri) })));
+  const max = Math.max(1e-9, ...all.flat().map(x => x.v || 0));
+  let html = "";
+  labels.forEach((label, ri) => {
+    const vals = all[ri].filter(x => x.v != null);
+    if (!vals.length) return;
+    html += '<div class="barhead">' + esc(cap(label)) + "</div>" + vals.map(x =>
+      '<div class="barrow"><div class="barlabel">' + esc(x.u) + '</div><div class="bartrack"><div class="barfill" style="width:' +
+      (x.v / max * 100) + "%;background:" + colorFor(x.u) + '"></div></div><div class="barvalue"' +
+      (x.u === YOU ? "" : ' style="font-weight:400"') + ">" + f1(x.v) + "</div></div>").join("");
+  });
+  return html;
+}
+
+function ratioWords(r) {
+  if (r >= 1.85 && r <= 2.15) return "twice";
+  if (r >= 2.85 && r <= 3.15) return "three times";
+  return r.toFixed(1) + "×";
+}
+
+// A sentence about one breakdown for one player: the worst and the best row.
+function spreadVerdict(labels, rates, what) {
+  const rows = labels.map((l, i) => ({ l, r: rates[i] })).filter(x => x.r != null && x.r > 0);
+  if (rows.length < 2) return "";
+  const worst = rows.reduce((a, b) => (b.r > a.r ? b : a));
+  const best = rows.reduce((a, b) => (b.r < a.r ? b : a));
+  const ratio = worst.r / best.r;
+  if (ratio < 1.15) return what.even;
+  return what.uneven(worst.l, best.l, ratioWords(ratio));
+}
+
+// ---- trend chart ---------------------------------------------------------------------
+// series: [{user, values (oldest first, aligned to the right), colour}]
+function drawTrend(series, opts) {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById(opts.id);
+  svg.innerHTML = "";
+  const cols = Math.max(0, ...series.map(s => s.values.length));
+  const vals = series.flatMap(s => s.values).filter(v => v != null);
+  if (cols < 2 || !vals.length) {
+    svg.setAttribute("viewBox", "0 0 720 60");
+    const t = document.createElementNS(svgNS, "text");
+    t.setAttribute("x", 0); t.setAttribute("y", 30);
+    t.textContent = "Not enough games under these filters yet: the chart needs at least 20.";
+    svg.appendChild(t);
+    svg.setAttribute("aria-label", t.textContent);
+    return;
+  }
+  const W = 760, H = 240, L = 56, R = opts.rightLabels ? 90 : 24, T = 26, B = 44;
+  let lo = Math.floor(Math.min(...vals) / 5) * 5, hi = Math.ceil(Math.max(...vals) / 5) * 5;
+  if (hi - lo < 10) { hi = lo + 10; }
+  const x = i => L + (cols === 1 ? 0 : i * (W - L - R) / (cols - 1));
+  const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const el = (name, attrs, text) => {
+    const n = document.createElementNS(svgNS, name);
+    Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+    if (text != null) n.textContent = text;
+    svg.appendChild(n);
+    return n;
+  };
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  if (opts.band && cols >= 4) {
+    el("rect", { x: x(cols - 2) - 20, y: T - 12, width: x(cols - 1) - x(cols - 2) + 40, height: H - T - B + 12, class: "band" });
+    el("text", { x: (x(cols - 2) + x(cols - 1)) / 2, y: T - 2, "text-anchor": "middle", class: "bandlabel" }, opts.band);
+  }
+  for (let v = lo; v <= hi; v += 5) {
+    el("line", { x1: L, x2: W - R + 10, y1: y(v), y2: y(v), class: "gridline" });
+    el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, v);
+  }
+  if (opts.average != null) {
+    el("line", { x1: x(0), x2: x(cols - 3), y1: y(opts.average), y2: y(opts.average), class: "avgline" });
+    el("text", { x: x(0) + 4, y: y(opts.average) + 15 }, "your earlier average, " + opts.average.toFixed(1));
+  }
+  opts.xLabels(cols).forEach((label, i) => {
+    if (label) el("text", { x: x(i), y: H - B + 20, "text-anchor": "middle" }, label);
+  });
+  el("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle" }, opts.xTitle);
+  series.forEach(s => {
+    const off = cols - s.values.length;
+    const pts = s.values.map((v, i) => v == null ? null : [x(i + off), y(v)]).filter(Boolean);
+    if (pts.length > 1) {
+      el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none",
+        style: "stroke:" + s.colour + ";stroke-width:" + (s.user === YOU ? 3 : 2.5) + ";stroke-linejoin:round" });
     }
-    const cr = clockRates(sel, user);
-    if (cr[0] && cr[2] && cr[0].moves >= 50 && cr[2].moves >= 50) {
-      const ratio = cr[0].rate / cr[2].rate;
-      if (ratio >= 1.15) {
-        facts.push("Under 30 seconds you make <b>" + ratio.toFixed(1) + "&times;</b> as many errors per move as with more than a minute left.");
-      } else if (ratio <= 0.87) {
-        facts.push("You actually play <b>more accurately</b> under 30 seconds than with more than a minute left.");
-      }
+    s.values.forEach((v, i) => {
+      if (v == null) return;
+      const last = i === s.values.length - 1;
+      const hot = opts.band && i >= s.values.length - 2;
+      el("circle", { cx: x(i + off), cy: y(v), r: last || hot ? 5 : 4,
+        style: hot ? "fill:var(--mistake)" : last ? "fill:" + s.colour : "fill:var(--panel);stroke:" + s.colour + ";stroke-width:2" });
+      if (hot) el("text", { x: x(i + off), y: y(v) - 10, "text-anchor": "middle", class: "val" }, v.toFixed(1));
+    });
+    if (opts.rightLabels) {
+      const v = s.values[s.values.length - 1];
+      if (v != null) el("text", { x: x(cols - 1) + 10, y: y(v) + 4, class: "val", style: "fill:" + s.colour },
+        (s.user === YOU ? "You " : "") + v.toFixed(1));
     }
-    if (facts.length) right += '<ul class="facts">' + facts.map(f => "<li>" + f + "</li>").join("") + "</ul>";
-    right += "</div>";
-    return '<div class="glance">' + left + right + "</div>";
+  });
+  svg.setAttribute("aria-label", opts.label + " " + series.map(s => s.user + ": " +
+    s.values.map(v => v == null ? "none" : v.toFixed(1)).join(", ")).join("; "));
+}
+
+function agoLabels(cols) {
+  return Array.from({ length: cols }, (_, i) => {
+    const back = cols - 1 - i;
+    if (back === 0) return "latest 10";
+    return (back * 10 + 1) + "–" + (back * 10 + 10);
+  });
+}
+
+// ---- the mini board ------------------------------------------------------------------------
+function arrowSvg(squares, flip, cls) {
+  const pt = sq => {
+    let fx = "abcdefgh".indexOf(sq[0]), ry = 8 - Number(sq[1]);
+    if (flip) { fx = 7 - fx; ry = 7 - ry; }
+    return [fx + 0.5, ry + 0.5];
+  };
+  const a = pt(squares[0]), b = pt(squares[1]);
+  const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len, hl = 0.42, hw = 0.26;
+  const bx = b[0] - ux * hl, by = b[1] - uy * hl;
+  const r = n => Math.round(n * 1000) / 1000;
+  return '<line class="' + cls + '" x1="' + r(a[0]) + '" y1="' + r(a[1]) + '" x2="' + r(bx) + '" y2="' + r(by) +
+    '" stroke-width="0.16" stroke-linecap="round"></line><polygon class="' + cls + '" points="' +
+    [b[0], b[1], bx - uy * hw, by + ux * hw, bx + uy * hw, by - ux * hw].map(r)
+      .reduce((s, n, i) => s + (i % 2 ? "," : (i ? " " : "")) + n, "") + '"></polygon>';
+}
+
+function boardHtml(ex) {
+  const pieces = (DATA.meta && DATA.meta.pieces) || {};
+  const grid = ex.fen.split(" ")[0].split("/").map(row => {
+    const out = [];
+    for (const ch of row) {
+      if (ch >= "1" && ch <= "8") for (let i = 0; i < Number(ch); i++) out.push("");
+      else out.push(ch);
+    }
+    return out;
+  });
+  const flip = ex.colour === "black";
+  const mark = {};
+  ex.playedSquares.forEach(s => { mark[s] = "played"; });
+  ex.bestSquares.forEach(s => { if (!mark[s]) mark[s] = "best"; });
+  let cells = "";
+  for (let y = 0; y < 8; y++) {
+    for (let x = 0; x < 8; x++) {
+      const ry = flip ? 7 - y : y, rx = flip ? 7 - x : x;
+      const name = "abcdefgh"[rx] + (8 - ry);
+      const pc = (grid[ry] || [])[rx] || "";
+      const key = pc ? (pc === pc.toUpperCase() ? "w" : "b") + pc.toUpperCase() : "";
+      cells += '<div class="sq ' + ((rx + ry) % 2 === 0 ? "l" : "d") + (mark[name] ? " " + mark[name] : "") + '">' +
+        (y === 7 ? '<span class="cf">' + "abcdefgh"[rx] + "</span>" : "") +
+        (x === 7 ? '<span class="cr">' + (8 - ry) + "</span>" : "") +
+        (key && pieces[key] ? '<img src="' + pieces[key] + '" alt="">' : "") + "</div>";
+    }
+  }
+  return '<div class="miniboard" role="img" aria-label="' + esc("Your position, " + ex.colour + " to move: you played " +
+    ex.played + ", better was " + ex.best + ".") + '"><div class="mbgrid">' + cells + '</div><svg viewBox="0 0 8 8" aria-hidden="true">' +
+    arrowSvg(ex.playedSquares, flip, "arr-played") + arrowSvg(ex.bestSquares, flip, "arr-best") + "</svg></div>";
+}
+
+function pawnsWords(cp) {
+  if (cp == null) return "";
+  if (cp >= 1000) return "a winning position";
+  const p = Math.round(cp / 50) / 2;
+  return "about " + (p < 1 ? "a pawn" : p === 1 ? "1 pawn" : p + " pawns");
+}
+
+// ======================================================================================
+// One player
+// ======================================================================================
+function renderSingle(sel, user, cats) {
+  const glance = document.getElementById("glance");
+  const total = totalRate(sel, user);
+  const recent = recentFor(sel, user);
+  const win = windowsOf(recent);
+  const before = win ? rateOfGames(win.before) : null, after = win ? rateOfGames(win.recent) : null;
+  const dir = directionOf(before, after, 0.1, DATA.meta.deltaEpsilon);
+  const catIdx = c => DATA.lists.categories.indexOf(c);
+
+  // Ratings: up or down in the time controls with enough games.
+  const tcs = tcsOf(sel, user);
+  const rated = tcs.filter(t => t.games >= 5).map(t => ({ ...t, r: ratingOf(user, t.tc) })).filter(t => t.r);
+  const ups = rated.filter(t => t.r.lastRating - t.r.firstRating >= 15).length;
+  const downs = rated.filter(t => t.r.firstRating - t.r.lastRating >= 15).length;
+  const ratingWord = ups && !downs ? "up" : downs && !ups ? "down" : null;
+
+  let headline, sub = "";
+  if (!win) {
+    headline = recent.length
+      ? "Not enough games yet to see a trend: " + recent.length + " so far. Come back after 10."
+      : "No games under these filters.";
+  } else {
+    headline = {
+      "down|up": "You're improving: fewer mistakes per move and a higher rating.",
+      "down|down": "You're making fewer mistakes per move, even though your rating has dipped.",
+      "down|": "You're making fewer mistakes per move than before.",
+      "up|up": "Your rating is up, but you're making more mistakes per move than before.",
+      "up|down": "You're making more mistakes per move than before, and your rating has dropped.",
+      "up|": "You're making more mistakes per move than before.",
+      "flat|up": "Your rating is up, and your mistake rate is holding steady.",
+      "flat|down": "Your mistake rate is steady, but your rating has dropped.",
+      "flat|": "Your mistake rate is holding steady.",
+    }[dir + "|" + (ratingWord || "")];
+    const changes = cats.map(c => ({ c, a: rateOfGames(win.before, catIdx(c)), b: rateOfGames(win.recent, catIdx(c)) }))
+      .filter(x => x.a != null && x.b != null).map(x => ({ ...x, d: x.b - x.a }));
+    if (dir === "up") {
+      const top = changes.filter(x => x.d > 0.3).sort((p, q) => q.d - p.d).slice(0, 2);
+      if (top.length) sub = "Most of the rise comes from " + listWords(top.map(x => "<b>" + esc(x.c) + "</b>")) + ".";
+    } else if (dir === "down") {
+      const top = changes.filter(x => x.d < -0.3).sort((p, q) => p.d - q.d).slice(0, 2);
+      if (top.length) sub = "The biggest drops: " + listWords(top.map(x => "<b>" + esc(x.c) + "</b>")) + ".";
+    }
+  }
+
+  let tiles = '<div class="tile"><div class="lbl">Mistakes per 100 moves</div><div class="val"><span class="bignum">' + f1(total) + "</span>" +
+    (win ? '<span class="chg ' + dir + '">' + (dir === "up" ? "▲ " : dir === "down" ? "▼ " : "≈ ") + "lately " + f1(after) + "</span>" : "") + "</div>" +
+    '<div class="sub">' + (win ? "last " + win.k + " games against " + f1(before) + " in the " + win.k + " before" :
+      movesFor(userSel(sel, user)).toLocaleString() + " moves analysed") + "</div></div>";
+  rated.slice(0, 2).forEach(t => {
+    const d = t.r.lastRating - t.r.firstRating;
+    const cls = d >= 15 ? "down" : d <= -15 ? "up" : "flat";
+    tiles += '<div class="tile"><div class="lbl">' + esc(cap(t.tc)) + ' rating</div><div class="val"><span class="bignum">' +
+      t.r.lastRating + '</span><span class="chg ' + cls + '">' + (d >= 15 ? "▲" : d <= -15 ? "▼" : "≈") + " from " + t.r.firstRating +
+      "</span></div><div class=\"sub\">" + t.games + " games since " + esc(shortDate(t.r.firstDate)) + "</div></div>";
+  });
+
+  glance.innerHTML = '<div class="eyebrow" id="glanceTitle">Am I improving?</div>' +
+    '<p class="verdict">' + esc(headline) + "</p>" + (sub ? '<p class="subverdict">' + sub + "</p>" : "") +
+    '<div class="grid tiles">' + tiles + "</div>" +
+    '<svg id="singleTrend" class="trend" role="img"></svg><p class="note" id="singleTrendNote"></p>';
+
+  const groups = groupsOf(recent, 10, 8);
+  const earlier = groups.length >= 4 ? groups.slice(0, -2).filter(v => v != null) : [];
+  drawTrend([{ user, values: groups, colour: "var(--text)" }], {
+    id: "singleTrend", band: groups.length >= 4 ? "Last 20 games" : null,
+    average: earlier.length ? earlier.reduce((s, v) => s + v, 0) / earlier.length : null,
+    xLabels: agoLabels, xTitle: "your games, in groups of 10, newest on the right",
+    label: "Mistakes per 100 moves per group of 10 games.",
+  });
+  document.getElementById("singleTrendNote").textContent = groups.length >= 2
+    ? "Mistakes per 100 moves, by group of 10 games. Groups of games rather than months, so the line has enough points even when you play little."
+    : "";
+
+  renderFocus(sel, user, cats, win);
+  renderWhereSingle(sel, user);
+  renderKinds(sel, user, cats, win);
+}
+
+function catTrend(win, c) {
+  if (!win) return null;
+  const i = DATA.lists.categories.indexOf(c);
+  const a = rateOfGames(win.before, i), b = rateOfGames(win.recent, i);
+  const dir = directionOf(a, b, 0.25, 0.3);
+  return dir ? { a, b, dir } : null;
+}
+
+function renderFocus(sel, user, cats, win) {
+  const el = document.getElementById("focus");
+  const moves = movesFor(userSel(sel, user));
+  const errors = sumFacts(DATA.countFacts, userSel(sel, user));
+  const top = cats.map(c => ({ c, n: countFor(sel, user, c) })).filter(x => x.n > 0)
+    .sort((a, b) => b.n - a.n).slice(0, 3);
+  document.getElementById("focusNote").textContent = top.length
+    ? "Together, " + pct(top.reduce((s, x) => s + x.n, 0), errors) + "% of your mistakes · a position of your own for each" : "";
+  if (!top.length) { el.innerHTML = '<div class="emptynote">No mistakes under these filters.</div>'; return; }
+  el.innerHTML = top.map((x, i) => {
+    const t = catTrend(win, x.c);
+    const pill = !t ? "" : t.dir === "up"
+      ? '<div class="pill up">▲ More often lately: ' + f1(t.a) + " → " + f1(t.b) + " per 100 moves</div>"
+      : t.dir === "down" ? '<div class="pill down">▼ Less often lately: ' + f1(t.a) + " → " + f1(t.b) + " per 100 moves</div>"
+      : '<div class="pill flat">≈ About the same lately: ' + f1(t.a) + " → " + f1(t.b) + "</div>";
+    const ex = ((DATA.examples || {})[user] || {})[x.c];
+    const board = ex ? boardHtml(ex) + '<div class="movelines"><div>' + esc(cap(ex.tc || "")) + " game, " + esc(shortDate(ex.date)) +
+      " · move " + ex.move + ", " + esc(ex.phase) + '</div><div><span class="key" style="background:var(--mistake)"></span>You played <b>' +
+      esc(ex.played) + "</b>" + (ex.cpLoss ? ' <span class="flat">· lost ' + pawnsWords(ex.cpLoss) + "</span>" : "") +
+      '</div><div><span class="key" style="background:var(--good)"></span>Better was <b>' + esc(ex.best) + "</b></div></div>" : "";
+    const p = practiceOf(user, x.c);
+    const prog = p ? '<div class="prog"><div class="row"><span>Practice</span><span>' + p.mastered + " of " + p.total +
+      ' mastered</span></div><div class="track"><div class="fill" style="width:' + pct(p.mastered, p.total) + '%"></div></div></div>' : "";
+    const links = trainingLinks(user, x.c, true);
+    return '<article class="card"><div class="cardhead"><span class="rank">' + (i + 1) + "</span><div><h3>" + esc(cap(x.c)) +
+      '</h3><div class="stats">' + x.n + " times · " + f1(x.n / moves * 100) + " per 100 moves · " + pct(x.n, errors) +
+      "% of your mistakes</div></div></div>" + pill + board + prog + (links ? '<div class="actions">' + links + "</div>" : "") + "</article>";
   }).join("");
 }
 
-// ---- mistake types ------------------------------------------------------------------
-function renderTypes(sel, users, cats, totals) {
-  const el = document.getElementById("typeList");
-  if (!users.length || !cats.length) { el.innerHTML = '<div class="emptynote">No data for the current filters.</div>'; return; }
-  if (users.length === 1) {
-    const u = users[0];
-    const errors = sumFacts(DATA.countFacts, userSel(sel, u));
-    const rows = cats.map(c => ({ c, v: rateOf(sel, u, c), n: countFor(sel, u, c) }))
-      .filter(r => r.n > 0).sort((a, b) => b.v - a.v)
-      .map(r => ({ label: r.c, value: r.v,
-        aside: Math.round(r.n / errors * 100) + "% &nbsp;" + trainingLinks(u, r.c) }));
-    el.innerHTML = rows.length ? barRowsHtml(rows) : '<div class="emptynote">No errors under the current filters.</div>';
-    return;
-  }
-  // Several players: a table, worst first by whoever is highest.
-  const rateRows = cats.map(c => ({ c, vals: users.map(u => rateOf(sel, u, c)) }));
-  rateRows.sort((a, b) => Math.max(...b.vals.map(v => v ?? 0)) - Math.max(...a.vals.map(v => v ?? 0)));
-  let html = '<div class="tablewrap"><table><thead><tr><th>mistake type</th>' +
-    users.map(u => "<th>" + esc(userLabel(u)) + "</th>").join("") + "</tr></thead><tbody>";
-  html += '<tr class="total-row"><td>ALL ERRORS</td>' +
-    totals.map(t => "<td>" + (t.r == null ? "&ndash;" : t.r.toFixed(2)) + "</td>").join("") + "</tr>";
-  rateRows.forEach(r => {
-    const numeric = r.vals.filter(v => v != null);
-    const maxV = numeric.length ? Math.max(...numeric) : null;
-    html += "<tr><td>" + esc(r.c) + "</td>" + r.vals.map(v =>
-      '<td class="' + (v != null && v === maxV ? "maxcell" : "") + '">' + (v == null ? "&ndash;" : v.toFixed(2)) + "</td>").join("") + "</tr>";
-  });
-  el.innerHTML = html + "</tbody></table></div>";
+const WHERE = {
+  phase: { even: "Your mistakes are spread evenly across the game.",
+    uneven: (w, b, r) => "The " + w + " is where it goes wrong: " + r + " your " + b + " rate." },
+  tc: { even: "About the same in every time control.",
+    uneven: (w, b, r) => cap(w) + " costs you most: " + r + " your " + b + " rate." },
+  colour: { even: "About the same with either colour.",
+    uneven: (w, b, r) => "More mistakes with " + w + ": " + r + " your rate with " + b + "." },
+};
+
+function clockVerdict(cr) {
+  if (!(cr[0] && cr[2] && cr[0].moves >= 50 && cr[2].moves >= 50)) return "";
+  const ratio = cr[0].rate / cr[2].rate;
+  if (ratio >= 1.15) return "Time pressure hurts: " + ratioWords(ratio) + " the mistakes under 30 seconds.";
+  if (ratio <= 0.87) return "You actually play more accurately under 30 seconds.";
+  return "Time pressure isn't the problem: about the same at any clock.";
 }
 
-// ---- over time (unchanged chart) -------------------------------------------------------
-function quarterKey(m) {
-  const [y, mo] = m.split("-").map(Number);
-  return y + "-Q" + Math.ceil(mo / 3);
-}
-
-function halfKey(m) {
-  const [y, mo] = m.split("-").map(Number);
-  return y + "-H" + (mo <= 6 ? 1 : 2);
-}
-
-function trendBuckets() {
-  const all = DATA.lists.months;
-  const keyed = { year: m => m.slice(0, 4), quarter: quarterKey, half: halfKey }[state.granularity];
-  if (!keyed) return all.map((m, i) => ({ key: m, monthIdx: [i] }));
-  const keys = [...new Set(all.map(keyed))].sort();
-  return keys.map(k => ({ key: k, monthIdx: all.map((m, i) => [m, i]).filter(([m]) => keyed(m) === k).map(([, i]) => i) }));
-}
-
-function trendSeries(sel, user, bkts) {
-  const uSel = userSel(sel, user);
-  const movesByMonth = groupFacts(DATA.movesFacts, uSel, "month", DATA.lists.months);
-  const gamesByMonth = groupFacts(DATA.gamesFacts, uSel, "month", DATA.lists.months, 0);
-  const countByMonth = groupFacts(DATA.countFacts, uSel, "month", DATA.lists.months);
-  return bkts.map(b => {
-    const moves = b.monthIdx.reduce((s, i) => s + movesByMonth[i], 0);
-    const games = b.monthIdx.reduce((s, i) => s + gamesByMonth[i], 0);
-    const n = b.monthIdx.reduce((s, i) => s + countByMonth[i], 0);
-    // Three states: games but no moves in this phase -> 0.0 (a real
-    // reading), no games at all -> null (a gap, nothing happened).
-    const rate = moves ? n / moves * 100 : (games ? 0.0 : null);
-    return { key: b.key, rate, moves, games, thin: games > 0 && games < DATA.meta.thinGamesThreshold };
-  });
-}
-
-function renderTrend(sel, users, bkts) {
-  const svgNS = "http://www.w3.org/2000/svg";
-  const svg = document.getElementById("trendChart");
-  svg.innerHTML = "";
-
-  if (!bkts.length || !users.length) {
-    svg.setAttribute("viewBox", "0 0 400 100");
-    svg.removeAttribute("width"); svg.removeAttribute("height");
-    svg.setAttribute("style", "width:100%;height:100px");
-    const t = document.createElementNS(svgNS, "text");
-    t.setAttribute("x", 10); t.setAttribute("y", 50); t.setAttribute("class", "empty");
-    t.textContent = "No data for the current filters.";
-    svg.appendChild(t);
-    document.getElementById("trendLegend").innerHTML = "";
-    document.getElementById("trendWarnNote").textContent = "";
-    return;
-  }
-
-  const seriesByUser = users.map(u => ({ user: u, pts: trendSeries(sel, u, bkts) }));
-  const allRates = seriesByUser.flatMap(s => s.pts.map(p => p.rate)).filter(v => v != null);
-  const maxRate = Math.max(1, ...allRates) * 1.1;
-
-  const padL = 34, padR = 16, padT = 14, padB = 34;
-  const colW = 56;
-  const w = Math.max(360, padL + padR + colW * bkts.length);
-  const h = 260;
-  const plotW = w - padL - padR, plotH = h - padT - padB;
-
-  svg.setAttribute("viewBox", "0 0 " + w + " " + h);
-  svg.setAttribute("width", w);
-  svg.setAttribute("height", h);
-  svg.removeAttribute("style");
-
-  const xFor = i => padL + (bkts.length === 1 ? plotW / 2 : (i / (bkts.length - 1)) * plotW);
-  const yFor = r => padT + plotH - (r / maxRate) * plotH;
-
-  const steps = 4;
-  for (let s = 0; s <= steps; s++) {
-    const val = maxRate * s / steps;
-    const y = yFor(val);
-    const line = document.createElementNS(svgNS, "line");
-    line.setAttribute("x1", padL); line.setAttribute("x2", w - padR);
-    line.setAttribute("y1", y); line.setAttribute("y2", y);
-    line.setAttribute("class", "gridline");
-    svg.appendChild(line);
-    const label = document.createElementNS(svgNS, "text");
-    label.setAttribute("x", padL - 6); label.setAttribute("y", y + 3);
-    label.setAttribute("text-anchor", "end");
-    label.textContent = val.toFixed(0);
-    svg.appendChild(label);
-  }
-
-  bkts.forEach((b, i) => {
-    const label = document.createElementNS(svgNS, "text");
-    label.setAttribute("x", xFor(i)); label.setAttribute("y", h - padB + 16);
-    label.setAttribute("text-anchor", "middle");
-    label.textContent = b.key;
-    svg.appendChild(label);
-  });
-
-  let anyThin = false;
-
-  seriesByUser.forEach(({ user, pts }) => {
-    const color = colorFor(user);
-    let d = "";
-    let drawing = false;
-    pts.forEach((p, i) => {
-      if (p.rate == null) { drawing = false; return; }
-      const x = xFor(i), y = yFor(p.rate);
-      d += (drawing ? "L" : "M") + x + "," + y + " ";
-      drawing = true;
-    });
-    if (d) {
-      const poly = document.createElementNS(svgNS, "path");
-      poly.setAttribute("d", d.trim());
-      poly.setAttribute("fill", "none");
-      poly.setAttribute("stroke", color);
-      poly.setAttribute("stroke-width", "2");
-      svg.appendChild(poly);
-    }
-    pts.forEach((p, i) => {
-      if (p.rate == null) return;
-      if (p.thin) anyThin = true;
-      const x = xFor(i), y = yFor(p.rate);
-      const c = document.createElementNS(svgNS, "circle");
-      c.setAttribute("cx", x); c.setAttribute("cy", y);
-      c.setAttribute("r", p.thin ? 4 : 3.2);
-      c.setAttribute("fill", p.thin ? "var(--panel)" : color);
-      c.setAttribute("stroke", color);
-      c.setAttribute("stroke-width", p.thin ? 2 : 0);
-      const title = document.createElementNS(svgNS, "title");
-      title.textContent = user + " — " + p.key + ": " + p.rate.toFixed(2) +
-        " per 100 moves (" + p.moves + " moves, " + p.games + " games)" +
-        (p.thin ? " ⚠ fewer than " + DATA.meta.thinGamesThreshold + " games this period, noisy" : "");
-      c.appendChild(title);
-      svg.appendChild(c);
-    });
-  });
-
-  document.getElementById("trendLegend").innerHTML = users.length > 1 ? users.map(u =>
-    '<span class="item"><span class="swatch" style="background:' + colorFor(u) + '"></span>' + esc(userLabel(u)) + "</span>"
-  ).join("") : "";
-
-  document.getElementById("trendWarnNote").innerHTML = anyThin
-    ? '<span class="ring"></span>hollow points mark periods with fewer than ' +
-      DATA.meta.thinGamesThreshold + " games for that player — treat those readings as noisy."
-    : "";
-}
-
-// Category deltas between the two most recent buckets *of the currently
-// selected granularity* (Month/3 Months/6 Months/Year) -- e.g. this month
-// vs last month, or this quarter vs last, rather than an arbitrary
-// whole-period halfway split. Ties in |delta| break on category name so
-// the order is stable.
-function latestDeltasFor(sel, user, bkts) {
-  if (bkts.length < 2) return null;
-  const last = bkts[bkts.length - 1], prev = bkts[bkts.length - 2];
-  const uSel = userSel(sel, user);
-  const movesByMonth = groupFacts(DATA.movesFacts, uSel, "month", DATA.lists.months);
-
-  const lastMoves = last.monthIdx.reduce((s, i) => s + movesByMonth[i], 0);
-  const prevMoves = prev.monthIdx.reduce((s, i) => s + movesByMonth[i], 0);
-  if (!lastMoves || !prevMoves) return null;
-
-  const lastSet = new Set(last.monthIdx), prevSet = new Set(prev.monthIdx);
-  const dims = DATA.countFacts.dims;
-  const moDim = dims.indexOf("month"), catDim = dims.indexOf("category");
-  const lastCount = new Map(), prevCount = new Map();
-  outer:
-  for (const row of DATA.countFacts.data) {
-    for (let i = 0; i < dims.length; i++) {
-      if (i === moDim) continue;
-      const f = uSel[dims[i]];
-      if (f && !f.has(row[i])) continue outer;
-    }
-    const mo = row[moDim], cat = row[catDim], n = row[dims.length];
-    if (lastSet.has(mo)) lastCount.set(cat, (lastCount.get(cat) || 0) + n);
-    else if (prevSet.has(mo)) prevCount.set(cat, (prevCount.get(cat) || 0) + n);
-  }
-
-  const catIdxs = new Set([...lastCount.keys(), ...prevCount.keys()]);
-  const deltas = [...catIdxs].map(ci => {
-    const a = (prevCount.get(ci) || 0) / prevMoves * 100;
-    const b = (lastCount.get(ci) || 0) / lastMoves * 100;
-    return { d: b - a, a, b, cat: DATA.lists.categories[ci] };
-  });
-  deltas.sort((x, y) => (Math.abs(y.d) - Math.abs(x.d)) || (x.cat < y.cat ? -1 : x.cat > y.cat ? 1 : 0));
-  return { rows: deltas.slice(0, 6), label: prev.key + " → " + last.key };
-}
-
-function renderLatestDeltas(sel, users, bkts) {
-  const el = document.getElementById("halfDeltas");
-  el.innerHTML = "";
-  users.forEach(user => {
-    const result = latestDeltasFor(sel, user, bkts);
-    if (!result || !result.rows.length) return;
-    const h3 = document.createElement("h3");
-    h3.textContent = "Biggest changes, " + result.label + (users.length > 1 ? " (" + user + ")" : "");
-    el.appendChild(h3);
-    result.rows.forEach(({ d, a, b, cat }) => {
-      const row = document.createElement("div");
-      row.className = "deltarow";
-      const cls = d > DATA.meta.deltaEpsilon ? "deltaworse"
-                : d < -DATA.meta.deltaEpsilon ? "deltabetter" : "deltaflat";
-      const arrow = d > DATA.meta.deltaEpsilon ? "worse" : d < -DATA.meta.deltaEpsilon ? "better" : "flat";
-      row.innerHTML =
-        "<span>" + a.toFixed(2) + "</span><span>&rarr;</span><span>" + b.toFixed(2) + "</span>" +
-        '<span class="' + cls + '">' + arrow + "</span><span>" + esc(cat) + "</span>";
-      el.appendChild(row);
-    });
-  });
-}
-
-// ---- phase, clock, colour and time control ----------------------------------------------
-function renderPhase(sel, users) {
-  const rates = Object.fromEntries(users.map(u => [u, phaseRates(sel, u)]));
-  renderGroupedBars("phaseBars", DATA.lists.phases, users, (u, ri) => rates[u][ri]);
-}
-
-function renderClock(sel, users) {
-  const rates = Object.fromEntries(users.map(u => [u, clockRates(sel, u)]));
-  renderGroupedBars("clockBars", DATA.lists.clockBuckets, users,
-    (u, ri) => rates[u][ri] ? rates[u][ri].rate : null,
-    "No clock times for these games (daily games and some older games have none).");
+function clockNotes(users) {
   const notes = [];
   users.forEach(u => {
     const cov = (DATA.meta.clockCoverage || {})[u];
@@ -920,39 +1039,400 @@ function renderClock(sel, users) {
         cov.total.toLocaleString() + " games so far" + (SERVED ? " (this finishes in the background; reload in a few minutes)." : "."));
     }
   });
-  document.getElementById("clockNotes").innerHTML =
-    '<div class="note">Errors per 100 moves you made with that much time left on your clock.</div>' +
-    notes.map(n => '<div class="note">' + n + "</div>").join("");
+  document.getElementById("clockNotes").innerHTML = notes.map(n => '<div class="note">' + n + "</div>").join("");
 }
 
-function renderColourTc(sel, users) {
-  const el = document.getElementById("colourTc");
-  const colourRows = users.flatMap(u => {
-    const uSel = userSel(sel, u);
-    return DATA.lists.colours.map((colour, ci) => {
-      const cs = withOverride(uSel, { colour: new Set([ci]) });
-      const mv = sumFacts(DATA.colourMovesFacts, cs);
-      return mv ? { label: colour + (users.length > 1 ? " · " + u : ""), value: sumFacts(DATA.colourCountFacts, cs) / mv * 100,
-        color: users.length > 1 ? colorFor(u) : null } : null;
-    }).filter(Boolean);
-  });
-  const tcRows = users.flatMap(u => {
-    const uSel = userSel(sel, u);
-    return DATA.lists.timeClasses.map((tc, tci) => {
-      if (!uSel.tc.has(tci)) return null;
-      const ts = withOverride(uSel, { tc: new Set([tci]) });
-      const mv = movesFor(ts);
-      return mv ? { label: tc + (users.length > 1 ? " · " + u : ""), value: sumFacts(DATA.countFacts, ts) / mv * 100,
-        aside: games(ts).toLocaleString() + " games", color: users.length > 1 ? colorFor(u) : null } : null;
-    }).filter(Boolean);
-  });
-  el.innerHTML = (colourRows.length ? '<div class="pair"><div><div class="barhead">By colour</div>' +
-    barRowsHtml(colourRows, true) + '</div><div><div class="barhead">By time control</div>' +
-    barRowsHtml(tcRows, true) + "</div></div>" : '<div class="emptynote">No data for the current filters.</div>');
+function setBars(id, verdictId, html, verdict, emptyText) {
+  document.getElementById(id).innerHTML = html || '<div class="emptynote">' + (emptyText || "No data for the current filters.") + "</div>";
+  document.getElementById(verdictId).textContent = html ? verdict : "";
 }
 
-function games(sel) {
-  return sumFacts(DATA.gamesFacts, sel, 0);
+function renderWhereSingle(sel, user) {
+  document.getElementById("whereTitle").textContent = "Where your mistakes happen";
+  const pr = phaseRates(sel, user), tr = tcRates(sel, user), cr = clockRates(sel, user), co = colourRates(sel, user);
+  setBars("phaseBars", "phaseVerdict", barRowsHtml(DATA.lists.phases.map((l, i) => ({ label: l, value: pr[i] }))),
+    spreadVerdict(DATA.lists.phases, pr, WHERE.phase));
+  setBars("tcBars", "tcVerdict", barRowsHtml(DATA.lists.timeClasses.map((l, i) => ({ label: l, value: tr[i] }))),
+    spreadVerdict(DATA.lists.timeClasses, tr, WHERE.tc));
+  setBars("clockBars", "clockVerdict", barRowsHtml(DATA.lists.clockBuckets.map((l, i) => ({ label: l, value: cr[i] ? cr[i].rate : null }))),
+    clockVerdict(cr), "No clock times for these games (daily games and some older games have none).");
+  setBars("colourBars", "colourVerdict", barRowsHtml(DATA.lists.colours.map((l, i) => ({ label: l, value: co[i] }))),
+    spreadVerdict(DATA.lists.colours, co, WHERE.colour));
+  clockNotes([user]);
+}
+
+function renderKinds(sel, user, cats, win) {
+  const el = document.getElementById("typeList");
+  const moves = movesFor(userSel(sel, user));
+  const rows = cats.map(c => ({ c, n: countFor(sel, user, c) })).filter(x => x.n > 0 && moves)
+    .map(x => ({ ...x, v: x.n / moves * 100, t: catTrend(win, x.c), p: practiceOf(user, x.c) }))
+    .sort((a, b) => b.v - a.v);
+  document.getElementById("typesNote").innerHTML = win
+    ? '<span class="up">▲ red</span>: more often in your last ' + win.k + ' games · <span class="down">▼ green</span>: less often' : "";
+  if (!rows.length) { el.innerHTML = '<div class="emptynote">No mistakes under these filters.</div>'; return; }
+  const max = rows[0].v;
+  const shown = state.showAllKinds ? rows : rows.slice(0, 8);
+  const anyPractice = rows.some(r => r.p);
+  const links = SERVED && !DATA.meta.demo;
+  el.innerHTML = '<div class="tablewrap"><table class="kinds"><thead><tr>' +
+    '<th scope="col" style="width:36%">Kind</th><th scope="col" style="width:28%">Per 100 moves</th>' +
+    '<th scope="col" style="width:16%">Lately</th>' + (anyPractice ? '<th scope="col" style="width:10%">Mastered</th>' : "") +
+    (links ? '<th scope="col" style="width:10%"><span hidden>Practice</span></th>' : "") + "</tr></thead><tbody>" +
+    shown.map(r => {
+      const cls = r.t ? r.t.dir : "flat";
+      const lately = !r.t ? "–" : (r.t.dir === "up" ? "▲ " : r.t.dir === "down" ? "▼ " : "≈ ") + f1(r.t.a) + " → " + f1(r.t.b);
+      return '<tr><th scope="row">' + esc(cap(r.c)) + '</th><td><div class="inbar"><div class="bartrack"><div class="barfill' +
+        (cls === "up" ? " hot" : "") + '" style="width:' + (r.v / max * 100) + "%" + (cls === "down" ? ";background:var(--good)" : "") +
+        '"></div></div><span>' + f1(r.v) + '</span></div></td><td class="' + cls + '"' + (cls === "flat" ? "" : ' style="font-weight:600"') + ">" +
+        lately + "</td>" + (anyPractice ? '<td class="flat">' + (r.p ? r.p.mastered + " of " + r.p.total : "–") + "</td>" : "") +
+        (links ? '<td><a href="/practice?users=' + encodeURIComponent(user) + "&category=" + encodeURIComponent(r.c) + '">Practise</a></td>' : "") + "</tr>";
+    }).join("") + "</tbody></table></div>" +
+    (rows.length > 8 ? '<button type="button" class="btn2" id="kindsToggle" style="margin-top:12px">' +
+      (state.showAllKinds ? "Show the top 8" : "Show the other " + (rows.length - 8) + " kinds") + "</button>" : "");
+  const toggle = document.getElementById("kindsToggle");
+  if (toggle) toggle.addEventListener("click", () => { state.showAllKinds = !state.showAllKinds; render(); });
+}
+
+// ======================================================================================
+// Several players
+// ======================================================================================
+// What a player's own weakness means for how you play them.
+const ADVICE = {
+  "allowed a strong check or fork": "Look for checks and forks.",
+  "allowed forced mate": "Look for a mating attack.",
+  "hung a pawn": "Count what they leave undefended: pawns go loose.",
+  "left a piece undefended": "Count what they leave undefended: pieces go loose.",
+  "moved a piece onto an attacked square": "Watch for pieces they put where you can take them.",
+  "underdefended piece, lost the exchange": "Pile up on their defended pieces: the defence often falls short.",
+  "missed a capture winning material": "Unbalanced positions suit you: they miss tactics.",
+  "missed a favourable capture": "Unbalanced positions suit you: they miss tactics.",
+  "missed a tactic setting up material gain": "Unbalanced positions suit you: they miss tactics.",
+  "missed forced mate": "Don't panic when your king looks lost: they miss mates.",
+  "missed a forcing check": "Unbalanced positions suit you: they miss forcing moves.",
+  "positional or planning error": "Make them find a plan in a quiet position.",
+  "retreated a piece too passively": "Make them find a plan in a quiet position.",
+  "a pawn move that loosened your position": "Keep the position closed and wait: they loosen their own pawns.",
+  "weakened your king's pawn cover": "Aim at their king: they weaken their own cover.",
+  "delayed castling": "Open the centre early: they leave their king there.",
+  "gave up the right to castle": "Open the centre early: they leave their king there.",
+  "slow development in the opening": "Develop fast and open the position: they fall behind.",
+  "brought the queen out early": "Develop with tempo against their queen.",
+  "didn't activate your king in the endgame": "Head for the endgame: they leave their king behind.",
+  "didn't push a passed pawn": "Head for the endgame: they don't use passed pawns.",
+  "traded or captured when you shouldn't have": "Offer trades that look tempting but help you.",
+};
+
+function topMoves(obj) {
+  return Object.entries(obj || {}).map(([m, v]) => ({ m, g: v[0], w: v[1] })).sort((a, b) => b.g - a.g);
+}
+
+function expectHtml(me, other) {
+  const so = (DATA.scouting || {})[other], sm = (DATA.scouting || {})[me];
+  if (!so || !so.openingGames) return "";
+  const lines = [];
+  const mine = sm ? topMoves(sm.asWhite)[0] : null;
+  const myFirst = mine && mine.g >= 3 ? mine.m : null;
+  const replyFirst = myFirst && so.asBlack[myFirst] ? myFirst : (topMoves(Object.fromEntries(
+    Object.entries(so.asBlack).map(([f, rs]) => [f, [Object.values(rs).reduce((s, v) => s + v[0], 0), 0]])))[0] || {}).m;
+  if (replyFirst) {
+    const replies = topMoves(so.asBlack[replyFirst]).filter(r => r.g >= 3);
+    if (replies.length) {
+      const total = Object.values(so.asBlack[replyFirst]).reduce((s, v) => s + v[0], 0);
+      const r0 = replies[0];
+      let t = "<b>" + (myFirst ? "You with White, 1." + esc(myFirst) + ":" : "Against 1." + esc(replyFirst) + ":") + "</b> they reply 1…" +
+        esc(r0.m) + " in " + r0.g + " of " + total + " games" + (r0.g >= 10 ? " and win " + pct(r0.w, r0.g) + "%" : "");
+      if (replies[1]) t += ", otherwise 1…" + esc(replies[1].m) + " (" + replies[1].g + ")";
+      lines.push(t + ".");
+    }
+  }
+  const whites = topMoves(so.asWhite).filter(r => r.g >= 3);
+  if (whites.length) {
+    const total = Object.values(so.asWhite).reduce((s, v) => s + v[0], 0);
+    let t = "<b>You with Black:</b> ";
+    t += whites[0].g / total >= 0.9 ? "they almost always open 1." + esc(whites[0].m) + " (" + whites[0].g + " of " + total + " games)"
+      : "they open 1." + esc(whites[0].m) + " most (" + whites[0].g + " of " + total + " games" +
+        (whites[0].g >= 10 ? ", " + pct(whites[0].w, whites[0].g) + "% wins" : "") + ")" + (whites[1] ? ", otherwise 1." + esc(whites[1].m) + " (" + whites[1].g + ")" : "");
+    lines.push(t + ".");
+  }
+  return lines.length ? '<div class="expect"><div class="eyebrow">What to expect</div>' + lines.map(l => "<div>" + l + "</div>").join("") + "</div>" : "";
+}
+
+function tipsFor(sel, me, other, users, cats) {
+  const tips = [];
+  const so = (DATA.scouting || {})[other];
+  // 1. Their stand-out kind of mistake, against everyone else here.
+  const rest = users.filter(u => u !== other);
+  const stand = cats.map(c => {
+    const r = rateOf(sel, other, c);
+    const others = rest.map(u => rateOf(sel, u, c)).filter(v => v != null);
+    const avg = others.length ? others.reduce((s, v) => s + v, 0) / others.length : 0;
+    return { c, r, gap: r == null ? -1 : r - avg, most: r != null && others.every(v => r >= v) };
+  }).filter(x => x.r != null && x.r >= 1 && x.gap > 0.2).sort((a, b) => b.gap - a.gap);
+  if (stand.length) {
+    const x = stand[0];
+    tips.push({ title: ADVICE[x.c] || "Expect them to " + x.c + ".", why: "They " + x.c + " " + f1(x.r) +
+      " times per 100 moves" + (x.most ? ", more than anyone here." : ", more than most here.") });
+  }
+  // 2. Early in the game against later.
+  if (so && so.earlyMoves >= 200 && so.laterMoves >= 200) {
+    const early = so.earlyErrors / so.earlyMoves * 100, later = so.laterErrors / so.laterMoves * 100;
+    if (early < 0.6 * later) {
+      tips.push({ title: "Don't wait for early gifts: reach a sound middlegame.", why: "Only " + f1(early) +
+        " mistakes per 100 moves in their first 10 moves, then " + f1(later) + " after." });
+    } else if (early > 1.3 * later) {
+      tips.push({ title: "Make them play from move 1: the opening is their weak spot.", why: f1(early) +
+        " mistakes per 100 moves in their first 10 moves, against " + f1(later) + " after." });
+    }
+  }
+  // 3. Their clock.
+  const res = resultsOf(sel, other), cr = clockRates(sel, other);
+  const timeShare = res.losses >= 10 ? res.lostTime / res.losses : 0;
+  const clockRatio = cr[0] && cr[2] && cr[0].moves >= 50 && cr[2].moves >= 50 ? cr[0].rate / cr[2].rate : null;
+  if (timeShare >= 0.15 || (clockRatio && clockRatio >= 1.15)) {
+    const bits = [];
+    if (clockRatio && clockRatio >= 1.1) bits.push("under 30 seconds their rate rises to " + f1(cr[0].rate));
+    if (timeShare >= 0.1) bits.push(pct(res.lostTime, res.losses) + "% of their losses are on time");
+    tips.push({ title: "Keep it complicated when their clock runs low.", why: cap(listWords(bits)) + "." });
+  }
+  // 4. How they lose.
+  if (res.losses >= 10 && res.lostMated / res.losses >= 0.5) {
+    tips.push({ title: "Go after the king.", why: pct(res.lostMated, res.losses) + "% of their losses are checkmates (" + res.lostMated + " games)." });
+  }
+  // 5. Stalemates while ahead.
+  if (so && so.stalematesAhead >= 3) {
+    tips.push({ title: "Losing? Don't resign.", why: so.stalematesAhead +
+      " of their games ended in stalemate while they were ahead in material. Leave your king with no safe square and play on." });
+  }
+  return tips.slice(0, 3);
+}
+
+function footFor(sel, me, other) {
+  const shared = tcsOf(sel, me).map(t => t.tc).filter(tc => tcsOf(sel, other).some(o => o.tc === tc));
+  for (const tc of shared) {
+    const a = ratingOf(me, tc), b = ratingOf(other, tc);
+    if (!a || !b) continue;
+    if (a.lastRating - b.lastRating >= 25) return '<strong class="down">In ' + esc(tc) + " you're the favourite:</strong> your " + a.lastRating + " against their " + b.lastRating + ".";
+    if (b.lastRating - a.lastRating >= 25) return "<strong>In " + esc(tc) + " they're rated higher:</strong> " + b.lastRating + " against your " + a.lastRating + ".";
+  }
+  const res = resultsOf(sel, other);
+  if (res.losses >= 20 && res.lostTime / res.losses < 0.1) {
+    return '<strong class="up">Don\'t count on the clock:</strong> only ' + pct(res.lostTime, res.losses) + "% of their losses are on time.";
+  }
+  return "";
+}
+
+function renderScouting(sel, me, users, cats) {
+  const el = document.getElementById("scouting");
+  const others = users.filter(u => u !== me);
+  el.innerHTML = others.map(o => {
+    const ratings = tcsOf(sel, o).slice(0, 2).map(t => ratingOf(o, t.tc) ? t.tc + " " + ratingOf(o, t.tc).lastRating : null).filter(Boolean);
+    const tips = tipsFor(sel, me, o, users, cats);
+    const foot = footFor(sel, me, o);
+    return '<article class="card" style="border-top:4px solid ' + colorFor(o) + '"><div><div class="note" style="margin:0">' +
+      esc(o) + (ratings.length ? " · " + esc(ratings.join(" · ")) : "") + "</div><h3>Playing " + esc(o) + "</h3></div>" +
+      expectHtml(me, o) +
+      (tips.length ? '<ol class="tips">' + tips.map((t, i) => '<li><span class="rank">' + (i + 1) + "</span><div><strong>" +
+        esc(t.title) + '</strong><div class="why">' + esc(t.why) + "</div></div></li>").join("") + "</ol>"
+        : '<div class="emptynote">Nothing stands out yet: more of their games would help.</div>') +
+      (foot ? '<div class="cardfoot">' + foot + "</div>" : "") + "</article>";
+  }).join("");
+}
+
+function renderYou(sel, me, users, cats) {
+  const others = users.filter(u => u !== me);
+  const items = [];
+  // Losing on time.
+  const mine = resultsOf(sel, me);
+  const theirs = others.map(o => ({ o, r: resultsOf(sel, o) })).filter(x => x.r.losses >= 10);
+  if (mine.losses >= 10 && theirs.length) {
+    const share = mine.lostTime / mine.losses;
+    const maxOther = Math.max(...theirs.map(x => x.r.lostTime / x.r.losses));
+    if (share >= 0.15 && share >= 1.5 * maxOther) {
+      const cr = clockRates(sel, me);
+      const calm = cr[0] && cr[2] && cr[0].moves >= 50 && cr[2].moves >= 50 && cr[0].rate / cr[2].rate < 1.15;
+      items.push({ big: pct(mine.lostTime, mine.losses) + "%", cls: "up", what: "of your losses are on time",
+        why: "against " + listWords(theirs.map(x => pct(x.r.lostTime, x.r.losses) + "% for " + x.o)) + "." +
+          (calm ? " Yet your mistakes don't rise when you're short of time: you run out of time rather than crack under it. Play your first moves faster."
+                : " Spend less time early so you have it when it counts.") });
+    }
+  }
+  // The opening.
+  const pi = DATA.lists.phases.indexOf("opening");
+  const myOpen = phaseRates(sel, me)[pi];
+  const bestOpen = others.map(o => ({ o, r: phaseRates(sel, o)[pi] })).filter(x => x.r != null && x.r > 0)
+    .sort((a, b) => a.r - b.r)[0];
+  if (myOpen != null && bestOpen && myOpen >= 1.5 * bestOpen.r) {
+    const so = (DATA.scouting || {})[bestOpen.o];
+    const w = so ? topMoves(so.asWhite)[0] : null;
+    const total = so ? Object.values(so.asWhite).reduce((s, v) => s + v[0], 0) : 0;
+    items.push({ big: Math.round(myOpen) + " vs " + Math.round(bestOpen.r), what: "opening mistakes per 100 moves, you against " + bestOpen.o,
+      why: (w && total >= 20 && w.g / total >= 0.7 ? bestOpen.o + " plays the same openings game after game: 1." + w.m + " in " + w.g +
+        " of " + total + " games with White. " : "") + "A small set of openings you know well is the cheapest fix here." });
+  }
+  // Where you're the best of the group.
+  const best = cats.map(c => {
+    const r = rateOf(sel, me, c);
+    const rs = others.map(o => rateOf(sel, o, c)).filter(v => v != null);
+    return { c, r, low: rs.length ? Math.min(...rs) : null };
+  }).filter(x => x.r != null && x.low != null && x.low - x.r >= 0.2 && x.low >= 0.5).sort((a, b) => (b.low - b.r) - (a.low - a.r))[0];
+  if (best) {
+    items.push({ big: f1(best.r), cls: "down", what: best.c + ": the fewest of the group, per 100 moves",
+      why: "Against " + f1(best.low) + " for the next best. Keep doing what you do there." });
+  }
+  document.getElementById("youPanel").style.display = items.length ? "" : "none";
+  document.getElementById("youInsights").innerHTML = items.map(x => '<div class="insight"><div class="big ' + (x.cls || "") + '">' +
+    esc(x.big) + '</div><div class="what">' + esc(cap(x.what)) + '</div><div class="why">' + esc(x.why) + "</div></div>").join("");
+}
+
+function renderGaps(sel, me, users, cats) {
+  const el = document.getElementById("gaps");
+  const others = users.filter(u => u !== me);
+  const rows = cats.map(c => {
+    const vals = users.map(u => ({ u, v: rateOf(sel, u, c) })).filter(x => x.v != null);
+    const mine = vals.find(x => x.u === me);
+    const rest = vals.filter(x => x.u !== me);
+    if (!mine || !rest.length) return null;
+    const low = Math.min(...rest.map(x => x.v));
+    return { c, vals, mine: mine.v, low, gap: mine.v - low };
+  }).filter(Boolean).filter(r => r.mine > 0 || r.low > 0).sort((a, b) => b.gap - a.gap);
+  if (!rows.length || !others.length) { el.innerHTML = '<div class="emptynote">No mistakes under these filters.</div>'; document.getElementById("gapsActions").innerHTML = ""; return; }
+  let shown = rows;
+  if (!state.showAllKinds) {
+    shown = rows.filter(r => r.gap > 0).slice(0, 6);
+    const bestRow = rows.filter(r => r.gap < 0).sort((a, b) => a.gap - b.gap)[0];
+    if (bestRow) shown.push(bestRow);
+  }
+  const max = Math.max(...shown.flatMap(r => r.vals.map(x => x.v))) * 1.08 || 1;
+  const at = v => (v / max * 100).toFixed(1) + "%";
+  el.innerHTML = shown.map(r => {
+    const span = r.gap > 0 ? '<div class="span" style="left:' + at(r.low) + ";width:" + at(r.gap) + '"></div>' : "";
+    const dots = r.vals.slice().sort((a, b) => (a.u === me) - (b.u === me)).map(x =>
+      '<div class="pt' + (x.u === me ? " me" : "") + '" title="' + esc(x.u + " " + x.v.toFixed(1)) + '" style="left:' + at(x.v) +
+      ";background:" + colorFor(x.u) + '"></div>').join("");
+    const note = r.gap > 0.05 ? '<strong class="up">+' + r.gap.toFixed(1) + " vs best</strong>"
+      : r.gap < -0.05 ? '<strong class="down">You\'re best</strong>' : "<strong>Level</strong>";
+    return '<div class="dotrow"><div class="k">' + esc(cap(r.c)) + '</div><div class="dottrack"><div class="line"></div>' + span + dots +
+      '</div><div class="gap">' + note + "<div>you " + r.mine.toFixed(1) + "</div></div></div>";
+  }).join("");
+  const worst = rows[0];
+  document.getElementById("gapsActions").innerHTML =
+    (rows.length > shown.length || state.showAllKinds ? '<button type="button" class="btn2" id="kindsToggle">' +
+      (state.showAllKinds ? "Show the biggest gaps" : "Show all " + rows.length + " kinds") + "</button>" : "") +
+    (worst.gap > 0 && SERVED && !DATA.meta.demo ? '<a class="btn" href="/practice?users=' + encodeURIComponent(me) + "&category=" +
+      encodeURIComponent(worst.c) + '">Practise: ' + esc(worst.c) + "</a>" : "");
+  const toggle = document.getElementById("kindsToggle");
+  if (toggle) toggle.addEventListener("click", () => { state.showAllKinds = !state.showAllKinds; render(); });
+}
+
+function renderCompare(sel, me, users, cats) {
+  const others = users.filter(u => u !== me);
+  const rates = Object.fromEntries(users.map(u => [u, totalRate(sel, u)]));
+  const trends = Object.fromEntries(users.map(u => {
+    const w = windowsOf(recentFor(sel, u));
+    const a = w ? rateOfGames(w.before) : null, b = w ? rateOfGames(w.recent) : null;
+    return [u, { a, b, dir: directionOf(a, b, 0.1, DATA.meta.deltaEpsilon) }];
+  }));
+
+  // The verdict: you against each of the others.
+  const parts = others.filter(o => rates[o] && rates[me] != null).map((o, i) => {
+    const r = rates[me] / rates[o];
+    const m = i === 0 ? "mistakes " : "";
+    if (Math.abs(r - 1) < 0.1) return "about as many " + m + "as " + o;
+    return Math.round(Math.abs(r - 1) * 100) + "% " + (r > 1 ? "more " : "fewer ") + m + "than " + o;
+  });
+  const headline = parts.length ? "You make " + parts.slice(0, 3).join(", and ") + "." : "No mistakes to compare under these filters.";
+  const subs = [];
+  const gaps = cats.map(c => {
+    const mine = rateOf(sel, me, c);
+    const best = others.map(o => ({ o, v: rateOf(sel, o, c) })).filter(x => x.v != null).sort((a, b) => a.v - b.v)[0];
+    return mine != null && best ? { c, mine, best, gap: mine - best.v } : null;
+  }).filter(Boolean).sort((a, b) => b.gap - a.gap);
+  if (gaps.length && gaps[0].gap > 0.3) {
+    subs.push("Your biggest gap is <b>" + esc(gaps[0].c) + "</b>: " + f1(gaps[0].mine) + " per 100 moves, against " +
+      f1(gaps[0].best.v) + " for " + esc(gaps[0].best.o) + ".");
+  }
+  const myDir = trends[me].dir;
+  if (myDir === "up" && others.every(o => trends[o].dir !== "up")) subs.push("You're the only one whose mistake rate went up lately.");
+  if (myDir === "down" && others.every(o => trends[o].dir !== "down")) subs.push("You're the only one whose mistake rate is falling lately.");
+
+  const cards = users.map(u => {
+    const t = trends[u];
+    const tcs = tcsOf(sel, u);
+    const first = Object.values((DATA.meta.dateEndpoints || {})[u] || {}).map(d => d.first).sort()[0];
+    const mostly = tcs.slice(0, 2).map(t2 => t2.tc + (ratingOf(u, t2.tc) ? " (" + ratingOf(u, t2.tc).lastRating + ")" : ""));
+    const trendLine = !t.dir ? "Not enough games for a trend" : t.dir === "up" ? "▲ Up lately: " + f1(t.a) + " → " + f1(t.b)
+      : t.dir === "down" ? "▼ Down lately: " + f1(t.a) + " → " + f1(t.b) : "≈ Steady: " + f1(t.a) + " → " + f1(t.b);
+    return '<div class="pcard" style="border-top-color:' + colorFor(u) + '"><div class="name"><span>' + esc(u) + "</span>" +
+      (u === me ? '<span class="youtag">You</span>' : "") + '</div><div class="val"><span class="bignum">' + f1(rates[u]) +
+      '</span> <span class="line">per 100 moves</span></div><div class="line ' + (t.dir || "") + '" style="font-weight:600">' + trendLine + "</div>" +
+      '<div class="line">' + games(userSel(sel, u)).toLocaleString() + " games" + (first ? " since " + esc(shortDate(first)) : "") + "</div>" +
+      (mostly.length ? '<div class="line">Mostly ' + esc(listWords(mostly)) + "</div>" : "") + "</div>";
+  }).join("");
+
+  // Like with like: offer a time control everyone plays, when their main ones differ.
+  let fair = "";
+  const mains = users.map(u => ({ u, tc: (tcsOf(sel, u)[0] || {}).tc })).filter(x => x.tc);
+  if (state.timeClasses.size > 1 && new Set(mains.map(x => x.tc)).size > 1) {
+    const sharedTcs = DATA.lists.timeClasses.filter(tc => state.timeClasses.has(tc) &&
+      users.every(u => tcsOf(sel, u).some(t => t.tc === tc && t.games >= 10)));
+    const byTc = {};
+    mains.forEach(x => { (byTc[x.tc] = byTc[x.tc] || []).push(x.u === me ? "you" : x.u); });
+    fair = '<div class="fair" id="fairNote"><span>Not like with like: ' + esc(Object.entries(byTc).map(([tc, us]) =>
+      listWords(us) + " play" + (us.length === 1 && us[0] !== "you" ? "s" : "") + " mostly " + tc).join("; ")) + "." +
+      (sharedTcs.length ? " Compare one time control for a fairer picture." : " No time control has 10 games for everyone yet.") + "</span>" +
+      sharedTcs.map(tc => '<button type="button" class="btn2" data-tc="' + esc(tc) + '">' + esc(cap(tc)) + " games only</button>").join("") + "</div>";
+  }
+
+  document.getElementById("glance").innerHTML = '<div class="eyebrow" id="glanceTitle">How you compare</div>' +
+    '<p class="verdict">' + esc(headline) + "</p>" + (subs.length ? '<p class="subverdict">' + subs.join(" ") + "</p>" : "") +
+    '<div class="grid tiles">' + cards + "</div>" + fair;
+  document.querySelectorAll("#fairNote button[data-tc]").forEach(b => b.addEventListener("click", () => {
+    state.timeClasses = new Set([b.dataset.tc]);
+    buildGroup(GROUPS[2]);
+    render();
+  }));
+
+  renderScouting(sel, me, users, cats);
+  renderYou(sel, me, users, cats);
+
+  const series = users.map(u => ({ user: u, values: groupsOf(recentFor(sel, u), 10, 8), colour: colorFor(u) }));
+  document.getElementById("trendTitle").textContent = "Your last games side by side";
+  document.getElementById("trendNote").textContent = "Mistakes per 100 moves, each player's games in groups of 10, so everyone's latest games line up on the right whatever the dates.";
+  drawTrend(series, { id: "trendChart", rightLabels: true, xLabels: agoLabels, xTitle: "games ago",
+    label: "Mistakes per 100 moves per group of 10 games." });
+  document.getElementById("trendLegend").innerHTML = users.map(u => '<span class="chip"><span class="dot" style="background:' +
+    colorFor(u) + '"></span>' + esc(userLabel(u)) + "</span>").join("");
+
+  renderGaps(sel, me, users, cats);
+
+  document.getElementById("whereTitle").textContent = "Same situations, side by side";
+  const pr = Object.fromEntries(users.map(u => [u, phaseRates(sel, u)]));
+  const tr = Object.fromEntries(users.map(u => [u, tcRates(sel, u)]));
+  const cr = Object.fromEntries(users.map(u => [u, clockRates(sel, u)]));
+  const co = Object.fromEntries(users.map(u => [u, colourRates(sel, u)]));
+  const gapLine = (labels, valueOf) => {
+    let best = null;
+    labels.forEach((l, i) => {
+      const mine = valueOf(me, i);
+      others.forEach(o => {
+        const v = valueOf(o, i);
+        if (mine != null && v != null && (!best || mine - v > best.d)) best = { l, d: mine - v, mine, v, o };
+      });
+    });
+    if (!best) return "";
+    if (best.d < 0.5) return "You're level with or ahead of everyone here.";
+    return "Biggest gap: " + best.l + ", " + f1(best.mine) + " against " + f1(best.v) + " for " + best.o + ".";
+  };
+  setBars("phaseBars", "phaseVerdict", groupedBarsHtml(DATA.lists.phases, users, (u, i) => pr[u][i]),
+    gapLine(DATA.lists.phases, (u, i) => pr[u][i]));
+  setBars("tcBars", "tcVerdict", groupedBarsHtml(DATA.lists.timeClasses, users, (u, i) => tr[u][i]),
+    gapLine(DATA.lists.timeClasses, (u, i) => tr[u][i]));
+  setBars("clockBars", "clockVerdict", groupedBarsHtml(DATA.lists.clockBuckets, users, (u, i) => cr[u][i] ? cr[u][i].rate : null),
+    gapLine(DATA.lists.clockBuckets, (u, i) => cr[u][i] ? cr[u][i].rate : null),
+    "No clock times for these games (daily games and some older games have none).");
+  setBars("colourBars", "colourVerdict", groupedBarsHtml(DATA.lists.colours, users, (u, i) => co[u][i]),
+    gapLine(DATA.lists.colours, (u, i) => co[u][i]));
+  clockNotes(users);
 }
 
 // ---- openings --------------------------------------------------------------------------
@@ -1005,6 +1485,7 @@ function openingsFor(sel, user) {
   return rows.slice(0, DATA.meta.ecoTopN);
 }
 
+// Shown only when someone has played an opening often enough to rank it.
 function renderOpenings(sel, users) {
   const el = document.getElementById("openings");
   let html = "";
@@ -1012,52 +1493,22 @@ function renderOpenings(sel, users) {
     const rows = openingsFor(sel, user);
     if (!rows.length) return;
     const avg = totalRate(sel, user);
-    if (users.length > 1) html += "<h3>" + esc(user) + "</h3>";
-    html += barRowsHtml(rows.map(r => {
+    if (users.length > 1) html += '<div class="barhead" style="margin-top:12px"><b>' + esc(user) + "</b></div>";
+    const max = Math.max(...rows.map(r => r.rate));
+    html += rows.map(r => {
       const name = ECO_NAMES[r.eco] ? ECO_NAMES[r.eco] : r.eco;
       const diff = avg == null ? null : r.rate - avg;
-      const vs = diff == null ? "" : ' &middot; <span class="' + (diff > 0.5 ? "worse" : diff < -0.5 ? "better" : "flat") + '">' +
-        (diff > 0 ? "+" : "") + diff.toFixed(1) + " vs your average</span>";
-      return { label: name + " as " + r.colour, labelHtml: esc(name) + " <small>as " + esc(r.colour) + " &middot; " + esc(r.eco) + "</small>",
-        value: r.rate, aside: r.games + " games" + vs, color: users.length > 1 ? colorFor(user) : null };
-    }));
+      return '<div class="barrow" style="grid-template-columns:minmax(160px,260px) 1fr 40px minmax(90px,auto)"><div class="barlabel" title="' +
+        esc(name + " as " + r.colour) + '" style="color:var(--text)">' + esc(name) + " <small class=\"flat\">as " + esc(r.colour) + " · " + esc(r.eco) +
+        '</small></div><div class="bartrack"><div class="barfill' + (diff != null && diff > 0.5 ? " hot" : "") + '" style="width:' + (r.rate / max * 100) +
+        '%"></div></div><div class="barvalue">' + f1(r.rate) + '</div><div class="note" style="margin:0">' + r.games + " games" +
+        (diff == null ? "" : ' · <span class="' + (diff > 0.5 ? "up" : diff < -0.5 ? "down" : "flat") + '">' + (diff > 0 ? "+" : "") +
+          diff.toFixed(1) + " vs " + (users.length > 1 ? "their" : "your") + " average</span>") + "</div></div>";
+    }).join("");
   });
-  el.innerHTML = html
-    ? '<div class="note" style="margin:-4px 0 8px">Errors per 100 moves in openings you\'ve played at least ' +
-      DATA.meta.ecoMinGames + " times, worst first.</div>" + html
-    : '<div class="emptynote">No opening played at least ' + DATA.meta.ecoMinGames +
-      " times under the current filters.</div>";
-}
-
-// ---- biggest gaps (several players) ---------------------------------------------------------
-function renderGaps(sel, users, cats) {
-  const gapsPanel = document.getElementById("gapsPanel");
-  if (users.length < 2) { gapsPanel.style.display = "none"; return; }
-  gapsPanel.style.display = "";
-  const refSel = document.getElementById("refSelect");
-  if (!users.includes(state.ref)) state.ref = users[0];
-  refSel.innerHTML = users.map(u =>
-    '<option value="' + esc(u) + '"' + (u === state.ref ? " selected" : "") + ">" + esc(u) + "</option>").join("");
-  const gapsEl = document.getElementById("gaps");
-  gapsEl.innerHTML = "";
-  const others = users.filter(u => u !== state.ref);
-  const gaps = cats.map(c => {
-    const refR = rateOf(sel, state.ref, c) ?? 0;
-    const otherVals = others.map(u => rateOf(sel, u, c)).filter(v => v != null);
-    const otherMin = otherVals.length ? Math.min(...otherVals) : 0;
-    return { c, gap: refR - otherMin };
-  }).filter(g => g.gap > 0).sort((a, b) => b.gap - a.gap).slice(0, 6);
-  if (gaps.length) {
-    const ul = document.createElement("ul");
-    gaps.forEach(g => {
-      const li = document.createElement("li");
-      li.textContent = "+" + g.gap.toFixed(2) + " per 100 moves — " + g.c;
-      ul.appendChild(li);
-    });
-    gapsEl.appendChild(ul);
-  } else {
-    gapsEl.textContent = "No positive gaps for " + state.ref + " under the current filters.";
-  }
+  document.getElementById("openingsPanel").style.display = html ? "" : "none";
+  el.innerHTML = html ? '<div class="note" style="margin:4px 0 8px">Mistakes per 100 moves in openings played at least ' +
+    DATA.meta.ecoMinGames + " times, worst first.</div>" + html : "";
 }
 
 function render() {
@@ -1065,29 +1516,25 @@ function render() {
   const sel = baseSel();
   const users = DATA.lists.users.filter(u => state.users.has(u));
   const cats = DATA.lists.categories.filter(c => state.categories.has(c));
-  const totals = users.map(u => ({ u, r: totalRate(sel, u) }));
-
-  renderGlance(sel, users, cats);
-  renderTypes(sel, users, cats, totals);
-  const bkts = trendBuckets();
-  renderTrend(sel, users, bkts);
-  renderLatestDeltas(sel, users, bkts);
-  renderPhase(sel, users);
-  renderClock(sel, users);
-  renderColourTc(sel, users);
+  const compare = users.length > 1;
+  document.querySelectorAll(".single-only").forEach(e => { e.style.display = compare ? "none" : ""; });
+  document.querySelectorAll(".compare-only").forEach(e => { e.style.display = compare ? "" : "none"; });
+  document.getElementById("wherePanel").style.display = users.length ? "" : "none";
+  if (!users.length) {
+    document.getElementById("glance").innerHTML = '<div class="emptynote">Pick at least one player.</div>';
+    document.querySelectorAll(".single-only").forEach(e => { e.style.display = "none"; });
+    document.getElementById("openingsPanel").style.display = "none";
+    return;
+  }
+  if (compare) {
+    renderCompare(sel, users.includes(YOU) ? YOU : users[0], users, cats);
+  } else {
+    renderSingle(sel, users[0], cats);
+  }
   renderOpenings(sel, users);
-  renderGaps(sel, users, cats);
 }
 
 GROUPS.forEach(g => { buildGroup(g); wireGroup(g); });
-document.getElementById("refSelect").addEventListener("change", e => { state.ref = e.target.value; render(); });
-document.getElementById("granularity").addEventListener("click", e => {
-  const btn = e.target.closest("button[data-g]");
-  if (!btn) return;
-  state.granularity = btn.dataset.g;
-  document.querySelectorAll("#granularity button").forEach(b => b.classList.toggle("active", b === btn));
-  render();
-});
 render();
 </script>
 <!--@end-dash-script-->

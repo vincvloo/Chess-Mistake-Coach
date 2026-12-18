@@ -219,6 +219,11 @@ def test_compare_opens_the_dashboard_with_the_ticked_players(live, page):
     for user in ("alice", "bob", "dave"):
         assert glance.get_by_text(user, exact=True).count() == 1
     assert glance.get_by_text("carol", exact=True).count() == 0
+    # The first player is "you": the verdict and the scouting are about the others.
+    assert glance.locator(".verdict").inner_text().startswith("You make")
+    assert page.locator("#scouting article").count() == 2
+    assert page.locator("#gaps .dotrow").count() > 0
+    assert not page.locator("#focusPanel").is_visible()
 
 
 # ---- dashboard -------------------------------------------------------------------------
@@ -230,14 +235,17 @@ def _headline(page) -> str:
 def test_dashboard_leads_with_the_answer_and_training_links(live, page):
     page.goto(f"{live.url}/dashboard?users={PRIMARY}")
     assert float(_headline(page)) > 0
-    problems = page.locator("#glance ol.problems li")
-    assert problems.count() == 3
-    assert problems.first.get_by_role("link", name="Practice these").is_visible()
-    href = problems.first.get_by_role("link", name="Practice these").get_attribute("href")
-    assert href.startswith(f"/practice?users={PRIMARY}&category=")
-    # Every panel drew something.
-    for panel in ("#typeList", "#phaseBars", "#clockBars"):
+    assert page.locator("#glance .verdict").inner_text().strip()
+    cards = page.locator("#focus article")
+    assert cards.count() == 3
+    practise = cards.first.get_by_role("link", name="Practise these")
+    assert practise.is_visible()
+    assert practise.get_attribute("href").startswith(f"/practice?users={PRIMARY}&category=")
+    # Every panel drew something; the comparison's panels stay hidden.
+    for panel in ("#phaseBars", "#clockBars"):
         assert page.locator(panel + " .barrow").count() > 0, panel
+    assert page.locator("#typeList tbody tr").count() > 0
+    assert not page.locator("#scoutPanel").is_visible()
 
 
 def test_a_filter_changes_the_numbers_and_reset_brings_them_back(live, page):

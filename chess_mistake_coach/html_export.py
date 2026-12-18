@@ -10,6 +10,14 @@ from datetime import datetime, timezone
 from . import theme as colour_theme
 from .analysis import PHASES
 from .coaching import CATEGORY_PUZZLE_THEMES
+from .dashboard_insights import (
+    example_positions,
+    piece_images,
+    practice_progress,
+    recent_games,
+    result_facts,
+    scouting,
+)
 from .reports import (
     CLOCK_BUCKET_LABELS,
     CLOCK_BUCKET_SQL_CASE,
@@ -113,7 +121,14 @@ def build_dashboard_data(conn: sqlite3.Connection, users: list[str]) -> dict:
                 ["user", "tc", "phase", "severity", "category", "eco", "colour"], ["n"], []),
             "clockMovesFacts": _fact_table(
                 ["user", "tc", "phase", "month", "clockBucket"], ["moves"], []),
+            "recentGames": _fact_table(["user", "tc"],
+                                       ["moves", "opening", "middlegame", "endgame"], []),
+            "recentErrors": [],
+            "resultFacts": _fact_table(["user", "tc"],
+                                       ["games", "wins", "draws", "lostTime", "lostMated"], []),
+            "examples": {}, "scouting": {},
             "meta": {
+                "you": None, "pieces": {},
                 "ecoMinGames": DASHBOARD_ECO_MIN_GAMES, "ecoTopN": ECO_TOP_N,
                 "trainingThemes": CATEGORY_PUZZLE_THEMES, "clockCoverage": {},
                 "timePressureAlert": TIME_PRESSURE_ALERT,
@@ -342,6 +357,13 @@ def build_dashboard_data(conn: sqlite3.Connection, users: list[str]) -> dict:
     """, users).fetchall()
     user_meta = {r["username"]: {"lastUpdated": r["last_updated"]} for r in updated_rows}
 
+    # ---- the story's extras: recent games in order, example positions, how
+    # games ended, and (for a comparison) a scouting report per player.
+    recent_table, recent_errors = recent_games(conn, present, u_ix, tc_ix, ph_ix, sev_ix, cat_ix)
+    # "You" in a comparison: the first player asked for (the app puts its
+    # main player first), not the first alphabetically.
+    you = next((u for u in users if u in u_ix), present[0])
+
     return {
         "lists": {
             "users": present, "timeClasses": time_classes, "phases": phases,
@@ -370,7 +392,13 @@ def build_dashboard_data(conn: sqlite3.Connection, users: list[str]) -> dict:
             eco_error_data),
         "clockMovesFacts": _fact_table(
             ["user", "tc", "phase", "month", "clockBucket"], ["moves"], clock_moves_data),
+        "recentGames": recent_table,
+        "recentErrors": recent_errors,
+        "resultFacts": result_facts(conn, present, u_ix, tc_ix),
+        "examples": example_positions(conn, present),
+        "scouting": scouting(conn, present) if len(present) > 1 else {},
         "meta": {
+            "you": you, "pieces": piece_images(),
             "ecoMinGames": DASHBOARD_ECO_MIN_GAMES, "ecoTopN": ECO_TOP_N,
             "trainingThemes": CATEGORY_PUZZLE_THEMES, "clockCoverage": clock_coverage,
             "timePressureAlert": TIME_PRESSURE_ALERT,
@@ -379,6 +407,13 @@ def build_dashboard_data(conn: sqlite3.Connection, users: list[str]) -> dict:
             "ratingEndpoints": rating_endpoints, "dateEndpoints": date_endpoints,
         },
     }
+
+
+def with_practice(conn: sqlite3.Connection, data: dict) -> dict:
+    """The dashboard data plus each player's practice progress, read now. A
+    new dict: `data` may be the cache's shared copy (practising changes
+    nothing the cache watches, so the progress can't be cached with it)."""
+    return {**data, "practice": practice_progress(conn, data["lists"]["users"])}
 
 
 def _generated_at() -> str:
@@ -447,7 +482,7 @@ def render_dashboard_html(conn: sqlite3.Connection, users: list[str],
         data = build_dashboard_data(conn, users)
     if not data["lists"]["users"]:
         return None
-    return _filled_template(data, _generated_at()), len(data["lists"]["users"])
+    return _filled_template(with_practice(conn, data), _generated_at()), len(data["lists"]["users"])
 
 
 def export_html(conn: sqlite3.Connection, users: list[str], path: str) -> int:
