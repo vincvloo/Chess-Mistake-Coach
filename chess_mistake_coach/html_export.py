@@ -8,6 +8,7 @@ import sqlite3
 from datetime import datetime, timezone
 
 from . import theme as colour_theme
+from .db import get_settings
 from .analysis import PHASES
 from .coaching import CATEGORY_PUZZLE_THEMES
 from .dashboard_insights import (
@@ -360,8 +361,8 @@ def build_dashboard_data(conn: sqlite3.Connection, users: list[str]) -> dict:
     # ---- the story's extras: recent games in order, example positions, how
     # games ended, and (for a comparison) a scouting report per player.
     recent_table, recent_errors = recent_games(conn, present, u_ix, tc_ix, ph_ix, sev_ix, cat_ix)
-    # "You" in a comparison: the first player asked for (the app puts its
-    # main player first), not the first alphabetically.
+    # "You" in a comparison: the first player asked for, not the first
+    # alphabetically (with_live_facts prefers the main player from Settings).
     you = next((u for u in users if u in u_ix), present[0])
 
     return {
@@ -409,11 +410,16 @@ def build_dashboard_data(conn: sqlite3.Connection, users: list[str]) -> dict:
     }
 
 
-def with_practice(conn: sqlite3.Connection, data: dict) -> dict:
-    """The dashboard data plus each player's practice progress, read now. A
-    new dict: `data` may be the cache's shared copy (practising changes
-    nothing the cache watches, so the progress can't be cached with it)."""
-    return {**data, "practice": practice_progress(conn, data["lists"]["users"])}
+def with_live_facts(conn: sqlite3.Connection, data: dict) -> dict:
+    """The dashboard data plus what's read at each visit rather than cached:
+    each player's practice progress (practising changes nothing the cache
+    watches), and who "you" are -- the main player from Settings when they're
+    on the page, whatever order the link lists the players in. A new dict:
+    `data` may be the cache's shared copy."""
+    users = data["lists"]["users"]
+    primary = get_settings(conn)["primary_user"]
+    meta = {**data["meta"], "you": primary} if primary in users else data["meta"]
+    return {**data, "meta": meta, "practice": practice_progress(conn, users)}
 
 
 def _generated_at() -> str:
@@ -482,7 +488,7 @@ def render_dashboard_html(conn: sqlite3.Connection, users: list[str],
         data = build_dashboard_data(conn, users)
     if not data["lists"]["users"]:
         return None
-    return _filled_template(with_practice(conn, data), _generated_at()), len(data["lists"]["users"])
+    return _filled_template(with_live_facts(conn, data), _generated_at()), len(data["lists"]["users"])
 
 
 def export_html(conn: sqlite3.Connection, users: list[str], path: str) -> int:
