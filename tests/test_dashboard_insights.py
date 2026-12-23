@@ -11,8 +11,8 @@ from chess_mistake_coach.dashboard_insights import (
     piece_images,
     scouting,
 )
-from chess_mistake_coach.db import open_db, save_game
-from chess_mistake_coach.html_export import build_dashboard_data, render_dashboard_html, with_practice
+from chess_mistake_coach.db import open_db, save_game, set_settings
+from chess_mistake_coach.html_export import build_dashboard_data, render_dashboard_html, with_live_facts
 
 AFTER_E4_E5 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
 AFTER_E4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
@@ -121,11 +121,24 @@ def test_you_are_the_first_player_asked_for_and_only_a_comparison_is_scouted():
     assert build_dashboard_data(conn, ["zoe"])["scouting"] == {}
 
 
+def test_you_are_the_main_player_from_settings_whatever_the_order():
+    conn = open_db(":memory:")
+    for user in ("adam", "zoe"):
+        save_game(conn, _game(f"{user}1", user, 1), [], depth=10)
+    data = build_dashboard_data(conn, ["adam", "zoe"])  # e.g. sorted, after an Update
+    assert with_live_facts(conn, data)["meta"]["you"] == "adam"  # no main player yet
+    set_settings(conn, primary_user="zoe")
+    assert with_live_facts(conn, data)["meta"]["you"] == "zoe"
+    assert data["meta"]["you"] == "adam"  # the cached copy is left alone
+    set_settings(conn, primary_user="someone_else")  # not on the page
+    assert with_live_facts(conn, data)["meta"]["you"] == "adam"
+
+
 def test_practice_progress_is_added_without_touching_the_shared_data():
     conn = open_db(":memory:")
     save_game(conn, _game("p1", "alice", 1), [_mistake("p1", "alice", 1, "hung a pawn")], depth=10)
     data = build_dashboard_data(conn, ["alice"])
-    full = with_practice(conn, data)
+    full = with_live_facts(conn, data)
     assert full["practice"] == {"alice": {"hung a pawn": [0, 1]}}
     assert "practice" not in data
 
