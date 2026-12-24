@@ -206,3 +206,20 @@ def test_recent_opponents_come_from_your_own_downloads(tmp_path):
         {"username": "Older", "timeClass": "blitz", "result": "win"},
     ]
     assert opponent_scout.recent_opponents(conn, None) == []
+
+
+def test_home_offers_to_scout_your_last_opponent(tmp_path, monkeypatch):
+    from chess_mistake_coach.archive_store import pack_games
+    client = _client(tmp_path, monkeypatch)
+    assert 'href="/scout">Scout an opponent' in client.get("/").text   # nothing downloaded yet
+
+    conn = open_db(client.app.state.db_path)
+    game = {"url": "u9", "end_time": T0, "time_class": "rapid",
+            "white": {"username": "Rival_1", "result": "win"}, "black": {"username": "me", "result": "resigned"}}
+    conn.execute("INSERT INTO archives (url, username, month, body, game_count, complete) "
+                 "VALUES ('a', 'me', '2026-06', ?, 1, 1)", (pack_games([game]),))
+    conn.commit()
+    conn.close()
+    home = client.get("/").text
+    assert "Before your next game" in home and "Rival_1" in home and "you lost" in home
+    assert 'href="/scout?u=Rival_1">Scout them' in home

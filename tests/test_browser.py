@@ -222,6 +222,7 @@ def test_compare_opens_the_dashboard_with_the_ticked_players(live, page):
     # The first player is "you": the verdict and the scouting are about the others.
     assert glance.locator(".verdict").inner_text().startswith("You make")
     assert page.locator("#scouting article").count() == 2
+    assert page.locator("#scouting a.scoutlink").first.get_attribute("href") == "/scout?u=bob"
     assert page.locator("#gaps .dotrow").count() > 0
     assert not page.locator("#focusPanel").is_visible()
 

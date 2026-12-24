@@ -37,7 +37,7 @@ file and never leave it.
 | **Play** | A full game against Stockfish or Maia at the strength you choose, optionally steered toward the kind of position you struggle with. **Coach me as I play** (on by default) rates each of your moves as you make it, shows the engine's best move and what kind of mistake it was, and lets you take a move back and try again. "Analyze this game" scores the finished game like your real ones. |
 | **Scout** | Before a game, type any Chess.com username to see how they play: the openings to expect against yours, how their games end, how often they get into time trouble, and up to three tips. One click starts a game against the bot from the opening they usually play, and the people you played recently are listed for a quick look. It reads their last few months of games, without analysing them or adding them to your players. |
 | **Puzzles** | Lichess puzzles from a local copy of their public database. Filter by rating and theme; a wrong answer shows the right move as an arrow. Includes a **daily puzzle** and a timed **puzzle rush**. |
-| **Achievements** | Your streak, skill rating (overall and by theme), badges, and how each kind of mistake has moved over time. |
+| **Achievements** | Your streak, skill rating (overall and by theme) and badges at a glance, and which kinds of mistake you make more or less often lately, measured exactly as on the dashboard. |
 | **Leaderboard** | Every player tracked on your computer, side by side. Purely local. |
 | **Backup** | One-click backup and restore of everything you've built up. |
 

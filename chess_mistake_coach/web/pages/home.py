@@ -12,6 +12,7 @@ from ...analysis import INACCURACY
 from ...analysis_runner import DEFAULT_PARALLEL_THRESHOLD, DEFAULT_WORKERS
 from ...db import get_settings, open_db, set_settings
 from ...engine import ENGINE_HELP, find_engine
+from ...opponent_scout import recent_opponents
 from ...reports import (
     user_summaries,
 )
@@ -30,6 +31,7 @@ def _hub_context(request: Request, error: str | None = None) -> dict:
         settings = get_settings(conn)
         users = user_summaries(conn)
         today = todays_coaching(conn, settings["primary_user"]) if settings["primary_user"] else None
+        last_opponent = next(iter(recent_opponents(conn, settings["primary_user"], limit=1)), None)
     finally:
         conn.close()
     primary = next((u for u in users if u["username"] == settings["primary_user"]), None)
@@ -37,7 +39,7 @@ def _hub_context(request: Request, error: str | None = None) -> dict:
     return {
         "onboarding": False,
         "primary_user": settings["primary_user"], "primary": primary, "others": others,
-        "settings": settings, "error": error, "today": today,
+        "settings": settings, "error": error, "today": today, "last_opponent": last_opponent,
     }
 
 

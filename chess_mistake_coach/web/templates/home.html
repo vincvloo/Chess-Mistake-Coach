@@ -14,7 +14,8 @@
 .focus .ok { color: var(--good); }
 .focus .lesson { margin: 10px 0 0; }
 .focus .btnrow { margin-top: 14px; }
-.today { margin: 0 0 16px; }
+.today { margin: 0 0 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.todaycard .alt { margin-left: 10px; font-size: 13px; }
 .today .todaycard { background: var(--panel); padding: 14px 16px; }
 .todaycard .btn-secondary { margin-top: 6px; }
 </style>
@@ -140,6 +141,21 @@
     {% else %}
     <div class="todaybig">Not solved yet</div>
     <a class="btn-secondary" href="/puzzles/daily?users={{ primary_user }}">Solve it</a>
+    {% endif %}
+  </div>
+
+  <div class="todaycard">
+    <div class="todaylabel">Before your next game</div>
+    {% if last_opponent %}
+    {% set o = last_opponent %}
+    <div class="todaybig">{{ o.username }}</div>
+    <div class="muted">Your last opponent{% if o.timeClass %} ({{ o.timeClass }}){% endif %}:
+      you {{ {"win": "won", "draw": "drew", "loss": "lost"}[o.result] }}. See how they play, and practise their opening.</div>
+    <a class="btn-secondary" href="/scout?u={{ o.username|urlencode }}">Scout them</a><a class="alt" href="/scout">Someone else</a>
+    {% else %}
+    <div class="todaybig">Scout</div>
+    <div class="muted">See how any Chess.com player plays, and practise their opening.</div>
+    <a class="btn-secondary" href="/scout">Scout an opponent</a>
     {% endif %}
   </div>
 </div>

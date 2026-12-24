@@ -78,7 +78,7 @@ def test_achievements_page_shows_streak_badges_and_theme_ratings(tmp_path):
     client.post("/api/puzzles/aaaaa/attempt", json=SOLVE)
     r = client.get("/achievements", params={"users": "alice"})
     assert r.status_code == 200
-    assert "Streak &amp; rating" in r.text
+    assert "At a glance" in r.text
     assert "Badges" in r.text
     assert "First Steps" in r.text
     assert "Rating by theme" in r.text

@@ -160,6 +160,8 @@ ol.tips li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10p
 ol.tips .rank { width: 24px; height: 24px; font-size: 13px; }
 ol.tips .why { font-size: 13.5px; color: var(--muted); }
 .cardfoot { font-size: 13.5px; border-top: 1px solid var(--border); padding-top: 12px; }
+.scoutlink { font-size: 13.5px; font-weight: 600; color: var(--accent); text-decoration: none; margin-top: auto; }
+.scoutlink:hover { text-decoration: underline; }
 .insight .big { font-size: 28px; font-weight: 700; line-height: 1.2; }
 .insight .what { font-weight: 700; }
 .insight .why { font-size: 13.5px; color: var(--muted); }
@@ -409,9 +411,12 @@ function rateOfGames(games, catIdx) {
 }
 
 // The last k games against the k before (k up to 20, at least 5).
+// "Lately": your last games against the same number before. The settings come
+// from dashboard_insights.py, which Achievements uses too, so both pages agree.
+const TREND = DATA.meta.trend || { window: 20, minWindow: 5, share: 0.25, floor: 0.3 };
 function windowsOf(games) {
-  const k = Math.min(20, Math.floor(games.length / 2));
-  if (k < 5) return null;
+  const k = Math.min(TREND.window, Math.floor(games.length / 2));
+  if (k < TREND.minWindow) return null;
   return { k, before: games.slice(-2 * k, -k), recent: games.slice(-k) };
 }
 
@@ -983,7 +988,7 @@ function catTrend(win, c) {
   if (!win) return null;
   const i = DATA.lists.categories.indexOf(c);
   const a = rateOfGames(win.before, i), b = rateOfGames(win.recent, i);
-  const dir = directionOf(a, b, 0.25, 0.3);
+  const dir = directionOf(a, b, TREND.share, TREND.floor);
   return dir ? { a, b, dir } : null;
 }
 
@@ -1238,7 +1243,9 @@ function renderScouting(sel, me, users, cats) {
       (tips.length ? '<ol class="tips">' + tips.map((t, i) => '<li><span class="rank">' + (i + 1) + "</span><div><strong>" +
         esc(t.title) + '</strong><div class="why">' + esc(t.why) + "</div></div></li>").join("") + "</ol>"
         : '<div class="emptynote">Nothing stands out yet: more of their games would help.</div>') +
-      (foot ? '<div class="cardfoot">' + foot + "</div>" : "") + "</article>";
+      (foot ? '<div class="cardfoot">' + foot + "</div>" : "") +
+      (SERVED && !DATA.meta.demo ? '<a class="scoutlink" href="/scout?u=' + encodeURIComponent(o) + '">Full report on Scout &rarr;</a>' : "") +
+      "</article>";
   }).join("");
 }
 
