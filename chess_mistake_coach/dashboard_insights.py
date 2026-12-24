@@ -42,6 +42,7 @@ RECENT_GAMES = 200
 OPENING_SAMPLE = 500
 # "Early" for the scouting report: the first 10 of your own moves.
 EARLY_MOVES = 10
+STALEMATE_SAMPLE = 60
 
 DRAWN = ("agreed", "repetition", "stalemate", "insufficient", "50move", "timevsinsufficient")
 PIECE_VALUES = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9}
@@ -193,9 +194,11 @@ def scouting(conn: sqlite3.Connection, users: list[str]) -> dict:
             ORDER BY end_time DESC LIMIT ?
         """, (user, OPENING_SAMPLE)).fetchall()
         wanted = {r["url"]: r for r in recent}
+        # Each stalemate is read move by move to see who was ahead: the most
+        # recent ones are plenty (a player with 51,000 games had 243).
         stalemated = {r["url"]: r["my_colour"] for r in conn.execute(
-            "SELECT url, my_colour FROM games WHERE username = ? AND result = 'stalemate'",
-            (user,))}
+            "SELECT url, my_colour FROM games WHERE username = ? AND result = 'stalemate' "
+            "ORDER BY end_time DESC LIMIT ?", (user, STALEMATE_SAMPLE))}
         needed = set(wanted) | set(stalemated)
         pgns: dict[str, str] = {}
         try:

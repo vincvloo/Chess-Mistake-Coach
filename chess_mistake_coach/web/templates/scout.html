@@ -5,6 +5,13 @@
 .scoutform { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
 .scoutform > div { flex: 1 1 240px; }
 .scoutform button { margin-top: 0; }
+.recent { display: flex; flex-wrap: wrap; gap: 6px; }
+.recent a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 13.5px; }
+.recent a:hover { border-color: var(--accent); color: var(--accent); }
+.recent .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.recent .dot.win { background: var(--good); }
+.recent .dot.loss { background: var(--danger); }
 #status { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); min-height: 1.4em; }
 .rephead { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; }
 .rephead h2 { margin: 0; font-size: 20px; }
@@ -17,6 +24,8 @@
 .tile .small { font-size: 13px; color: var(--muted); }
 .expect { background: var(--bg); border-radius: 8px; padding: 12px 14px; font-size: 14px; }
 .expect p { margin: 6px 0; }
+.expect .practise { margin-top: 10px; }
+.expect .practise a { font-size: 13px; padding: 7px 12px; }
 ol.tips { list-style: none; padding: 0; margin: 14px 0 0; counter-reset: tip; }
 ol.tips li { counter-increment: tip; position: relative; padding-left: 36px; margin: 0 0 12px; }
 ol.tips li::before { content: counter(tip); position: absolute; left: 0; top: 0; width: 24px; height: 24px;
@@ -48,6 +57,13 @@ ol.tips span { color: var(--muted); font-size: 13.5px; }
     <button type="submit" id="scoutGo">Scout</button>
   </form>
   <p id="status" role="status"></p>
+  {% if opponents %}
+  <div class="sectiontitle">You played recently</div>
+  <div class="recent">
+    {% for o in opponents %}<a href="/scout?u={{ o.username | urlencode }}" data-u="{{ o.username }}"
+       title="Your last game: {{ o.result }}{% if o.timeClass %}, {{ o.timeClass }}{% endif %}"><span class="dot {{ o.result }}"></span>{{ o.username }}</a>{% endfor %}
+  </div>
+  {% endif %}
 </div>
 <div id="report"></div>
 
@@ -85,7 +101,10 @@ ol.tips span { color: var(--muted); font-size: 13.5px; }
       lines.push("<p><b>You with Black:</b> they open 1." + esc(m) + " most (" + n + " of " + total + " games, " + pct(w, n) + "% wins)" +
         (opens[1] ? ", otherwise 1." + esc(opens[1][0]) + " (" + opens[1][1][0] + ")" : "") + ".</p>");
     }
-    return lines.length ? '<div class="sectiontitle">What to expect</div><div class="expect">' + lines.join("") + "</div>" : "";
+    const practise = (r.practice || []).map(p => '<a class="btn-secondary" href="/play?start=' + encodeURIComponent(p.moves.join(",")) +
+      "&colour=" + p.colour + "&vs=" + encodeURIComponent(r.username) + '">Practise ' + esc(p.san) + " as " + cap(p.colour) + "</a>").join("");
+    return lines.length ? '<div class="sectiontitle">What to expect</div><div class="expect">' + lines.join("") +
+      (practise ? '<div class="btnrow practise">' + practise + "</div>" : "") + "</div>" : "";
   }
 
   function render(r) {
@@ -145,6 +164,11 @@ ol.tips span { color: var(--muted); font-size: 13.5px; }
     }
   }
 
+  document.querySelectorAll(".recent a").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    input.value = a.dataset.u;
+    form.requestSubmit();
+  }));
   form.addEventListener("submit", e => {
     e.preventDefault();
     const name = input.value.trim().replace(/^@/, "");

@@ -64,6 +64,13 @@
     <input type="checkbox" id="coachCheckbox" style="width:auto;" checked>
     Coach me as I play (rates each of my moves and shows the best move)
   </label>
+  {% if opening %}
+  <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text); margin-top:10px;">
+    <input type="checkbox" id="openingCheckbox" style="width:auto;" checked>
+    Start from {% if opening.vs %}{{ opening.vs }}'s usual opening{% else %}this opening{% endif %}:
+    <b>{{ opening.san }}</b> (you play {{ opening.colour | capitalize }})
+  </label>
+  {% endif %}
   <button type="button" id="newGameBtn">New game</button>
 
   <div id="boardPanel" style="display:none; margin-top:16px;">
@@ -93,6 +100,7 @@ const DATA = {
   maiaBands: {{ maia_bands | tojson }},
   minElo: {{ min_elo }},
   maxElo: {{ max_elo }},
+  opening: {{ opening | tojson }},
   stockfishMinElo: {{ stockfish_min_elo }},
 };
 
@@ -268,10 +276,27 @@ async function submitMove(from, to, promotion) {
   }
 }
 
+// From Scout: start after an opponent's usual opening, playing the side
+// whose move it is then.
+function fromOpening() {
+  const box = document.getElementById("openingCheckbox");
+  return DATA.opening && box && box.checked;
+}
+function syncOpening() {
+  const select = document.getElementById("colourSelect");
+  if (fromOpening()) select.value = DATA.opening.colour;
+  select.disabled = !!fromOpening();
+}
+if (DATA.opening) {
+  document.getElementById("openingCheckbox").addEventListener("change", syncOpening);
+  syncOpening();
+}
+
 async function startGame() {
-  boardColour = document.getElementById("colourSelect").value;
-  currentFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-  moveList = [];
+  const opening = fromOpening() ? DATA.opening : null;
+  boardColour = opening ? opening.colour : document.getElementById("colourSelect").value;
+  currentFen = opening ? opening.fen : "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  moveList = opening ? opening.moves.slice() : [];
   lastOutcome = null;
   lastTermination = null;
   lastMistakes = [];
@@ -290,7 +315,7 @@ async function startGame() {
   await fetchLegalMoves(currentFen);
   drawBoard(currentFen);
 
-  if (boardColour === "black") {
+  if (!opening && boardColour === "black") {
     const r = await fetch("/api/play/first-move", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -307,7 +332,7 @@ async function startGame() {
     drawBoard(currentFen);
   }
   gameActive = true;
-  status.textContent = "Your move.";
+  status.textContent = opening ? "Your move, after " + opening.san + "." : "Your move.";
 }
 
 document.getElementById("newGameBtn").addEventListener("click", startGame);

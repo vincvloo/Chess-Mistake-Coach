@@ -154,3 +154,55 @@ def test_scout_explains_what_went_wrong(tmp_path, monkeypatch):
     assert r.status_code == 404 and "no Chess.com player called nobody" in r.json()["error"]
     offline = _client(tmp_path, monkeypatch, error=RuntimeError("Gave up"))
     assert offline.post("/api/scout", json={"username": "target"}).status_code == 502
+
+
+# ---- practising their opening, and your recent opponents ------------------------------
+
+def test_the_report_offers_their_openings_to_practise():
+    games = [_game(n, "black", "win", "resigned", first="e4", reply="d5" if n < 5 else "c5")
+             for n in range(8)] + [_game(20, "white", "win", "resigned", first="d4")]
+    lines = scout_report(games, "target", your_first="e4")["practice"]
+    assert lines == [
+        {"colour": "white", "moves": ["e2e4", "d7d5"], "san": "1. e4 d5"},  # their usual answer
+        {"colour": "black", "moves": ["d2d4"], "san": "1. d4"},             # their usual first move
+    ]
+    # You never open 1.e4 in their games: only their own first move is offered.
+    assert [p["colour"] for p in scout_report(games, "target", your_first="c4")["practice"]] == ["black"]
+
+
+def test_opening_start_only_accepts_a_legal_line_that_ends_on_your_move():
+    from chess_mistake_coach.web.pages.play import opening_start
+    ok = opening_start("e2e4,d7d5", "white", "rival")
+    assert ok["san"] == "1. e4 d5" and ok["fen"].split()[1] == "w" and ok["vs"] == "rival"
+    assert opening_start("e2e4,d7d5", "black", "") is None   # it's White's move, not yours
+    assert opening_start("e2e5", "black", "") is None        # not a legal move
+    assert opening_start("zz", "white", "") is None          # not a move at all
+    assert opening_start("", "white", "") is None
+    assert opening_start("e2e4", "purple", "") is None
+
+
+def test_the_play_page_starts_from_their_opening(tmp_path, monkeypatch):
+    client = _client(tmp_path, monkeypatch)
+    page = client.get("/play", params={"start": "e2e4", "colour": "black", "vs": "rival"})
+    assert "rival's usual opening" in page.text and "<b>1. e4</b>" in page.text
+    assert 'id="openingCheckbox"' not in client.get("/play").text
+
+
+def test_recent_opponents_come_from_your_own_downloads(tmp_path):
+    from chess_mistake_coach.archive_store import pack_games
+    conn = open_db(str(tmp_path / "recent.db"))
+
+    def vs(n, name, my_result):
+        return {"url": f"u{n}", "end_time": T0 + n, "time_class": "blitz",
+                "white": {"username": "Me", "result": my_result},
+                "black": {"username": name, "result": "win" if my_result != "win" else "resigned"}}
+    games = [vs(1, "Older", "win"), vs(2, "Rival", "checkmated"), vs(3, "Bad Name!", "win"),
+             vs(4, "rival", "win"), vs(5, "Friend", "agreed")]
+    conn.execute("INSERT INTO archives (url, username, month, body, game_count, complete) "
+                 "VALUES ('a', 'me', '2026-06', ?, 5, 1)", (pack_games(games),))
+    assert opponent_scout.recent_opponents(conn, "Me") == [
+        {"username": "Friend", "timeClass": "blitz", "result": "draw"},
+        {"username": "rival", "timeClass": "blitz", "result": "win"},   # newest game, once
+        {"username": "Older", "timeClass": "blitz", "result": "win"},
+    ]
+    assert opponent_scout.recent_opponents(conn, None) == []

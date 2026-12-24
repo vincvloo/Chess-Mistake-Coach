@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 import chess
 import chess.pgn
 
+from .archive_store import unpack_games
 from .chesscom import ChessComClient
 from .dashboard_insights import first_moves, material_for, scouting
 
@@ -82,7 +83,7 @@ def _pct(part: float, whole: float) -> int:
 
 
 def scout_report(games: list[dict], username: str, you: str | None = None,
-                 your_ratings: dict[str, int] | None = None) -> dict:
+                 your_ratings: dict[str, int] | None = None, your_first: str | None = None) -> dict:
     """Everything the Scout page shows about `username`, from their games."""
     username = username.lower()
     rows = []
@@ -179,6 +180,7 @@ def scout_report(games: list[dict], username: str, you: str | None = None,
                        "yourLosses": sum(r["outcome"] == "win" for r in met)},
     }
     report["tips"] = _tips(report)
+    report["practice"] = _practice_lines(report, your_first)
     report["favourite"] = _favourite(time_classes, your_ratings or {})
     return report
 
@@ -225,12 +227,65 @@ def _tips(rep: dict) -> list[dict]:
     return [t for _, t in sorted(tips, key=lambda t: -t[0])[:3]]
 
 
+def _practice_lines(rep: dict, your_first: str | None) -> list[dict]:
+    """The positions to practise from against the bot, each ending on your
+    move: their usual answer to your first move, and their usual first move."""
+    def line(sans, colour):
+        board = chess.Board()
+        try:
+            moves = [board.push_san(s) for s in sans]
+        except ValueError:
+            return None
+        return {"colour": colour, "moves": [m.uci() for m in moves],
+                "san": chess.Board().variation_san(moves)}
+
+    lines = []
+    replies = rep["asBlack"].get(your_first or "")
+    if replies:
+        lines.append(line([your_first, max(replies, key=lambda m: replies[m][0])], "white"))
+    if rep["asWhite"]:
+        lines.append(line([max(rep["asWhite"], key=lambda m: rep["asWhite"][m][0])], "black"))
+    return [x for x in lines if x]
+
+
 def _favourite(time_classes: list[dict], your_ratings: dict[str, int]) -> dict | None:
     """Your rating against theirs, in the time control you both play most."""
     for t in time_classes:
         if t["rating"] and your_ratings.get(t["tc"]):
             return {"tc": t["tc"], "yours": your_ratings[t["tc"]], "theirs": t["rating"]}
     return None
+
+
+RECENT_OPPONENTS = 12
+
+
+def recent_opponents(conn: sqlite3.Connection, you: str | None,
+                     limit: int = RECENT_OPPONENTS) -> list[dict]:
+    """The people you played last, newest first, once each, from your own
+    stored downloads (no network): one click on Scout to look them up."""
+    if not you:
+        return []
+    you = you.lower()
+    seen: dict[str, dict] = {}
+    try:
+        for (body,) in conn.execute("SELECT body FROM archives WHERE username = ? "
+                                    "ORDER BY month DESC LIMIT 2", (you,)):
+            games = [g for g in unpack_games(body) if isinstance(g, dict)]
+            for g in sorted(games, key=lambda g: -g.get("end_time", 0)):
+                white, black = g.get("white") or {}, g.get("black") or {}
+                mine, theirs = (white, black) if str(white.get("username", "")).lower() == you else (black, white)
+                name = str(theirs.get("username", ""))
+                if not USERNAME.match(name) or name.lower() in seen or name.lower() == you:
+                    continue
+                code = mine.get("result", "")
+                seen[name.lower()] = {
+                    "username": name, "timeClass": g.get("time_class"),
+                    "result": "win" if code == "win" else "draw" if code in DRAWS else "loss"}
+                if len(seen) == limit:
+                    return list(seen.values())
+    except Exception:  # a damaged download must not break the page
+        logger.exception("Could not read %s's stored downloads", you)
+    return list(seen.values())
 
 
 def your_side(conn: sqlite3.Connection, you: str | None) -> tuple[dict[str, int], str | None]:

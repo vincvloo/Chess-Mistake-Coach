@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import chess
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 
@@ -15,9 +16,34 @@ from .common import templates
 
 router = APIRouter()
 
+MAX_OPENING_PLIES = 12
+
+
+def opening_start(start: str, colour: str, vs: str) -> dict | None:
+    """A game that starts after an opponent's usual opening (from Scout):
+    `start` is the moves as UCI, comma-separated, and must leave it to
+    `colour` to move. Anything else is ignored: an ordinary game starts."""
+    if colour not in ("white", "black") or not start:
+        return None
+    board = chess.Board()
+    moves = []
+    try:
+        for uci in start.split(",")[:MAX_OPENING_PLIES]:
+            move = chess.Move.from_uci(uci.strip())
+            if move not in board.legal_moves:
+                return None
+            moves.append(move)
+            board.push(move)
+    except ValueError:
+        return None
+    if not moves or board.turn != (colour == "white"):
+        return None
+    return {"fen": board.fen(), "moves": [m.uci() for m in moves], "colour": colour,
+            "san": chess.Board().variation_san(moves), "vs": vs.strip()[:30]}
+
 
 @router.get("/play", response_class=HTMLResponse)
-def play_page(request: Request, users: str = ""):
+def play_page(request: Request, users: str = "", start: str = "", colour: str = "", vs: str = ""):
     """
     Phase 5: play a full game against Stockfish or Maia, optionally steered
     toward whichever game phase this player statistically struggles in (once
@@ -53,5 +79,5 @@ def play_page(request: Request, users: str = ""):
         "username": user, "settings": settings, "time_classes": time_classes,
         "eligible_by_tc": eligible_by_tc, "maia_available": bool(maia_bands),
         "maia_bands": maia_bands, "min_elo": PLAY_MIN_ELO, "max_elo": PLAY_MAX_ELO,
-        "stockfish_min_elo": STOCKFISH_MIN_ELO,
+        "stockfish_min_elo": STOCKFISH_MIN_ELO, "opening": opening_start(start, colour, vs),
     })

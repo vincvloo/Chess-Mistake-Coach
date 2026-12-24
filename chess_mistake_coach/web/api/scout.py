@@ -44,7 +44,7 @@ def scout(request: Request, body: dict = Body(default_factory=dict)):
             return _error("Couldn't reach Chess.com. Check your connection and try again.", 502)
         you = settings["primary_user"]
         ratings, your_first = opponent_scout.your_side(conn, you)
-        report = opponent_scout.scout_report(games, username, you, ratings)
+        report = opponent_scout.scout_report(games, username, you, ratings, your_first)
         report["you"] = you
         report["yourFirstMove"] = your_first
         return report
