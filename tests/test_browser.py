@@ -479,3 +479,32 @@ def test_a_big_comparison_says_where_you_rank(tmp_path, page):
     assert verdict == ("You're 3rd of 5 for fewest mistakes per move: 7.5, against "
                        "2.5 for ann (the best) and 12.5 for eve (the most).")
     assert page.locator("#glance .pcard").first.locator(".name").inner_text().startswith("cal")
+
+
+def test_a_comparison_offers_your_time_control_with_those_who_play_it(tmp_path, page):
+    """No time control that everyone plays: offer yours, with just the
+    players who play it too, and filter both at once."""
+    conn = open_db(str(tmp_path / "tc.db"))
+    for user, tc in (("cal", "blitz"), ("ann", "blitz"), ("ben", "rapid")):
+        for g_i in range(12):
+            url = f"https://example.test/{user}/{g_i}"
+            game = {"url": url, "username": user, "end_time": 1704067200 + g_i * 86400,
+                    "date": "2024-01-%02d" % (1 + g_i), "time_class": tc, "my_colour": "white",
+                    "my_rating": 1200, "opp_rating": 1200, "result": "win", "eco": "C50",
+                    "moves_played": 40, "opening_moves": 12, "middlegame_moves": 18,
+                    "endgame_moves": 10}
+            save_game(conn, game, [{
+                "game_url": url, "username": user, "date": game["date"], "end_time": game["end_time"],
+                "time_class": tc, "my_rating": 1200, "my_colour": "white", "move_number": 20,
+                "phase": "middlegame", "severity": "mistake", "cp_loss": 150,
+                "category": CATEGORIES[0], "played": "Ba6", "best": "Bb5", "clock_seconds": None,
+                "fen": FEN}], depth=14)
+    out = tmp_path / "tc.html"
+    export_html(conn, ["cal", "ann", "ben"], str(out))  # cal is "you"
+    conn.close()
+    page.goto(out.as_uri())
+    note = page.locator("#fairNote")
+    assert "you can compare yours with the players who play it" in note.inner_text()
+    note.get_by_role("button", name="Blitz only, with ann").click()
+    assert page.locator("#val-tc").inner_text() == "blitz"
+    assert page.locator("#glance .pcard").count() == 2  # ben, who plays rapid, is left out
