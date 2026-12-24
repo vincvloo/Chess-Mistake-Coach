@@ -1387,7 +1387,9 @@ function renderCompare(sel, me, users, cats) {
       (mostly.length ? '<div class="line">Mostly ' + esc(listWords(mostly)) + "</div>" : "") + "</div>";
   }).join("");
 
-  // Like with like: offer a time control everyone plays, when their main ones differ.
+  // Like with like: offer a time control everyone plays, when their main ones
+  // differ -- and your own main ones with just the players who play them too,
+  // so a big group with mixed habits still gets a fair comparison.
   let fair = "";
   const mains = users.map(u => ({ u, tc: (tcsOf(sel, u)[0] || {}).tc })).filter(x => x.tc);
   if (state.timeClasses.size > 1 && new Set(mains.map(x => x.tc)).size > 1) {
@@ -1395,10 +1397,19 @@ function renderCompare(sel, me, users, cats) {
       users.every(u => tcsOf(sel, u).some(t => t.tc === tc && t.games >= 10)));
     const byTc = {};
     mains.forEach(x => { (byTc[x.tc] = byTc[x.tc] || []).push(x.u === me ? "you" : x.u); });
+    const playsEnough = (u, tc) => tcsOf(sel, u).some(t => t.tc === tc && t.games >= 10);
+    const yours = tcsOf(sel, me).filter(t => t.games >= 10 && state.timeClasses.has(t.tc) && !sharedTcs.includes(t.tc))
+      .slice(0, 2).map(t => ({ tc: t.tc, with: others.filter(o => playsEnough(o, t.tc)) }))
+      .filter(x => x.with.length && x.with.length < others.length);
+    const withWords = w => w.length > 2 ? "the " + w.length + " who play it" : listWords(w);
     fair = '<div class="fair" id="fairNote"><span>Not like with like: ' + esc(Object.entries(byTc).map(([tc, us]) =>
       listWords(us) + " play" + (us.length === 1 && us[0] !== "you" ? "s" : "") + " mostly " + tc).join("; ")) + "." +
-      (sharedTcs.length ? " Compare one time control for a fairer picture." : " No time control has 10 games for everyone yet.") + "</span>" +
-      sharedTcs.map(tc => '<button type="button" class="btn2" data-tc="' + esc(tc) + '">' + esc(cap(tc)) + " games only</button>").join("") + "</div>";
+      (sharedTcs.length ? " Compare one time control for a fairer picture."
+        : yours.length ? " No time control has 10 games for everyone, but you can compare yours with the players who play it."
+        : " No time control has 10 games for everyone yet.") + "</span>" +
+      sharedTcs.map(tc => '<button type="button" class="btn2" data-tc="' + esc(tc) + '">' + esc(cap(tc)) + " games only</button>").join("") +
+      yours.map(x => '<button type="button" class="btn2" data-tc="' + esc(x.tc) + '" data-users="' + esc([me, ...x.with].join(",")) + '">' +
+        esc(cap(x.tc) + " only, with " + withWords(x.with)) + "</button>").join("") + "</div>";
   }
 
   document.getElementById("glance").innerHTML = '<div class="eyebrow" id="glanceTitle">How you compare</div>' +
@@ -1406,6 +1417,10 @@ function renderCompare(sel, me, users, cats) {
     '<div class="grid tiles">' + cards + "</div>" + fair;
   document.querySelectorAll("#fairNote button[data-tc]").forEach(b => b.addEventListener("click", () => {
     state.timeClasses = new Set([b.dataset.tc]);
+    if (b.dataset.users) {
+      state.users = new Set(b.dataset.users.split(","));
+      buildGroup(GROUPS[0]);
+    }
     buildGroup(GROUPS[2]);
     render();
   }));

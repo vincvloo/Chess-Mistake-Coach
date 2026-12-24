@@ -21,9 +21,9 @@ rates your moves as you go.
 It runs entirely on your computer. Your games and progress are stored in a local
 file and never leave it.
 
-![Dashboard preview, with synthetic sample data](docs/dashboard-preview.png)
+![The dashboard: whether you're improving, then your three most common mistakes, each on a position from your own games](docs/dashboard-preview.png)
 
-*The dashboard, shown here with made-up sample data rather than a real account.*
+*The dashboard, shown here with made-up players and games rather than a real account.*
 
 ---
 
@@ -31,7 +31,8 @@ file and never leave it.
 
 | | |
 |---|---|
-| **Dashboard** | Your mistakes ranked by type, when they happen (opening, middlegame, endgame, time pressure), which are shrinking and which are stuck, and the positions most worth reviewing. Filter by player, phase, time control, severity and mistake type. |
+| **Dashboard** | Starts with a one-sentence answer to "am I improving?", then your three most common kinds of mistake, each shown on a position from your own games with arrows for your move and the better one, and your practice progress on it. Then where your mistakes happen (game phase, time control, clock, colour) and every kind of mistake with whether it's rising or falling lately. Filter by phase, time control, severity and mistake type. |
+| **Compare** | Put yourself side by side with other players you track: where you rank, where you differ most, and a scouting report for each of them, with the openings to expect against yours and tips drawn from their own weak spots. |
 | **Practice** | Replay your own stored mistakes on a board. Pick a type to work on, try the move again, ask for a hint. After a miss the best move is drawn on the board (green, yours in red or amber) with a one-line reminder of what went wrong in your game. Spaced repetition: a position solved without a hint is mastered; a missed one comes back the next day, then after 3 and 7 days. Each type shows how many are due, new and mastered. |
 | **Play** | A full game against Stockfish or Maia at the strength you choose, optionally steered toward the kind of position you struggle with. **Coach me as I play** (on by default) rates each of your moves as you make it, shows the engine's best move and what kind of mistake it was, and lets you take a move back and try again. "Analyze this game" scores the finished game like your real ones. |
 | **Scout** | Before a game, type any Chess.com username to see how they play: the openings to expect against yours, how their games end, how often they get into time trouble, and up to three tips. It reads their last few months of games, without analysing them or adding them to your players. |
@@ -39,6 +40,10 @@ file and never leave it.
 | **Achievements** | Your streak, skill rating (overall and by theme), badges, and how each kind of mistake has moved over time. |
 | **Leaderboard** | Every player tracked on your computer, side by side. Purely local. |
 | **Backup** | One-click backup and restore of everything you've built up. |
+
+![Comparing three players: where you stand, and how to play against each of the others](docs/dashboard-compare.png)
+
+*A comparison of three made-up players, with a scouting report for each of the others.*
 
 ---
 
