@@ -821,27 +821,39 @@ def test_achievements_page_requires_a_user(tmp_path):
     assert r.status_code == 400
 
 
-def test_achievements_page_shows_category_trend_deltas(tmp_path):
+def _trend_db(tmp_path, before: str, recent: str) -> str:
+    """alice's last 40 games: the 20 older ones each with two `before`
+    blunders, the 20 newest each with two `recent` blunders."""
     db_path = str(tmp_path / "ach.db")
     conn = open_db(db_path)
-    save_game(conn, _achievement_game("https://x/a1", "alice", "2024-01-01"),
-             [_achievement_mistake("https://x/a1", "alice", "2024-01-01", "beta"),
-              _achievement_mistake("https://x/a1", "alice", "2024-01-01", "beta")],
-             depth=14)
-    save_game(conn, _achievement_game("https://x/a2", "alice", "2024-02-01"), [], depth=14)
-    save_game(conn, _achievement_game("https://x/a3", "alice", "2024-03-01"), [], depth=14)
-    save_game(conn, _achievement_game("https://x/a4", "alice", "2024-04-01"),
-             [_achievement_mistake("https://x/a4", "alice", "2024-04-01", "alpha"),
-              _achievement_mistake("https://x/a4", "alice", "2024-04-01", "alpha")],
-             depth=14)
+    for n in range(40):
+        url, cat = f"https://x/a{n}", before if n < 20 else recent
+        game = {**_achievement_game(url, "alice", "2024-01-01"), "end_time": 1000 + n}
+        save_game(conn, game, [{**_achievement_mistake(url, "alice", "2024-01-01", cat), "end_time": 1000 + n}] * 2,
+                  depth=14)
     conn.close()
+    return db_path
 
-    client = TestClient(create_app(db_path))
-    r = client.get("/achievements", params={"users": "alice"})
-    assert r.status_code == 200
-    assert "alpha" in r.text
-    assert "beta" in r.text
-    assert "Most improved" in r.text
+
+def test_achievements_page_says_what_changed_lately(tmp_path):
+    client = TestClient(create_app(_trend_db(tmp_path, before="beta", recent="alpha")))
+    html = client.get("/achievements", params={"users": "alice"}).text
+    assert "Your last 20 games against the 20 before" in html
+    less, more = html.split("Less often")[1].split("More often")
+    assert "Beta" in less and "2.0 &rarr; 0.0" in less          # 2 per 100 moves, then none
+    assert "Alpha" in more and "0.0 &rarr; 2.0" in more
+    assert "category=alpha" in more                              # practise what's getting worse
+    assert "Most improved" not in html and "Where your mistakes are" not in html
+
+
+def test_lately_on_achievements_is_the_dashboards_measure(tmp_path):
+    from chess_mistake_coach.dashboard_insights import recent_trend
+    conn = open_db(_trend_db(tmp_path, before="beta", recent="beta"))
+    assert recent_trend(conn, "alice") == {"games": 20, "better": [], "worse": []}
+    assert recent_trend(conn, "nobody") is None
+    from chess_mistake_coach.html_export import build_dashboard_data
+    assert build_dashboard_data(conn, ["alice"])["meta"]["trend"] == {
+        "window": 20, "minWindow": 5, "share": 0.25, "floor": 0.3}
 
 
 def test_achievements_page_with_no_practice_attempts_shows_empty_practice_state(tmp_path):

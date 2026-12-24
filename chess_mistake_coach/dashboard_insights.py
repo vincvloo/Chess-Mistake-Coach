@@ -103,6 +103,59 @@ def recent_games(conn: sqlite3.Connection, users: list[str], u_ix: dict, tc_ix: 
             "data": games}, errors
 
 
+# "Lately", as the dashboard measures it (windowsOf, catTrend and directionOf
+# in dashboard_template.html): your last TREND_WINDOW games against the
+# TREND_WINDOW before, in mistakes per 100 moves. A change counts once it is
+# more than TREND_SHARE of the old rate and more than TREND_FLOOR. Change one
+# side and change the other, so Achievements and the dashboard agree.
+TREND_WINDOW = 20
+TREND_MIN_WINDOW = 5
+TREND_SHARE = 0.25
+TREND_FLOOR = 0.3
+
+
+def recent_trend(conn: sqlite3.Connection, user: str) -> dict | None:
+    """Which kinds of serious mistake you make more or less often lately,
+    with the dashboard's default filters (every time control and phase):
+    {"games": k, "better": [...], "worse": [...]}, each item
+    {"category", "before", "recent"} in mistakes per 100 moves, biggest change
+    first. None with too few games to compare."""
+    games = conn.execute("""
+        SELECT url, moves_played FROM games WHERE username = ? AND time_class IS NOT NULL
+        ORDER BY end_time DESC LIMIT ?
+    """, (user, 2 * TREND_WINDOW)).fetchall()
+    k = min(TREND_WINDOW, len(games) // 2)
+    if k < TREND_MIN_WINDOW:
+        return None
+    recent, before = games[:k], games[k:2 * k]
+    side = {g["url"]: "recent" for g in recent} | {g["url"]: "before" for g in before}
+    moves = {"recent": sum(g["moves_played"] or 0 for g in recent),
+             "before": sum(g["moves_played"] or 0 for g in before)}
+    if not moves["recent"] or not moves["before"]:
+        return None
+    counts: dict = defaultdict(lambda: {"recent": 0, "before": 0})
+    for m in conn.execute(f"""
+        SELECT game_url, category FROM mistakes
+        WHERE username = ? AND phase IS NOT NULL AND category IS NOT NULL
+              AND severity IN ({_placeholders(len(SERIOUS))})
+              AND game_url IN ({_placeholders(len(side))})
+    """, [user, *SERIOUS, *side]):
+        counts[m["category"]][side[m["game_url"]]] += 1
+    better, worse = [], []
+    for cat, n in counts.items():
+        a = n["before"] / moves["before"] * 100
+        b = n["recent"] / moves["recent"] * 100
+        tolerance = max(TREND_FLOOR, TREND_SHARE * a)
+        item = {"category": cat, "before": a, "recent": b}
+        if b - a > tolerance:
+            worse.append(item)
+        elif a - b > tolerance:
+            better.append(item)
+    better.sort(key=lambda x: x["recent"] - x["before"])
+    worse.sort(key=lambda x: x["before"] - x["recent"])
+    return {"games": k, "better": better, "worse": worse}
+
+
 def _arrow(board: chess.Board, san: str) -> list[str] | None:
     try:
         move = board.parse_san(san)

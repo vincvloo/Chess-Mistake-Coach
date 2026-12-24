@@ -6,12 +6,10 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 
 from ... import gamification
+from ...dashboard_insights import recent_trend
 from ...db import get_settings, open_db
 from ...html_export import dashboard_sections, with_live_facts
-from ...reports import (
-    practice_stats,
-    report_model,
-)
+from ...reports import SERIOUS, practice_stats
 from .common import templates
 
 router = APIRouter()
@@ -44,10 +42,9 @@ def dashboard(request: Request, users: str = ""):
 @router.get("/achievements", response_class=HTMLResponse)
 def achievements_page(request: Request, users: str = ""):
     """
-    How each mistake category has moved over time, for one player, plus
-    practice-mode usage stats (practice_stats()): overall progress, solve
-    rate by category (yours vs. other players' via extend-to-others), hint
-    usage, and recent session history.
+    Your progress for one player: streak, rating and badges at a glance,
+    which kinds of mistake you make more or less often lately (measured as on
+    the dashboard: recent_trend), and practice-mode usage (practice_stats()).
     """
     user = next((u.strip() for u in users.split(",") if u.strip()), None)
     conn = open_db(request.app.state.db_path)
@@ -55,38 +52,34 @@ def achievements_page(request: Request, users: str = ""):
         settings = get_settings(conn)
         if not user:
             user = settings["primary_user"]
-        model = report_model(conn, user) if user else None
-        stats = practice_stats(conn, user) if user else None
-        progress = None
-        if user:
-            # Attempts made before badges existed still count: award whatever
-            # the history already qualifies for.
-            gamification.evaluate_badges(conn, user)
-            progress = {
-                "streak": gamification.get_streak(conn, user),
-                "badges": gamification.get_badges(conn, user),
-                "rating": gamification.get_skill_rating(conn, user),
-                "rush_best": gamification.best_rush_score(conn, user),
-                "activity": gamification.activity_days(conn, user),
-            }
+        if not user:
+            return HTMLResponse("<p>No user selected.</p>", status_code=400)
+        n_games = conn.execute("SELECT COUNT(*) FROM games WHERE username = ?",
+                               (user,)).fetchone()[0]
+        if not n_games:
+            return templates.TemplateResponse(request, "achievements.html",
+                {"username": user, "empty": True, "settings": settings})
+        n_serious = conn.execute(
+            f"SELECT COUNT(*) FROM mistakes WHERE username = ? "
+            f"AND severity IN ({','.join('?' * len(SERIOUS))})", (user, *SERIOUS)).fetchone()[0]
+        trend = recent_trend(conn, user)
+        stats = practice_stats(conn, user)
+        # Attempts made before badges existed still count: award whatever
+        # the history already qualifies for.
+        gamification.evaluate_badges(conn, user)
+        progress = {
+            "streak": gamification.get_streak(conn, user),
+            "badges": gamification.get_badges(conn, user),
+            "rating": gamification.get_skill_rating(conn, user),
+            "rush_best": gamification.best_rush_score(conn, user),
+            "activity": gamification.activity_days(conn, user),
+        }
     finally:
         conn.close()
 
-    if not user:
-        return HTMLResponse("<p>No user selected.</p>", status_code=400)
-    if model is None:
-        return templates.TemplateResponse(request, "achievements.html",
-            {"username": user, "empty": True, "settings": settings})
-
-    halves = (model["trend"] or {}).get("halves") or []
-    improved = sorted((d for d in halves if d[0] < 0), key=lambda d: d[0])
-    worsened = sorted((d for d in halves if d[0] > 0), key=lambda d: -d[0])
-
     return templates.TemplateResponse(request, "achievements.html", {
         "username": user, "empty": False, "settings": settings,
-        "n_serious": model["n_serious"], "recurring": model["recurring"],
-        "improved": improved, "worsened": worsened,
-        "has_trend": model["trend"] is not None,
+        "n_games": n_games, "n_serious": n_serious, "trend": trend,
         "practice": stats, "progress": progress,
     })
 

@@ -16,6 +16,10 @@ from .dashboard_insights import (
     example_positions,
     piece_images,
     practice_progress,
+    TREND_FLOOR,
+    TREND_MIN_WINDOW,
+    TREND_SHARE,
+    TREND_WINDOW,
     recent_games,
     result_facts,
     scouting,
@@ -28,6 +32,10 @@ from .reports import (
     SERIOUS,
     TIME_PRESSURE_ALERT,
 )
+
+# How "lately" is measured, shared with Achievements (dashboard_insights.recent_trend).
+TREND = {"window": TREND_WINDOW, "minWindow": TREND_MIN_WINDOW,
+         "share": TREND_SHARE, "floor": TREND_FLOOR}
 
 TEMPLATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                               "templates", "dashboard_template.html")
@@ -135,7 +143,7 @@ def build_dashboard_data(conn: sqlite3.Connection, users: list[str]) -> dict:
                 "trainingThemes": CATEGORY_PUZZLE_THEMES, "clockCoverage": {},
                 "timePressureAlert": TIME_PRESSURE_ALERT,
                 "deltaEpsilon": DELTA_EPSILON, "thinGamesThreshold": THIN_GAMES_THRESHOLD,
-                "defaultSeverities": list(SERIOUS),
+                "defaultSeverities": list(SERIOUS), "trend": TREND,
                 "ratingEndpoints": {}, "dateEndpoints": {},
             },
         }
@@ -392,7 +400,7 @@ def build_dashboard_data(conn: sqlite3.Connection, users: list[str]) -> dict:
             "trainingThemes": CATEGORY_PUZZLE_THEMES, "clockCoverage": clock_coverage,
             "timePressureAlert": TIME_PRESSURE_ALERT,
             "deltaEpsilon": DELTA_EPSILON, "thinGamesThreshold": THIN_GAMES_THRESHOLD,
-            "defaultSeverities": list(SERIOUS),
+            "defaultSeverities": list(SERIOUS), "trend": TREND,
             "ratingEndpoints": rating_endpoints, "dateEndpoints": date_endpoints,
         },
     }

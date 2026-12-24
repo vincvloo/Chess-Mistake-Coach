@@ -3,14 +3,14 @@
 {% block title %}Achievements - Second Look{% endblock %}
 {% block head %}
 <style>
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
   margin: 4px 0 14px; }
 .tile { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg); }
 .tile .big { display: block; font-size: 30px; font-weight: 700; line-height: 1.1;
   font-variant-numeric: tabular-nums; }
 .tile .lbl { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
 .tile.hot { border-color: var(--accent); background: var(--accent-soft); }
-@media (max-width: 480px) {
+@media (max-width: 700px) {
   .tiles { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .tile { padding: 10px; }
   .tile .big { font-size: 24px; }
@@ -31,6 +31,17 @@
   overflow: hidden; }
 .badge .bar i { display: block; height: 100%; background: var(--accent); }
 .badge .count { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lately { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+@media (max-width: 600px) { .lately { grid-template-columns: 1fr; } }
+.lately h3 { margin: 0 0 6px; font-size: 14px; }
+.lately .better h3 { color: var(--good); }
+.lately .worse h3 { color: var(--danger); }
+.lately ul { list-style: none; margin: 0; padding: 0; }
+.lately li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 7px 0; border-top: 1px solid var(--border); }
+.lately .rate { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; }
+.lately .go { display: block; font-size: 12.5px; margin-top: 2px; }
+.lately .none { color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); padding-top: 7px; }
 </style>
 {% endblock %}
 {% block content %}
@@ -44,9 +55,8 @@
   <p class="muted">No stored games for {{ username }} yet — nothing to show here until you
     <a class="navlink" href="/">Analyse</a>.</p>
   {% else %}
-  <p class="muted">{{ username }} &middot; based on your analysed games ({{ n_serious }} mistakes/blunders on record){%
-    if practice.overall.attempted %}, and {{ practice.overall.attempted }} practice attempts so far
-    ({{ practice.overall.solved }} solved).{% else %}. Head over to
+  <p class="muted">{{ username }} &middot; {{ n_games }} analysed games, {{ n_serious }} mistakes and blunders on record{%
+    if practice.overall.attempted %}, {{ practice.overall.attempted }} practice attempts so far.{% else %}. Head over to
     <a class="navlink" href="/practice?users={{ username }}">Practice</a> to start working
     through them.{% endif %}</p>
   {% endif %}
@@ -54,7 +64,7 @@
 
 {% if not empty %}
 <div class="panel">
-  <h2>Streak &amp; rating</h2>
+  <h2>At a glance</h2>
   <div class="tiles">
     <div class="tile{% if progress.streak.current %} hot{% endif %}">
       <span class="big">{{ progress.streak.current }}</span>
@@ -68,6 +78,14 @@
       <span class="big">{% if progress.rush_best is not none %}{{ progress.rush_best }}{% else %}&ndash;{% endif %}</span>
       <span class="lbl">best puzzle rush</span>
     </div>
+    <div class="tile">
+      <span class="big">{{ progress.badges.earned | length }}</span>
+      <span class="lbl">badges, of {{ progress.badges.earned | length + progress.badges.locked | length }}</span>
+    </div>
+    <div class="tile">
+      <span class="big">{% if practice.overall.total %}{{ practice.overall.solved }}{% else %}&ndash;{% endif %}</span>
+      <span class="lbl">positions solved{% if practice.overall.total %}, of {{ practice.overall.total }}{% endif %}</span>
+    </div>
   </div>
   <div class="daystrip" role="img"
        aria-label="Practised on {{ progress.activity | selectattr('active') | list | length }} of the last {{ progress.activity | length }} days">
@@ -79,6 +97,37 @@
     {% if progress.streak.at_risk %}Practise today to keep your streak going.{% endif %}
     {% if not progress.rating.overall %}Solve a puzzle or analyse some games to get a skill rating.{% endif %}
   </p>
+</div>
+
+<div class="panel">
+  <h2>Lately</h2>
+  {% if trend %}
+  <p class="muted" style="margin:0">Your last {{ trend.games }} games against the {{ trend.games }} before,
+    in mistakes per 100 moves: the same as the dashboard.</p>
+  <div class="lately">
+    <div class="better">
+      <h3>&#9660; Less often</h3>
+      {% if trend.better %}<ul>
+        {% for t in trend.better %}
+        <li><b>{{ t.category|sentence }}</b><span class="rate">{{ "%.1f"|format(t.before) }} &rarr; {{ "%.1f"|format(t.recent) }}</span></li>
+        {% endfor %}
+      </ul>{% else %}<div class="none">Nothing clearly better yet.</div>{% endif %}
+    </div>
+    <div class="worse">
+      <h3>&#9650; More often</h3>
+      {% if trend.worse %}<ul>
+        {% for t in trend.worse %}
+        <li><span><b>{{ t.category|sentence }}</b>
+          <a class="go" href="/practice?users={{ username|urlencode }}&category={{ t.category|urlencode }}">Practise these &rarr;</a></span>
+          <span class="rate">{{ "%.1f"|format(t.before) }} &rarr; {{ "%.1f"|format(t.recent) }}</span></li>
+        {% endfor %}
+      </ul>{% else %}<div class="none">Nothing getting worse. Well done.</div>{% endif %}
+    </div>
+  </div>
+  {% else %}
+  <p class="muted" style="margin:0">Play and analyse at least 10 games to see what's changing.</p>
+  {% endif %}
+  <p style="margin:12px 0 0"><a class="navlink" href="/dashboard?users={{ username|urlencode }}">Every kind of mistake, on the dashboard &rarr;</a></p>
 </div>
 
 <div class="panel">
@@ -109,57 +158,6 @@
   <p class="muted">Tactical themes come from puzzles; opening/middlegame/endgame also count your games.</p>
 </div>
 {% endif %}
-
-{% if has_trend %}
-<div class="panel">
-  <h2>Most improved</h2>
-  {% if improved %}
-  <table>
-    <thead><tr><th>category</th><th>first half</th><th>second half</th></tr></thead>
-    <tbody>
-      {% for delta, a, b, cat in improved %}
-      <tr><td>{{ cat }}</td><td>{{ "%.2f"|format(a) }}</td><td>{{ "%.2f"|format(b) }}</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-  <p class="muted">No category has clearly improved yet — keep playing and analysing.</p>
-  {% endif %}
-</div>
-
-<div class="panel">
-  <h2>Keep an eye on</h2>
-  {% if worsened %}
-  <table>
-    <thead><tr><th>category</th><th>first half</th><th>second half</th></tr></thead>
-    <tbody>
-      {% for delta, a, b, cat in worsened %}
-      <tr><td>{{ cat }}</td><td>{{ "%.2f"|format(a) }}</td><td>{{ "%.2f"|format(b) }}</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-  <p class="muted">Nothing trending worse right now.</p>
-  {% endif %}
-</div>
-{% else %}
-<div class="panel">
-  <p class="muted">Not enough tracked history yet to show a trend (need at least two months of
-    analysed games). The breakdown below still shows where your mistakes are concentrated.</p>
-</div>
-{% endif %}
-
-<div class="panel">
-  <h2>Where your mistakes are</h2>
-  <table>
-    <thead><tr><th>category</th><th>count</th></tr></thead>
-    <tbody>
-      {% for cat, n in recurring %}
-      <tr><td>{{ cat }}</td><td>{{ n }}</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
 
 <div class="panel">
   <h2>Practice progress</h2>
