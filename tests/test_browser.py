@@ -168,7 +168,7 @@ def page(browser):
 @pytest.mark.parametrize("path", [
     "/", f"/dashboard?users={PRIMARY}", f"/practice?users={PRIMARY}", f"/puzzles?users={PRIMARY}",
     f"/play?users={PRIMARY}", f"/achievements?users={PRIMARY}", "/leaderboard", "/settings",
-    "/demo-dashboard",
+    "/demo-dashboard", "/scout",
 ])
 def test_page_loads_without_script_errors(live, page, path):
     response = page.goto(live.url + path)
@@ -479,6 +479,37 @@ def test_a_big_comparison_says_where_you_rank(tmp_path, page):
     assert verdict == ("You're 3rd of 5 for fewest mistakes per move: 7.5, against "
                        "2.5 for ann (the best) and 12.5 for eve (the most).")
     assert page.locator("#glance .pcard").first.locator(".name").inner_text().startswith("cal")
+
+
+def test_scouting_a_player_shows_their_report(live, page, db_path, monkeypatch):
+    """The Scout page draws a report from their games (the download is faked:
+    no request goes to Chess.com)."""
+    from chess_mistake_coach import opponent_scout
+    from chess_mistake_coach.db import get_settings
+
+    def game(n, result, opp_result):
+        me = {"username": "rival", "rating": 1400, "result": result}
+        opp = {"username": "someone", "rating": 1300, "result": opp_result}
+        return {"url": f"https://example.test/r/{n}", "rules": "chess", "time_class": "blitz",
+                "time_control": "180", "end_time": 1704067200 + n * 86400, "white": me, "black": opp,
+                "pgn": '[Event "x"]\n\n1. e4 {[%clk 0:00:05]} 1... c5 {[%clk 0:02:50]} 1-0\n'}
+    games = [game(n, "timeout", "win") if n % 2 else game(n, "win", "resigned") for n in range(20)]
+    monkeypatch.setattr(opponent_scout, "download_recent", lambda client, username: games)
+    conn = open_db(db_path)
+    email = get_settings(conn)["email"]
+    set_settings(conn, email="me@example.test")
+    conn.close()
+    try:
+        page.goto(f"{live.url}/scout?u=rival")
+        report = page.locator("#scoutReport")
+        report.wait_for()
+        assert "50% wins" in report.inner_text()
+        assert "they open 1.e4 most" in report.inner_text()
+        assert report.locator("ol.tips li").first.inner_text().startswith("Keep it complicated")
+    finally:
+        conn = open_db(db_path)
+        set_settings(conn, email=email)
+        conn.close()
 
 
 def test_a_comparison_offers_your_time_control_with_those_who_play_it(tmp_path, page):

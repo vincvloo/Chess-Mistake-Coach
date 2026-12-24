@@ -178,7 +178,7 @@ def first_moves(pgn: str, plies: int = 2) -> list[str]:
     return out
 
 
-def _material_for(board: chess.Board, colour: chess.Color) -> int:
+def material_for(board: chess.Board, colour: chess.Color) -> int:
     return sum(PIECE_VALUES.get(p.piece_type, 0) * (1 if p.color == colour else -1)
                for p in board.piece_map().values())
 
@@ -229,7 +229,7 @@ def scouting(conn: sqlite3.Connection, users: list[str]) -> dict:
             except Exception:
                 continue
             me = chess.WHITE if colour == "white" else chess.BLACK
-            if _material_for(board, me) > 0:
+            if material_for(board, me) > 0:
                 ahead += 1
 
         early = conn.execute(f"""
