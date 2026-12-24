@@ -226,6 +226,7 @@ a.button-link { display: inline-block; margin-top: 4px; font-size: 13.5px; color
     <a href="/practice"{% if path.startswith('/practice') %} aria-current="page"{% endif %}>Practice</a>
     <a href="/puzzles"{% if path.startswith('/puzzles') %} aria-current="page"{% endif %}>Puzzles</a>
     <a href="/play"{% if path.startswith('/play') %} aria-current="page"{% endif %}>Play</a>
+    <a href="/scout"{% if path.startswith('/scout') %} aria-current="page"{% endif %}>Scout</a>
     <a href="/achievements"{% if path.startswith('/achievements') %} aria-current="page"{% endif %}>Achievements</a>
     <a href="/leaderboard"{% if path.startswith('/leaderboard') %} aria-current="page"{% endif %}>Leaderboard</a>
   </nav>
@@ -233,7 +234,7 @@ a.button-link { display: inline-block; margin-top: 4px; font-size: 13.5px; color
 </header>
 {% if has_menu %}
 {% set path = request.url.path %}
-{% set in_more = path.startswith('/dashboard') or path.startswith('/achievements') or path.startswith('/leaderboard') %}
+{% set in_more = path.startswith('/dashboard') or path.startswith('/scout') or path.startswith('/achievements') or path.startswith('/leaderboard') %}
 <nav class="tabbar" aria-label="Main menu">
   <a href="/"{% if path == '/' %} aria-current="page"{% endif %}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg>Home</a>
@@ -249,11 +250,12 @@ a.button-link { display: inline-block; margin-top: 4px; font-size: 13.5px; color
 </nav>
 <div class="moremenu" id="moreMenu" hidden>
   <a href="/dashboard"{% if path.startswith('/dashboard') %} aria-current="page"{% endif %}>Dashboard</a>
+  <a href="/scout"{% if path.startswith('/scout') %} aria-current="page"{% endif %}>Scout an opponent</a>
   <a href="/achievements"{% if path.startswith('/achievements') %} aria-current="page"{% endif %}>Achievements</a>
   <a href="/leaderboard"{% if path.startswith('/leaderboard') %} aria-current="page"{% endif %}>Leaderboard</a>
 </div>
 <script>
-// Phones: the tab bar's More menu (Dashboard, Achievements, Leaderboard).
+// Phones: the tab bar's More menu (Dashboard, Scout, Achievements, Leaderboard).
 document.body.classList.add("hastabbar");
 (function () {
   var btn = document.getElementById("moreBtn"), menu = document.getElementById("moreMenu");
