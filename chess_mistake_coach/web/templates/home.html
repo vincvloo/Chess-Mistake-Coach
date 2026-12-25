@@ -16,6 +16,12 @@
 .focus .btnrow { margin-top: 14px; }
 .today { margin: 0 0 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .todaycard .alt { margin-left: 10px; font-size: 13px; }
+.dailyline { margin-top: 10px; font-size: 13px; color: var(--muted); display: flex; align-items: center;
+  gap: 8px; flex-wrap: wrap; }
+.dailyline .ok { color: var(--good); font-weight: 600; }
+.dailyline .dots { display: inline-flex; gap: 4px; }
+.dailyline .dots i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--border); }
+.dailyline .dots i.on { background: var(--good); border-color: var(--good); }
 .today .todaycard { background: var(--panel); padding: 14px 16px; }
 .todaycard .btn-secondary { margin-top: 6px; }
 </style>
@@ -105,10 +111,24 @@
   <div class="muted">Your most frequent costly mistake in your last {{ f.games }} games:
     {{ f.count }} times, {{ (100 * f.share)|round|int }}% of your costly mistakes.</div>
   {% if f.lesson %}<p class="lesson">{{ f.lesson }}</p>{% endif %}
+  {% set p = practice_today %}
   <div class="btnrow">
+    {% if p and p.rows %}
+    <a class="btn" href="/practice?users={{ primary_user }}&daily=1">{% if p.done %}Continue today's practice{% else %}Today's practice: {{ p.total }} positions{% endif %}</a>
+    <a class="btn-secondary" href="/practice?users={{ primary_user }}&category={{ f.category|urlencode }}">All of these</a>
+    {% else %}
     <a class="btn" href="/practice?users={{ primary_user }}&category={{ f.category|urlencode }}">Practise these</a>
+    {% endif %}
     <a class="btn-secondary" href="/dashboard?users={{ primary_user }}">See the dashboard</a>
   </div>
+  {% if p and (p.rows or p.done) %}
+  <div class="dailyline">
+    <span class="dots" aria-hidden="true">{% for i in range(p.total) %}<i class="{{ 'on' if i < p.done }}"></i>{% endfor %}</span>
+    {% if not p.rows %}<span class="ok">&#10003; Today's practice is done.</span> A new set tomorrow.
+    {% elif p.done %}{{ p.done }} of {{ p.total }} done today.
+    {% else %}About 3 minutes, picked from this and what you get wrong more often lately. It keeps your streak going.{% endif %}
+  </div>
+  {% endif %}
   {% elif f %}
   <div class="focustitle ok" id="focusTitle">No costly mistakes</div>
   <div class="muted">None in your last {{ f.games }} games. Impressive.</div>

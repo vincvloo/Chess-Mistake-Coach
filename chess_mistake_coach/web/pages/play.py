@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse
 from ...bot import PLAY_MAX_ELO, PLAY_MIN_ELO, STOCKFISH_MIN_ELO
 from ...db import get_settings, open_db
 from ...engine import find_maia_weights
+from ...opponent_book import book_info
 from ...reports import (
     adaptive_eligible_categories,
 )
@@ -43,7 +44,8 @@ def opening_start(start: str, colour: str, vs: str) -> dict | None:
 
 
 @router.get("/play", response_class=HTMLResponse)
-def play_page(request: Request, users: str = "", start: str = "", colour: str = "", vs: str = ""):
+def play_page(request: Request, users: str = "", start: str = "", colour: str = "", vs: str = "",
+              elo: str = ""):
     """
     Phase 5: play a full game against Stockfish or Maia, optionally steered
     toward whichever game phase this player statistically struggles in (once
@@ -71,6 +73,8 @@ def play_page(request: Request, users: str = "", start: str = "", colour: str = 
         eligible_by_tc = {
             tc: sorted(adaptive_eligible_categories(conn, user, tc)) for tc in time_classes
         }
+        # From Scout: a bot that plays like this opponent (their own moves).
+        book = book_info(conn, vs.strip()) if vs.strip() else None
     finally:
         conn.close()
 
@@ -80,4 +84,14 @@ def play_page(request: Request, users: str = "", start: str = "", colour: str = 
         "eligible_by_tc": eligible_by_tc, "maia_available": bool(maia_bands),
         "maia_bands": maia_bands, "min_elo": PLAY_MIN_ELO, "max_elo": PLAY_MAX_ELO,
         "stockfish_min_elo": STOCKFISH_MIN_ELO, "opening": opening_start(start, colour, vs),
+        "book": book, "start_elo": _start_elo(elo, settings["bot_elo"]),
     })
+
+
+def _start_elo(elo: str, default: int) -> int:
+    """The difficulty to start with: an opponent's rating from Scout's link,
+    within the bot's range, else your usual setting."""
+    try:
+        return max(PLAY_MIN_ELO, min(PLAY_MAX_ELO, int(elo)))
+    except ValueError:
+        return default

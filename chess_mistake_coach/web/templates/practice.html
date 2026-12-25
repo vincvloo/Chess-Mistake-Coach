@@ -51,7 +51,14 @@
     <h2>Practice</h2>
     {{ update_control(username, settings) }}
   </div>
-  {% if allDone %}
+  {% if dailyDone %}
+  <p><strong>&#10003; Today's practice is done.</strong> {{ dailyTotal }} positions: that keeps your streak going.
+    A new set tomorrow, picked from your focus and what you get wrong more often lately.</p>
+  <div class="btnrow">
+    <a class="btn" href="/">Back home</a>
+    <a class="btn-secondary" href="/practice?users={{ username }}">Keep practising</a>
+  </div>
+  {% elif allDone %}
   <p><strong>Done for today.</strong> Everything here is either mastered or waiting for its
     next review day; solved positions come back after 1, 3 and 7 days so they stick.</p>
   <a class="button-link" href="/practice?users={{ username }}&tc={{ tc }}&phase={{ phase }}">Pick another category</a>
@@ -126,12 +133,17 @@
   </div>
   <div class="practicehead">
     <div>
+      {% if data.daily %}
+      <h2 style="margin:0">Today's practice &mdash; position {{ data.daily.done + data.queuePosition }} of {{ data.daily.total }}</h2>
+      {% else %}
       <h2 style="margin:0">{{ username }} &mdash; {{ data.queueTotal - data.queuePosition + 1 }} left {{ "to review" if data.dueOnly else "today" }}</h2>
+      {% endif %}
       <div class="muted">move {{ data.moveNumber }}, {{ data.phase }}, {{ data.colour }} to move
         &middot; <span title="{{ data.cpLoss }} centipawns (100 = one pawn)">lost {{ data.cpLoss|pawns }}</span> &middot; {{ data.category|sentence }}
-        {% if data.owner != username %} &middot; <span class="ownertag">@{{ data.owner }}</span>{% endif %}</div>
+        {% if data.owner != username %} &middot; <span class="ownertag">@{{ data.owner }}</span>{% endif %}
+        {% if data.opponent %} &middot; from your game against {{ data.opponent }}{% endif %}</div>
     </div>
-    <a class="navlink" href="{{ data.gameUrl }}" target="_blank" rel="noopener noreferrer">View game &#8599;</a>
+    {% if data.gameUrl %}<a class="navlink" href="{{ data.gameUrl }}" target="_blank" rel="noopener noreferrer">View game &#8599;</a>{% endif %}
   </div>
 
   {{ board_markup() }}
@@ -142,8 +154,8 @@
   <div class="practicenav">
     <button type="button" id="resetBtn" class="btn-secondary">Try again</button>
     <button type="button" id="hintBtn" class="btn-secondary">Hint</button>
-    {% if data.prevId %}<a class="btn-secondary" href="/practice/{{ data.prevId }}?users={{ username }}&tc={{ data.tc|default('') }}&phase={{ data.phaseFilter|default('') }}&category={{ data.categoryFilter|default('') }}{% if data.extended %}&extend=1{% endif %}{% if data.dueOnly %}&due=1{% endif %}">&larr; Previous</a>{% endif %}
-    {% if data.nextId %}<a class="btn" id="nextLink" href="/practice/{{ data.nextId }}?users={{ username }}&tc={{ data.tc|default('') }}&phase={{ data.phaseFilter|default('') }}&category={{ data.categoryFilter|default('') }}{% if data.extended %}&extend=1{% endif %}{% if data.dueOnly %}&due=1{% endif %}">Next position &rarr;</a>{% else %}<span class="muted">That's the last one in this queue.</span>{% endif %}
+    {% if data.prevId %}<a class="btn-secondary" href="/practice/{{ data.prevId }}?users={{ username }}&tc={{ data.tc|default('') }}&phase={{ data.phaseFilter|default('') }}&category={{ data.categoryFilter|default('') }}{% if data.extended %}&extend=1{% endif %}{% if data.dueOnly %}&due=1{% endif %}{% if data.daily %}&daily=1{% endif %}">&larr; Previous</a>{% endif %}
+    {% if data.nextId %}<a class="btn" id="nextLink" href="/practice/{{ data.nextId }}?users={{ username }}&tc={{ data.tc|default('') }}&phase={{ data.phaseFilter|default('') }}&category={{ data.categoryFilter|default('') }}{% if data.extended %}&extend=1{% endif %}{% if data.dueOnly %}&due=1{% endif %}{% if data.daily %}&daily=1{% endif %}">Next position &rarr;</a>{% elif data.daily %}<a class="btn" id="nextLink" href="/practice?users={{ username }}&daily=1">Finish &rarr;</a>{% else %}<span class="muted">That's the last one in this queue.</span>{% endif %}
   </div>
 
   {% if data.nearEnd %}

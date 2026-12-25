@@ -12,6 +12,7 @@ from ...reports import (
     SERIOUS,
     practice_pool,
 )
+from ...today import daily_practice
 from .common import templates
 
 router = APIRouter()
@@ -21,7 +22,7 @@ router = APIRouter()
 @router.get("/practice/{mistake_id}", response_class=HTMLResponse)
 def practice_page(request: Request, mistake_id: int | None = None, users: str = "",
                   tc: str = "", phase: str = "", category: str = "", extend: str = "",
-                  due: str = ""):
+                  due: str = "", daily: str = ""):
     """
     Today's practice for exactly one player (practice_schedule): positions
     due for review first, then ones never tried, worst first; solved ones
@@ -29,7 +30,8 @@ def practice_page(request: Request, mistake_id: int | None = None, users: str = 
     "Positions to review" panel (a specific `mistake_id`, always shown even
     if it isn't due), the home page's Practice button (no id, no category ->
     a category picker with each category's progress), a category link from
-    that picker, or its "review everything due" button (`due=1`).
+    that picker, or its "review everything due" button (`due=1`). `daily=1`
+    is Home's "today's practice": a few positions a day (today.daily_practice).
     """
     user = next((u.strip() for u in users.split(",") if u.strip()), None)
     conn = open_db(request.app.state.db_path)
@@ -41,7 +43,8 @@ def practice_page(request: Request, mistake_id: int | None = None, users: str = 
             return HTMLResponse("<p>No user selected.</p>", status_code=400)
 
         due_only = due == "1"
-        if not category and mistake_id is None and not due_only:
+        today = daily_practice(conn, user) if daily == "1" else None
+        if not category and mistake_id is None and not due_only and today is None:
             categories = category_progress(conn, user, tc or None, phase or None)
             if not categories:
                 return templates.TemplateResponse(request, "practice.html",
@@ -54,10 +57,13 @@ def practice_page(request: Request, mistake_id: int | None = None, users: str = 
                 "mastered_total": sum(c["mastered"] for c in categories),
             })
 
-        queue = practice_session(conn, user, time_class=tc or None, phase=phase or None,
-                                 category=category or None, due_only=due_only)
+        if today is not None:
+            queue = today["rows"]
+        else:
+            queue = practice_session(conn, user, time_class=tc or None, phase=phase or None,
+                                     category=category or None, due_only=due_only)
         pool_available = 0
-        if category:
+        if category and today is None:
             pool = still_to_practise(conn, user, practice_pool(
                 conn, category, exclude_user=user, time_class=tc or None, phase=phase or None))
             pool_available = len(pool)
@@ -70,7 +76,7 @@ def practice_page(request: Request, mistake_id: int | None = None, users: str = 
             # player's own serious mistakes, or another player's in an
             # extended session.
             row = conn.execute(
-                f"SELECT * FROM mistakes WHERE id = ? AND severity IN "
+                f"SELECT * FROM practice_positions WHERE id = ? AND severity IN "
                 f"({','.join('?' * len(SERIOUS))})", (mistake_id, *SERIOUS)).fetchone()
             if row is not None and (row["username"] == user.lower()
                                     or (extend == "1" and row["category"] == category)):
@@ -81,7 +87,9 @@ def practice_page(request: Request, mistake_id: int | None = None, users: str = 
     if not queue:
         return templates.TemplateResponse(request, "practice.html",
             {"empty": True, "pickCategory": False, "username": user, "settings": settings,
-             "allDone": True, "tc": tc, "phase": phase})
+             "allDone": True, "tc": tc, "phase": phase,
+             "dailyDone": today is not None and today["done"] > 0,
+             "dailyTotal": today["total"] if today else 0})
 
     if mistake_id is None:
         index = 0
@@ -106,6 +114,7 @@ def practice_page(request: Request, mistake_id: int | None = None, users: str = 
         "category": row["category"],
         "cpLoss": row["cp_loss"],
         "gameUrl": row["game_url"],
+        "opponent": row["opponent"] if "opponent" in row.keys() else None,
         "owner": row["username"],
         "practicingUser": user,
         "legalMoves": legal_moves,
@@ -118,6 +127,7 @@ def practice_page(request: Request, mistake_id: int | None = None, users: str = 
         "extendUrl": f"/practice/{row['id']}?users={user}&tc={tc}&phase={phase}"
                     f"&category={category}&extend=1",
         "dueOnly": due_only,
+        "daily": {"done": today["done"], "total": today["total"]} if today else None,
     }
     return templates.TemplateResponse(request, "practice.html",
         {"empty": False, "pickCategory": False, "username": user, "data": data,
