@@ -77,7 +77,8 @@ def recent_games(conn: sqlite3.Connection, users: list[str], u_ix: dict, tc_ix: 
     games, errors = [], []
     for user in users:
         rows = conn.execute("""
-            SELECT url, time_class, moves_played, opening_moves, middlegame_moves, endgame_moves
+            SELECT url, time_class, moves_played, opening_moves, middlegame_moves, endgame_moves,
+                   end_time
             FROM games WHERE username = ? AND time_class IS NOT NULL
             ORDER BY end_time DESC LIMIT ?
         """, (user, RECENT_GAMES)).fetchall()[::-1]
@@ -90,10 +91,13 @@ def recent_games(conn: sqlite3.Connection, users: list[str], u_ix: dict, tc_ix: 
         if not index:
             continue
         urls = list(index)
+        # end_time first, so idx_mistakes_time reads only these games' rows.
+        since = min(r["end_time"] or 0 for r in rows)
         mistakes = conn.execute(f"""
             SELECT game_url, phase, severity, category FROM mistakes
-            WHERE username = ? AND phase IS NOT NULL AND game_url IN ({_placeholders(len(urls))})
-        """, [user, *urls]).fetchall()
+            WHERE username = ? AND end_time >= ? AND phase IS NOT NULL
+                  AND game_url IN ({_placeholders(len(urls))})
+        """, [user, since, *urls]).fetchall()
         for m in mistakes:
             if m["phase"] in ph_ix and m["severity"] in sev_ix and m["category"] in cat_ix:
                 errors.append([index[m["game_url"]], ph_ix[m["phase"]], sev_ix[m["severity"]],
@@ -121,7 +125,7 @@ def recent_trend(conn: sqlite3.Connection, user: str) -> dict | None:
     {"category", "before", "recent"} in mistakes per 100 moves, biggest change
     first. None with too few games to compare."""
     games = conn.execute("""
-        SELECT url, moves_played FROM games WHERE username = ? AND time_class IS NOT NULL
+        SELECT url, moves_played, end_time FROM games WHERE username = ? AND time_class IS NOT NULL
         ORDER BY end_time DESC LIMIT ?
     """, (user, 2 * TREND_WINDOW)).fetchall()
     k = min(TREND_WINDOW, len(games) // 2)
@@ -136,10 +140,10 @@ def recent_trend(conn: sqlite3.Connection, user: str) -> dict | None:
     counts: dict = defaultdict(lambda: {"recent": 0, "before": 0})
     for m in conn.execute(f"""
         SELECT game_url, category FROM mistakes
-        WHERE username = ? AND phase IS NOT NULL AND category IS NOT NULL
+        WHERE username = ? AND end_time >= ? AND phase IS NOT NULL AND category IS NOT NULL
               AND severity IN ({_placeholders(len(SERIOUS))})
               AND game_url IN ({_placeholders(len(side))})
-    """, [user, *SERIOUS, *side]):
+    """, [user, min(g["end_time"] or 0 for g in games[:2 * k]), *SERIOUS, *side]):
         counts[m["category"]][side[m["game_url"]]] += 1
     better, worse = [], []
     for cat, n in counts.items():
@@ -151,8 +155,8 @@ def recent_trend(conn: sqlite3.Connection, user: str) -> dict | None:
             worse.append(item)
         elif a - b > tolerance:
             better.append(item)
-    better.sort(key=lambda x: x["recent"] - x["before"])
-    worse.sort(key=lambda x: x["before"] - x["recent"])
+    better.sort(key=lambda x: (x["recent"] - x["before"], x["category"]))
+    worse.sort(key=lambda x: (x["before"] - x["recent"], x["category"]))
     return {"games": k, "better": better, "worse": worse}
 
 

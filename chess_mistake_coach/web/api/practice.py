@@ -62,7 +62,7 @@ def practice_hint(request: Request, mistake_id: int):
     """
     conn = open_db(request.app.state.db_path)
     try:
-        row = conn.execute("SELECT fen, best FROM mistakes WHERE id = ?",
+        row = conn.execute("SELECT fen, best FROM practice_positions WHERE id = ?",
                            (mistake_id,)).fetchone()
     finally:
         conn.close()
@@ -96,7 +96,7 @@ async def practice_attempt(request: Request, mistake_id: int):
 
     conn = open_db(request.app.state.db_path)
     try:
-        row = conn.execute("SELECT fen, best, username, category FROM mistakes WHERE id = ?",
+        row = conn.execute("SELECT fen, best, username, category FROM practice_positions WHERE id = ?",
                            (mistake_id,)).fetchone()
     finally:
         conn.close()

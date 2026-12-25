@@ -9,6 +9,7 @@ from fastapi import APIRouter, Body, Request
 from fastapi.responses import JSONResponse
 
 from ... import opponent_scout
+from ...opponent_book import build_book, save_book
 from ...chesscom import ChessComClient, ChessComError
 from ...db import get_settings, open_db
 
@@ -47,6 +48,11 @@ def scout(request: Request, body: dict = Body(default_factory=dict)):
         report = opponent_scout.scout_report(games, username, you, ratings, your_first)
         report["you"] = you
         report["yourFirstMove"] = your_first
+        # Their own moves, kept so the bot can play like them (opponent_book).
+        book, read = build_book(games, username)
+        if book:
+            save_book(conn, username, book, read)
+        report["bookGames"] = read if book else 0
         return report
     finally:
         conn.close()

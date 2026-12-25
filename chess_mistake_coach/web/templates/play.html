@@ -17,6 +17,7 @@
 #analyzeResult tr.reviewrow { cursor: pointer; }
 #analyzeResult tr.reviewrow:hover { background: var(--accent-soft); }
 #analyzeResult tr.reviewrow.selected-row { background: var(--accent-soft); outline: 1px solid var(--accent); }
+.practicenote { font-size: 13.5px; margin: 8px 0; }
 </style>
 {% endblock %}
 {% block content %}
@@ -33,7 +34,7 @@
     </div>
     <div>
       <label for="eloInput">Difficulty (Elo)</label>
-      <input type="number" id="eloInput" value="{{ settings.bot_elo }}" min="{{ min_elo }}" max="{{ max_elo }}" step="10">
+      <input type="number" id="eloInput" value="{{ start_elo }}" min="{{ min_elo }}" max="{{ max_elo }}" step="10">
       <div class="approx" id="eloNote"></div>
     </div>
     <div>
@@ -64,6 +65,12 @@
     <input type="checkbox" id="coachCheckbox" style="width:auto;" checked>
     Coach me as I play (rates each of my moves and shows the best move)
   </label>
+  {% if book %}
+  <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text); margin-top:10px;">
+    <input type="checkbox" id="bookCheckbox" style="width:auto;" checked>
+    Play like {{ book.name }}: their own moves from {{ book.games }} games while they're in their usual lines, then the engine
+  </label>
+  {% endif %}
   {% if opening %}
   <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text); margin-top:10px;">
     <input type="checkbox" id="openingCheckbox" style="width:auto;" checked>
@@ -101,6 +108,7 @@ const DATA = {
   minElo: {{ min_elo }},
   maxElo: {{ max_elo }},
   opening: {{ opening | tojson }},
+  book: {{ book | tojson }},
   stockfishMinElo: {{ stockfish_min_elo }},
 };
 
@@ -115,6 +123,7 @@ let lastMistakes = []; // last /api/play/analyze result, for click-to-review row
 let history = [];      // one entry per move of yours: the position and move count before it
 let takebacks = 0;     // how many moves were taken back this game
 let lastCoach = null;  // the coach's verdict on your most recent move
+let openingPlies = 0;  // moves played for you before the game started (from Scout)
 
 function isLocked() { return !gameActive || sideToMove(currentFen) !== boardColour; }
 function onBoardMove(from, to, promotion) { return submitMove(from, to, promotion); }
@@ -126,7 +135,25 @@ function currentSettings() {
     adaptive: document.getElementById("adaptiveCheckbox").checked,
     timeClass: document.getElementById("tcSelect").value,
     user: DATA.username,
+    vs: playingLike(),
   };
+}
+// "Play like them" (from Scout): the opponent whose own moves the bot plays.
+function playingLike() {
+  const box = document.getElementById("bookCheckbox");
+  return DATA.book && box && box.checked ? DATA.book.name : "";
+}
+let inBook = false;  // the bot's last move was one of their own
+function botMoveText(result) {
+  if (!result.botMove) return "";
+  if (result.book) {
+    inBook = true;
+    return DATA.book.name + " played " + result.botSan + " (in " + result.book.count + " of their " +
+      result.book.total + " games from here). ";
+  }
+  const left = inBook ? DATA.book.name + " has left their usual lines: the engine plays from here. " : "";
+  inBook = false;
+  return left + "Bot played " + (result.botSan || result.botMove) + ". ";
 }
 
 const TERMINATION_LABELS = {
@@ -270,8 +297,10 @@ async function submitMove(from, to, promotion) {
     status.textContent = describeOutcome(result.outcome, result.termination);
     status.className = "over";
     document.getElementById("analyzeSection").style.display = "block";
+    // Every finished game is analysed, so its mistakes reach Practice.
+    document.getElementById("analyzeBtn").click();
   } else {
-    status.textContent = (result.botMove ? "Bot played " + result.botMove + ". " : "") + "Your move.";
+    status.textContent = botMoveText(result) + "Your move.";
     gameActive = true;
   }
 }
@@ -297,6 +326,7 @@ async function startGame() {
   boardColour = opening ? opening.colour : document.getElementById("colourSelect").value;
   currentFen = opening ? opening.fen : "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
   moveList = opening ? opening.moves.slice() : [];
+  openingPlies = moveList.length;
   lastOutcome = null;
   lastTermination = null;
   lastMistakes = [];
@@ -307,6 +337,7 @@ async function startGame() {
   history = [];
   takebacks = 0;
   lastCoach = null;
+  inBook = false;
   document.getElementById("badgeToast").classList.remove("show");
   document.getElementById("analyzeBtn").disabled = false;
   const status = document.getElementById("status");
@@ -330,6 +361,9 @@ async function startGame() {
     moveList.push(result.botMove);
     await fetchLegalMoves(currentFen);
     drawBoard(currentFen);
+    gameActive = true;
+    status.textContent = botMoveText(result) + "Your move.";
+    return;
   }
   gameActive = true;
   status.textContent = opening ? "Your move, after " + opening.san + "." : "Your move.";
@@ -462,10 +496,19 @@ document.getElementById("analyzeBtn").addEventListener("click", async () => {
     const r = await fetch("/api/play/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ moves: moveList, colour: boardColour, user: DATA.username, takebacks }),
+      body: JSON.stringify({ ...currentSettings(), moves: moveList, colour: boardColour, takebacks,
+                             fromPly: openingPlies }),
     });
     const data = await r.json();
     renderAnalysis(data);
+    if (data.savedForPractice) {
+      const note = document.createElement("p");
+      note.className = "practicenote";
+      note.innerHTML = data.savedForPractice + (data.savedForPractice === 1 ? " position" : " positions") +
+        ' from this game added to Practice. <a href="/practice?users=' + encodeURIComponent(DATA.username) +
+        '">Practise them</a> (they don\'t count in your statistics).';
+      el.prepend(note);
+    }
     // Each analysis nudges the skill rating once, so it can only be run
     // once per game (startGame() re-enables it).
     if (data.error) btn.disabled = false;

@@ -127,3 +127,15 @@ def warm(db_path: str, user: str | None) -> None:
             conn.close()
     except Exception:
         pass
+
+
+def daily_practice(conn: sqlite3.Connection, user: str) -> dict:
+    """Today's few practice positions (practice_schedule.daily_positions),
+    chosen from your focus first, then what you get wrong more often lately."""
+    from .dashboard_insights import recent_trend
+    from .practice_schedule import daily_positions
+    user = user.lower()
+    found = focus(conn, user) or {}
+    trend = recent_trend(conn, user) or {}
+    priorities = [found.get("category"), *(t["category"] for t in trend.get("worse", []))]
+    return daily_positions(conn, user, priorities)

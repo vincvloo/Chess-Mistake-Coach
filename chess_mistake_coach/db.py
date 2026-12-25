@@ -256,7 +256,57 @@ CREATE INDEX IF NOT EXISTS idx_puzzle_rush_user ON puzzle_rush_scores(username);
 CREATE INDEX IF NOT EXISTS idx_mistakes_user ON mistakes(username);
 CREATE INDEX IF NOT EXISTS idx_mistakes_cat  ON mistakes(username, category);
 CREATE INDEX IF NOT EXISTS idx_games_user    ON games(username, end_time);
+-- Your recent games' mistakes (Home's focus, "lately", the dashboard's last
+-- games) without reading all of a big history: 2.5 s to a few ms for 500,000
+-- mistakes, for about 13 MB.
+CREATE INDEX IF NOT EXISTS idx_mistakes_time ON mistakes(username, end_time);
 CREATE INDEX IF NOT EXISTS idx_practice_attempts_user ON practice_attempts(practicing_user, mistake_id);
+
+-- Mistakes from games against the bot, kept for Practice only. They live
+-- apart from `mistakes` so no statistic counts them: every dashboard, report
+-- and trend reads `mistakes`, and Practice reads practice_positions below.
+CREATE TABLE IF NOT EXISTS bot_mistakes (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    username      TEXT NOT NULL,
+    date          TEXT,
+    end_time      INTEGER,
+    my_colour     TEXT,
+    move_number   INTEGER,
+    phase         TEXT,
+    severity      TEXT,
+    cp_loss       INTEGER,
+    category      TEXT,
+    played        TEXT,
+    best          TEXT,
+    fen           TEXT,
+    opponent      TEXT    -- e.g. "Stockfish 1500" or "albynoss (their moves), then Stockfish 1800"
+);
+CREATE INDEX IF NOT EXISTS idx_bot_mistakes_user ON bot_mistakes(username);
+
+-- Everything Practice can show: your games' mistakes, plus your bot games'
+-- with a negative id (so the two never clash in practice_attempts) and
+-- source 'bot'.
+CREATE VIEW IF NOT EXISTS practice_positions AS
+    SELECT id, game_url, username, date, end_time, time_class, my_rating, my_colour,
+           move_number, phase, severity, cp_loss, category, played, best, clock_seconds,
+           fen, 'game' AS source, NULL AS opponent
+    FROM mistakes
+    UNION ALL
+    SELECT -id, NULL, username, date, end_time, NULL, NULL, my_colour,
+           move_number, phase, severity, cp_loss, category, played, best, NULL,
+           fen, 'bot', opponent
+    FROM bot_mistakes;
+
+-- A scouted player's own moves, position by position, from the games the
+-- Scout report read: the bot replays them in "play like them" games.
+-- book is JSON: {"<position (EPD)>": {"<uci move>": times played}}.
+CREATE TABLE IF NOT EXISTS opponent_books (
+    username      TEXT PRIMARY KEY,   -- lower case
+    display_name  TEXT,
+    games         INTEGER,
+    built_at      TEXT,
+    book          TEXT NOT NULL
+);
 """
 
 SETTINGS_DEFAULTS = {

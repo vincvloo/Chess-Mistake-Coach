@@ -103,13 +103,13 @@ def practice_session(conn: sqlite3.Connection, user: str, time_class: str | None
     order = due_ids(conn, u, now)
     rank = {mid: i for i, mid in enumerate(order)}
     due = sorted(conn.execute(
-        f"SELECT * FROM mistakes {where} AND id IN (SELECT value FROM json_each(?))",
+        f"SELECT * FROM practice_positions {where} AND id IN (SELECT value FROM json_each(?))",
         [*params, json.dumps(order)]).fetchall(), key=lambda r: rank[r["id"]])
     due = due[:PRACTICE_QUEUE_LIMIT]
     if due_only or len(due) >= PRACTICE_QUEUE_LIMIT:
         return due
     new = conn.execute(
-        f"SELECT * FROM mistakes {where} AND id NOT IN "
+        f"SELECT * FROM practice_positions {where} AND id NOT IN "
         f"(SELECT mistake_id FROM practice_attempts WHERE practicing_user = ?) "
         f"ORDER BY cp_loss DESC, end_time DESC, id DESC LIMIT ?",
         [*params, u, PRACTICE_QUEUE_LIMIT - len(due)]).fetchall()
@@ -136,13 +136,13 @@ def category_progress(conn: sqlite3.Connection, user: str, time_class: str | Non
     where += f" AND severity IN ({','.join('?' * len(SERIOUS))})"
     params = [*params, *SERIOUS]
     totals = conn.execute(
-        f"SELECT category, COUNT(*) FROM mistakes {where} GROUP BY category", params).fetchall()
+        f"SELECT category, COUNT(*) FROM practice_positions {where} GROUP BY category", params).fetchall()
 
     state = reviews(conn, u)
     progress = {cat: {"category": cat, "total": n, "due": 0, "waiting": 0, "mastered": 0}
                 for cat, n in totals}
     tried = conn.execute(
-        f"SELECT id, category FROM mistakes {where} AND id IN (SELECT value FROM json_each(?))",
+        f"SELECT id, category FROM practice_positions {where} AND id IN (SELECT value FROM json_each(?))",
         [*params, json.dumps(list(state))]).fetchall()
     for mid, cat in tried:
         r = state[mid]
@@ -151,3 +151,43 @@ def category_progress(conn: sqlite3.Connection, user: str, time_class: str | Non
     for p in progress.values():
         p["new"] = p["total"] - p["due"] - p["waiting"] - p["mastered"]
     return sorted(progress.values(), key=lambda p: (-p["total"], p["category"]))
+
+
+# ---- today's practice: a few positions a day -------------------------------------------
+
+DAILY_POSITIONS = 5
+
+
+def tried_today(conn: sqlite3.Connection, user: str) -> list[int]:
+    """The positions this player tried today (local time), first try first."""
+    return [r[0] for r in conn.execute(
+        "SELECT mistake_id FROM practice_attempts "
+        "WHERE practicing_user = ? AND date(created_at, 'localtime') = date('now', 'localtime') "
+        "GROUP BY mistake_id ORDER BY MIN(created_at), mistake_id", (user.lower(),))]
+
+
+def daily_positions(conn: sqlite3.Connection, user: str, priorities: list[str] | tuple = (),
+                    now: datetime | None = None) -> dict:
+    """Today's DAILY_POSITIONS positions, for a few minutes' practice:
+    reviews that are due first, then new ones in `priorities` (your focus,
+    then what's getting worse lately), then your worst. Positions tried today
+    count as done, so the set stays the same all day as you work through it.
+    {"rows": still to do, in order, "done": how many done, "total"}."""
+    done = tried_today(conn, user)
+    skip = set(done)
+    need = max(0, DAILY_POSITIONS - len(done))
+    picked: list = []
+
+    def take(rows):
+        for r in rows:
+            if len(picked) >= need:
+                return
+            if r["id"] not in skip:
+                skip.add(r["id"])
+                picked.append(r)
+
+    take(practice_session(conn, user, due_only=True, now=now))
+    for category in dict.fromkeys(c for c in priorities if c):
+        take(practice_session(conn, user, category=category, now=now))
+    take(practice_session(conn, user, now=now))
+    return {"rows": picked, "done": min(len(done), DAILY_POSITIONS), "total": DAILY_POSITIONS}

@@ -15,7 +15,8 @@ from ...bot import PLAY_MAX_ELO, PLAY_MIN_ELO, STOCKFISH_MIN_ELO, beginner_move,
 from ...coaching import RATING_LABELS, explain, rate_move
 from ...db import open_db
 from ...engine import find_engine, find_lc0, find_maia_weights
-from ...reports import eligible_phases
+from ...opponent_book import book_move
+from ...reports import SERIOUS, eligible_phases
 from ..play_engine import MAIA_NODES
 
 router = APIRouter()
@@ -112,13 +113,41 @@ def _bot_reply(request: Request, board: chess.Board, engine_kind: str, elo: int,
             {"error": "the engine crashed or is unavailable; try again"}, status_code=503)
 
 
-def _play_request_settings(body: dict) -> tuple[str, int, bool, str | None, str]:
+def _play_request_settings(body: dict) -> tuple[str, int, bool, str | None, str, str]:
     engine_kind = body.get("engine") or "stockfish"
     elo = max(PLAY_MIN_ELO, min(PLAY_MAX_ELO, int(body.get("elo") or 1500)))
     adaptive = bool(body.get("adaptive"))
     time_class = (body.get("timeClass") or "").strip() or None
     user = (body.get("user") or "").strip().lower()
-    return engine_kind, elo, adaptive, time_class, user
+    vs = str(body.get("vs") or "").strip()[:30]
+    return engine_kind, elo, adaptive, time_class, user, vs
+
+
+def _their_move(request: Request, vs: str, board: chess.Board) -> dict | None:
+    """In a "play like them" game, one of the opponent's own moves here, if
+    they ever reached this position (opponent_book); else None."""
+    if not vs:
+        return None
+    conn = open_db(request.app.state.db_path)
+    try:
+        return book_move(conn, vs, board)
+    finally:
+        conn.close()
+
+
+def _reply(request: Request, board: chess.Board, settings: tuple) -> tuple[dict | None, JSONResponse | None]:
+    """The bot's move in `board` (not yet played): the opponent's own if
+    there's one, else the engine's. ({"move", "san", "book"}, None) or
+    (None, error)."""
+    engine_kind, elo, adaptive, time_class, user, vs = settings
+    theirs = _their_move(request, vs, board)
+    if theirs is not None:
+        return {"move": theirs["move"], "san": board.san(theirs["move"]),
+                "book": {"count": theirs["count"], "total": theirs["total"]}}, None
+    move, error = _bot_reply(request, board, engine_kind, elo, adaptive, time_class, user)
+    if error is not None:
+        return None, error
+    return {"move": move, "san": board.san(move), "book": None}, None
 
 
 @router.get("/play/legal-moves")
@@ -202,14 +231,13 @@ async def play_first_move(request: Request):
     """The bot's opening move, for when the human chose to play Black --
     there's no human move to validate first, unlike play_move()."""
     body = await request.json()
-    engine_kind, elo, adaptive, time_class, user = _play_request_settings(body)
     board = chess.Board()
-
-    bot_move, error = _bot_reply(request, board, engine_kind, elo, adaptive, time_class, user)
+    reply, error = _reply(request, board, _play_request_settings(body))
     if error is not None:
         return error
-    board.push(bot_move)
-    return {"fen": board.fen(), "botMove": bot_move.uci()}
+    board.push(reply["move"])
+    return {"fen": board.fen(), "botMove": reply["move"].uci(), "botSan": reply["san"],
+            "book": reply["book"]}
 
 
 @router.post("/play/move")
@@ -227,7 +255,7 @@ async def play_move(request: Request):
     from_sq, to_sq = body.get("from"), body.get("to")
     promotion = body.get("promotion") or ""
     fen = body.get("fen")
-    engine_kind, elo, adaptive, time_class, user = _play_request_settings(body)
+    settings = _play_request_settings(body)
 
     if not fen or not from_sq or not to_sq:
         return JSONResponse({"error": "fen, from and to are required"}, status_code=400)
@@ -256,13 +284,14 @@ async def play_move(request: Request):
         return {"legal": True, "fen": board.fen(), "botMove": None,
                 "gameOver": True, "outcome": outcome, "termination": termination}
 
-    bot_move, error = _bot_reply(request, board, engine_kind, elo, adaptive, time_class, user)
+    reply, error = _reply(request, board, settings)
     if error is not None:
         return error
 
-    board.push(bot_move)
+    board.push(reply["move"])
     outcome, termination = _game_outcome(board)
-    return {"legal": True, "fen": board.fen(), "botMove": bot_move.uci(),
+    return {"legal": True, "fen": board.fen(), "botMove": reply["move"].uci(),
+            "botSan": reply["san"], "book": reply["book"],
             "gameOver": outcome is not None, "outcome": outcome, "termination": termination}
 
 
@@ -282,10 +311,10 @@ async def play_analyze(request: Request):
     (analysis.analyse_bot_game()), run against a fresh full-strength engine
     instance kept separate from the (possibly weakened) play engine used
     during the game itself, matching how practice mode's judge engine is
-    kept separate from the archival analysis engine. Bot games are never
-    persisted (see phase 5 plan) -- this is a one-off pass whose result is
-    only ever returned to the client, never written to the database. (Its
-    effect on the player's skill rating is the one thing recorded.)
+    kept separate from the archival analysis engine. The game itself isn't
+    stored. Two things are: its effect on the player's skill rating, and its
+    serious mistakes, for Practice only (bot_mistakes, which no statistic
+    reads).
     """
     body = await request.json()
     uci_moves = body.get("moves") or []
@@ -319,14 +348,19 @@ async def play_analyze(request: Request):
     except (chess.engine.EngineError, chess.engine.EngineTerminatedError, OSError):
         return JSONResponse(
             {"error": "the engine crashed or is unavailable; try again"}, status_code=503)
+    # A game that started after an opponent's opening (from Scout): those
+    # first moves were played for you, so they're not yours to judge.
+    from_ply = max(0, int(body.get("fromPly") or 0))
+    mistakes = [m for m in mistakes
+                if (m["move_number"] - 1) * 2 + (0 if me == chess.WHITE else 1) >= from_ply]
 
     new_badges: list[dict] = []
     user = (body.get("user") or "").strip().lower()
     rating_updated = False
     if user and not int(body.get("takebacks") or 0):
         rating_updated = True
-        # The bot game itself is still never stored -- only its effect on the
-        # skill rating is, once, right now (it can't be backdated or replayed).
+        # Its effect on the skill rating is applied once, right now (it can't
+        # be backdated or replayed).
         conn = open_db(request.app.state.db_path)
         try:
             gamification.apply_bot_game(
@@ -337,5 +371,46 @@ async def play_analyze(request: Request):
         finally:
             conn.close()
 
+    saved = save_bot_mistakes(request.app.state.db_path, user, mistakes, colour,
+                              _opponent_label(body)) if user else 0
     return {"mistakes": mistakes, "totalMoves": len(moves), "newBadges": new_badges,
-            "ratingUpdated": rating_updated}
+            "ratingUpdated": rating_updated, "savedForPractice": saved}
+
+
+def _opponent_label(body: dict) -> str:
+    """Who the bot was, for Practice: "a bot playing like albynoss" or
+    "Stockfish at 1500"."""
+    engine_kind, elo, _, _, _, vs = _play_request_settings(body)
+    if vs:
+        return f"a bot playing like {vs}"
+    return f"{'Maia' if engine_kind == 'maia' else 'Stockfish'} at {elo}"
+
+
+def save_bot_mistakes(db_path: str, user: str, mistakes: list[dict], colour: str,
+                      opponent: str) -> int:
+    """Keep a bot game's serious mistakes for Practice (bot_mistakes: no
+    statistic reads them). The same position and move isn't kept twice, so
+    analysing a game again adds nothing. Returns how many were added."""
+    from datetime import datetime
+    now = datetime.now()
+    conn = open_db(db_path)
+    try:
+        added = 0
+        for m in mistakes:
+            if m["severity"] not in SERIOUS:
+                continue
+            if conn.execute("SELECT 1 FROM bot_mistakes WHERE username = ? AND fen = ? AND played = ?",
+                            (user, m["fen"], m["played"])).fetchone():
+                continue
+            conn.execute(
+                "INSERT INTO bot_mistakes (username, date, end_time, my_colour, move_number, phase, "
+                "severity, cp_loss, category, played, best, fen, opponent) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (user, now.strftime("%Y-%m-%d"), int(now.timestamp()), colour, m["move_number"],
+                 m["phase"], m["severity"], m["cp_loss"], m["category"], m["played"], m["best"],
+                 m["fen"], opponent))
+            added += 1
+        conn.commit()
+        return added
+    finally:
+        conn.close()

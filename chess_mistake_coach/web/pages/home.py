@@ -16,7 +16,7 @@ from ...opponent_scout import recent_opponents
 from ...reports import (
     user_summaries,
 )
-from ...today import todays_coaching
+from ...today import daily_practice, todays_coaching
 from ..demo_data import demo_dashboard_sections
 from ..jobs import BIG_UPDATE_THRESHOLD, FIRST_RUN_GAME_LIMIT, JobAlreadyRunningError, estimate_seconds_per_game
 from .common import templates
@@ -32,6 +32,7 @@ def _hub_context(request: Request, error: str | None = None) -> dict:
         users = user_summaries(conn)
         today = todays_coaching(conn, settings["primary_user"]) if settings["primary_user"] else None
         last_opponent = next(iter(recent_opponents(conn, settings["primary_user"], limit=1)), None)
+        practice_today = daily_practice(conn, settings["primary_user"]) if settings["primary_user"] else None
     finally:
         conn.close()
     primary = next((u for u in users if u["username"] == settings["primary_user"]), None)
@@ -40,6 +41,7 @@ def _hub_context(request: Request, error: str | None = None) -> dict:
         "onboarding": False,
         "primary_user": settings["primary_user"], "primary": primary, "others": others,
         "settings": settings, "error": error, "today": today, "last_opponent": last_opponent,
+        "practice_today": practice_today,
     }
 
 

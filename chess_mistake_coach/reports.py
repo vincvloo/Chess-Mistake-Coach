@@ -352,7 +352,7 @@ def practice_stats(conn: sqlite3.Connection, user: str, time_class: str | None =
         [u]).fetchone()["c"]
 
     own_totals = dict(conn.execute(
-        f"SELECT category, COUNT(*) c FROM mistakes {mistakes_where} {severity_in} "
+        f"SELECT category, COUNT(*) c FROM practice_positions {mistakes_where} {severity_in} "
         f"GROUP BY category", [*mistakes_params, *SERIOUS]).fetchall())
     total = sum(own_totals.values())
 

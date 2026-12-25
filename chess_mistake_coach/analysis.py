@@ -404,9 +404,8 @@ def analyse_bot_game(moves: list[chess.Move], me: chess.Color,
     Same per-move cp_loss/category scoring as analyse_game(), for a phase 5
     play-mode game instead of a stored chess.com one. No GameRecord wrapper
     (a bot game has no rating/eco/url/time_class to store) and nothing is
-    written to the database -- bot games stay ephemeral by design (see the
-    phase 5 plan); this is a one-off scoring pass whose result is shown once,
-    on request, not persisted.
+    written here: the caller keeps the serious ones for Practice only
+    (web/api/play.save_bot_mistakes), never in `mistakes`.
     """
     limit = chess.engine.Limit(depth=depth)
     mistakes: list[dict] = []

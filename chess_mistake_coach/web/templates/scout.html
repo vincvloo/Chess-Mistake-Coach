@@ -26,6 +26,7 @@
 .expect p { margin: 6px 0; }
 .expect .practise { margin-top: 10px; }
 .expect .practise a { font-size: 13px; padding: 7px 12px; }
+.expect .booknote { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
 ol.tips { list-style: none; padding: 0; margin: 14px 0 0; counter-reset: tip; }
 ol.tips li { counter-increment: tip; position: relative; padding-left: 36px; margin: 0 0 12px; }
 ol.tips li::before { content: counter(tip); position: absolute; left: 0; top: 0; width: 24px; height: 24px;
@@ -101,10 +102,17 @@ ol.tips span { color: var(--muted); font-size: 13.5px; }
       lines.push("<p><b>You with Black:</b> they open 1." + esc(m) + " most (" + n + " of " + total + " games, " + pct(w, n) + "% wins)" +
         (opens[1] ? ", otherwise 1." + esc(opens[1][0]) + " (" + opens[1][1][0] + ")" : "") + ".</p>");
     }
-    const practise = (r.practice || []).map(p => '<a class="btn-secondary" href="/play?start=' + encodeURIComponent(p.moves.join(",")) +
-      "&colour=" + p.colour + "&vs=" + encodeURIComponent(r.username) + '">Practise ' + esc(p.san) + " as " + cap(p.colour) + "</a>").join("");
+    // Practice games: the bot plays their own moves while it can (their
+    // "book", saved with this report), then Stockfish at their rating.
+    const main = (r.timeClasses || []).find(t => t.rating);
+    const vs = "vs=" + encodeURIComponent(r.username) + (main ? "&elo=" + main.rating : "");
+    let practise = (r.practice || []).map(p => '<a class="btn-secondary" href="/play?start=' + encodeURIComponent(p.moves.join(",")) +
+      "&colour=" + p.colour + "&" + vs + '">Practise ' + esc(p.san) + " as " + cap(p.colour) + "</a>").join("");
+    if (r.bookGames) practise += '<a class="btn-secondary" href="/play?' + vs + '">A whole game against them</a>';
+    const how = r.bookGames ? '<p class="booknote">The bot plays ' + esc(r.username) + "'s own moves from these " + r.bookGames +
+      " games for as long as they would, then Stockfish" + (main ? " at their " + esc(main.tc) + " rating, " + main.rating : "") + ".</p>" : "";
     return lines.length ? '<div class="sectiontitle">What to expect</div><div class="expect">' + lines.join("") +
-      (practise ? '<div class="btnrow practise">' + practise + "</div>" : "") + "</div>" : "";
+      (practise ? '<div class="btnrow practise">' + practise + "</div>" + how : "") + "</div>" : "";
   }
 
   function render(r) {
